@@ -37,9 +37,8 @@ merged manifest. Verify the app in airplane mode after a clean install. The
 Google Maven repository in Gradle is still needed to resolve Android/AndroidX
 build dependencies; it does not add Google Play Services to the app.
 
-After generating and committing `package-lock.json`, install the locked
-dependencies and sync the Android project after changing Capacitor
-configuration or web assets:
+The root `package-lock.json` is committed. Install its locked dependencies and
+sync the Android project after changing Capacitor configuration or web assets:
 
 ```sh
 npm ci
@@ -54,17 +53,14 @@ verification.
 ### 2. Establish licensing and dependency provenance
 
 F-Droid requires a public source repository with a FOSS license and only
-acceptable FOSS dependencies. There is currently no tracked root `LICENSE`
-file or `package-lock.json` in this repository. Before submission:
+acceptable FOSS dependencies. The repository now declares MIT in `LICENSE`
+and tracks `package-lock.json`. Before submission:
 
-1. Choose and add the correct license only after confirming you have rights to
-   license the app and its included assets.
-2. Audit the Capacitor/Android and web dependencies and the licenses for fonts
-   and other assets. Document any third-party notices as needed.
-3. Generate and commit `package-lock.json`, then use `npm ci` for repeatable
-   local installs. Do not commit credentials, signing keys, or a developer
-   keystore.
-4. Prove that the F-Droid build can obtain every required dependency without
+1. Audit the Capacitor/Android and web dependencies and the licenses for all
+   bundled assets. Document any third-party notices as needed.
+2. Use `npm ci` for repeatable local installs. Do not commit credentials,
+   signing keys, or a developer keystore.
+3. Prove that the F-Droid build can obtain every required dependency without
    accessing the network during the build. A lockfile alone does not provide
    npm packages to F-Droid's isolated build environment. The Android Gradle
    project references `node_modules/@capacitor/android`, so the build
@@ -133,10 +129,11 @@ that you have the right to publish.
    license and dependency licenses are clear, and the app builds from source.
 3. Fork the
    [F-Droid data repository](https://gitlab.com/fdroid/fdroiddata), create a
-   branch, and add `metadata/dev.pages.vietaa.yml`. The file describes the
-   app and its source (`RepoType`, `Repo`), plus each release's `versionName`,
-   `versionCode`, and immutable `commit`. Its build instructions must implement
-   the verified offline dependency setup above.
+   branch, and copy [`metadata/dev.pages.vietaa.yml`](../metadata/dev.pages.vietaa.yml)
+   into it. This draft records the app, source repository, and current release
+   commit. Its build is deliberately disabled until the offline dependency
+   setup above is resolved. Update its commit to include the MIT `LICENSE`,
+   then replace the disable entry with a tested build recipe before submitting.
 4. Use the F-Droid server tools to lint and build the metadata locally (for
    example, `fdroid lint dev.pages.vietaa` and `fdroid build
    dev.pages.vietaa`). Fix all errors and review scanner findings; do not

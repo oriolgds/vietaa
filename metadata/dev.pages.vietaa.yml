@@ -1,0 +1,19 @@
+Categories:
+  - Education
+License: MIT
+WebSite: https://vietaa.pages.dev/
+SourceCode: https://github.com/oriolgds/vieta
+IssueTracker: https://github.com/oriolgds/vieta/issues
+RepoType: git
+Repo: https://github.com/oriolgds/vieta.git
+Builds:
+  - versionName: '1.3'
+    versionCode: 10
+    commit: f10965e16bce5160b5c5da4441a28659483002d3
+CurrentVersion: '1.3'
+CurrentVersionCode: 10
+MaintainerNotes: |-
+  This build is disabled until the Capacitor Android npm source and its dependencies can be supplied reproducibly without network access during the F-Droid build.
+  The root package-lock.json is committed, but does not itself make npm package archives available to the build environment.
+  Update the build commit to a public upstream commit containing the MIT LICENSE before enabling this build.
+  .

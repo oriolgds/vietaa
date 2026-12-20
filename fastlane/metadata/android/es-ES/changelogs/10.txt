@@ -1,0 +1,1 @@
+Vietaa 1.3: se eliminó la carga remota de Google Fonts y el complemento de Google Services no utilizado. Se añadieron recursos para F-Droid.

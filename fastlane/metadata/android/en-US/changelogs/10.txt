@@ -1,0 +1,1 @@
+Vietaa 1.3: removed remote Google Fonts loading and the unused Google Services plugin. Added F-Droid listing assets.
