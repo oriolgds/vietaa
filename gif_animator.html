@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Animador GIF Vietaa — 1024×500</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            math: ['"STIX Two Text"', 'Georgia', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Fuentes para reproducir exactamente x² (STIX Two Text) y Vietaa (Inter) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=STIX+Two+Text:ital,wght@0,500;0,600;1,400;1,500;1,600&display=swap" rel="stylesheet" />
+</head>
+
+<body class="min-h-screen bg-[#06070c] text-slate-100 font-sans antialiased selection:bg-indigo-500/30 selection:text-white">
+  <!-- Fondo ambiental sutil -->
+  <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+    <div class="absolute -top-40 -left-40 w-[520px] h-[520px] rounded-full bg-violet-600/15 blur-[120px]"></div>
+    <div class="absolute -bottom-40 -right-40 w-[520px] h-[520px] rounded-full bg-teal-500/15 blur-[120px]"></div>
+  </div>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+    <!-- Cabecera -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-slate-900 border border-white/15 shadow-lg flex items-center justify-center font-math italic text-lg text-white">
+          x<sup class="text-[0.65em] -top-1.5">2</sup>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-semibold tracking-tight text-white">Animador GIF Vietaa</h1>
+          <p class="text-xs sm:text-sm text-slate-400">Bucle continuo sin cortes · Gráfico destacado 1024×500 px · Exportador GIF89a integrado</p>
+        </div>
+      </div>
+
+      <!-- Selector de origen -->
+      <div class="inline-flex rounded-full p-1 bg-white/5 border border-white/10 self-start sm:self-auto">
+        <button id="btnModeVector" type="button" class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all bg-indigo-500 text-white shadow">
+          Recreación HD
+        </button>
+        <button id="btnModeImage" type="button" class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all text-slate-300 hover:text-white">
+          Usar mi imagen
+        </button>
+      </div>
+    </header>
+
+    <!-- Notificación inline (sin alert/confirm) -->
+    <div id="statusToast" class="hidden rounded-2xl border px-4 py-3 text-sm transition-all flex items-center justify-between gap-3">
+      <span id="statusToastText"></span>
+      <button id="statusToastClose" type="button" class="text-xs opacity-70 hover:opacity-100 px-2 py-0.5 rounded-lg bg-white/10">Cerrar</button>
+    </div>
+
+    <!-- Layout principal -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Columna izquierda: Vista previa del canvas y resultado GIF -->
+      <section class="lg:col-span-8 space-y-4">
+        <!-- Marco del canvas -->
+        <div id="dropZone" class="relative rounded-3xl bg-slate-900/70 border border-white/10 p-3 sm:p-4 shadow-2xl backdrop-blur-xl transition-colors">
+          <div class="relative w-full overflow-hidden rounded-2xl border border-white/10 bg-[#05060b] shadow-inner aspect-[1024/500]">
+            <canvas id="previewCanvas" class="block w-full h-full"></canvas>
+
+            <!-- Overlay si está en modo imagen y aún no se ha cargado ninguna -->
+            <div id="uploadPrompt" class="hidden absolute inset-0 bg-[#06070c]/85 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-indigo-500/15 border border-indigo-400/30 flex items-center justify-center text-indigo-300">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" />
+                </svg>
+              </div>
+              <div>
+                <p class="text-sm font-medium text-white">Arrastra aquí tu imagen de Vietaa</p>
+                <p class="text-xs text-slate-400 mt-1">Se animará directamente encima respetando los 1024×500 píxeles exactos.</p>
+              </div>
+              <button id="btnPickImageOverlay" type="button" class="mt-1 px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs sm:text-sm font-medium transition shadow-lg shadow-indigo-500/25">
+                Elegir imagen (PNG / JPG)
+              </button>
+            </div>
+          </div>
+
+          <!-- Barra inferior de reproducción -->
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-3 px-1">
+            <div class="flex items-center gap-2">
+              <button id="btnPlayPause" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-medium text-white transition">
+                <span id="playPauseIcon">⏸</span>
+                <span id="playPauseLabel">Pausar</span>
+              </button>
+              <button id="btnUploadTrigger" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-300 hover:text-white transition">
+                <span>Subir imagen</span>
+              </button>
+              <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+            </div>
+
+            <div class="flex items-center gap-3 text-xs text-slate-400 tabular-nums">
+              <span id="badgeSource" class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-slate-300">Vector HD · 1024×500</span>
+              <span id="badgeLoopInfo">3.0 s · 18 fps</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Barra de progreso durante exportación -->
+        <div id="progressPanel" class="hidden rounded-2xl bg-slate-900/80 border border-indigo-400/25 p-4 space-y-2.5">
+          <div class="flex items-center justify-between text-xs sm:text-sm">
+            <span id="progressLabel" class="font-medium text-indigo-200">Preparando codificación…</span>
+            <span id="progressPct" class="tabular-nums text-slate-300 font-semibold">0%</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-violet-500 via-indigo-400 to-teal-400 transition-all duration-150 w-0"></div>
+          </div>
+          <p class="text-[11px] text-slate-400">Codificando GIF89a localmente en tu navegador (paleta optimizada de 256 colores + LZW).</p>
+        </div>
+
+        <!-- Resultado GIF real generado -->
+        <div id="resultCard" class="hidden rounded-3xl bg-emerald-950/20 border border-emerald-400/25 p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 class="text-sm sm:text-base font-semibold text-emerald-300">GIF generado y listo</h2>
+              <p id="resultMeta" class="text-xs text-slate-300 mt-0.5 tabular-nums">—</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <a id="btnDownloadGif" download="vietaa-banner-animado.gif" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-semibold transition shadow-lg shadow-emerald-500/20">
+                Descargar GIF
+              </a>
+            </div>
+          </div>
+          <div class="overflow-hidden rounded-2xl border border-white/10 bg-[#05060b] aspect-[1024/500]">
+            <img id="resultGifImg" alt="Vista previa del GIF generado de Vietaa" class="w-full h-full object-contain block" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Columna derecha: Controles y exportación -->
+      <aside class="lg:col-span-4 rounded-3xl bg-slate-900/70 border border-white/10 p-5 shadow-2xl backdrop-blur-xl space-y-5">
+        <div class="space-y-1">
+          <h2 class="text-sm font-semibold text-white">Ajustes de animación y GIF</h2>
+          <p class="text-xs text-slate-400">Todos los efectos cierran en bucle perfecto.</p>
+        </div>
+
+        <!-- Efectos individuales -->
+        <div class="space-y-2.5 text-xs sm:text-sm">
+          <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white/5 hover:bg-white/[0.07] border border-white/5 cursor-pointer transition">
+            <span class="text-slate-200">Pulsos de luz en parábolas</span>
+            <input id="optComets" type="checkbox" checked class="w-4 h-4 accent-indigo-500 rounded" />
+          </label>
+          <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white/5 hover:bg-white/[0.07] border border-white/5 cursor-pointer transition">
+            <span class="text-slate-200">Reflejo especular en icono <em class="font-math">x²</em></span>
+            <input id="optSheen" type="checkbox" checked class="w-4 h-4 accent-indigo-500 rounded" />
+          </label>
+          <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white/5 hover:bg-white/[0.07] border border-white/5 cursor-pointer transition">
+            <span class="text-slate-200">Flotación suave y halo central</span>
+            <input id="optFloat" type="checkbox" checked class="w-4 h-4 accent-indigo-500 rounded" />
+          </label>
+          <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white/5 hover:bg-white/[0.07] border border-white/5 cursor-pointer transition">
+            <span class="text-slate-200">Partículas y onda en puntos</span>
+            <input id="optParticles" type="checkbox" checked class="w-4 h-4 accent-indigo-500 rounded" />
+          </label>
+          <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white/5 hover:bg-white/[0.07] border border-white/5 cursor-pointer transition">
+            <span class="text-slate-200">Fórmulas flotantes (x₁+x₂, x₁·x₂)</span>
+            <input id="optFormulas" type="checkbox" checked class="w-4 h-4 accent-indigo-500 rounded" />
+          </label>
+          <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white/5 hover:bg-white/[0.07] border border-white/5 cursor-pointer transition">
+            <span class="text-slate-200">Dithering suave (degradados GIF)</span>
+            <input id="optDither" type="checkbox" checked class="w-4 h-4 accent-indigo-500 rounded" />
+          </label>
+        </div>
+
+        <!-- Sliders de intensidad -->
+        <div class="space-y-3 pt-1 border-t border-white/10">
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-300">Intensidad de efectos</span>
+              <span id="valIntensity" class="tabular-nums text-indigo-300 font-medium">100%</span>
+            </div>
+            <input id="rngIntensity" type="range" min="30" max="150" step="5" value="100" class="w-full accent-indigo-500 cursor-pointer" />
+          </div>
+        </div>
+
+        <!-- Parámetros de salida GIF -->
+        <div class="grid grid-cols-2 gap-3 pt-1 border-t border-white/10">
+          <label class="space-y-1.5 col-span-2">
+            <span class="block text-xs text-slate-300">Resolución del GIF</span>
+            <select id="selSize" class="w-full rounded-xl bg-slate-950 border border-white/15 px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="1024x500" selected>1024 × 500 px (Play Store HD)</option>
+              <option value="768x375">768 × 375 px (Equilibrado)</option>
+              <option value="512x250">512 × 250 px (Ultra ligero)</option>
+            </select>
+          </label>
+
+          <label class="space-y-1.5">
+            <span class="block text-xs text-slate-300">Duración bucle</span>
+            <select id="selDuration" class="w-full rounded-xl bg-slate-950 border border-white/15 px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="2">2 s</option>
+              <option value="3" selected>3 s</option>
+              <option value="4">4 s</option>
+              <option value="5">5 s</option>
+            </select>
+          </label>
+
+          <label class="space-y-1.5">
+            <span class="block text-xs text-slate-300">Fotogramas (FPS)</span>
+            <select id="selFps" class="w-full rounded-xl bg-slate-950 border border-white/15 px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="12">12 fps</option>
+              <option value="15">15 fps</option>
+              <option value="18" selected>18 fps</option>
+              <option value="24">24 fps</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- Botones principales de acción -->
+        <div class="space-y-2.5 pt-2">
+          <button id="btnExportGif" type="button" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-violet-600 via-indigo-500 to-teal-500 hover:brightness-110 active:scale-[0.99] text-white text-sm font-semibold shadow-lg shadow-indigo-500/25 transition flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+            <span id="exportBtnText">Exportar GIF animado</span>
+          </button>
+
+          <button id="btnExportPng" type="button" class="w-full py-2.5 px-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 text-xs sm:text-sm font-medium transition">
+            Guardar fotograma actual (PNG 1024×500)
+          </button>
+        </div>
+
+        <p class="text-[11px] leading-relaxed text-slate-500">
+          Nota: Google Play solicita PNG/JPEG estático para el gráfico destacado; el GIF es ideal para redes, web, README o fichas promocionales.
+        </p>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* =====================================================================
+         1. CONSTANTES DE ESCENA Y ESTADO GLOBAL
+         ===================================================================== */
+      const BASE_W = 1024;
+      const BASE_H = 500;
+      const TAU = Math.PI * 2;
+
+      const state = {
+        mode: "vector",        // "vector" | "image"
+        uploadedImg: null,     // HTMLImageElement cuando el usuario sube su imagen
+        playing: true,
+        exporting: false,
+        phase: 0,
+        lastTs: 0,
+        durationSec: 3,
+        fps: 18,
+        exportW: 1024,
+        exportH: 500,
+        intensity: 1,
+        optComets: true,
+        optSheen: true,
+        optFloat: true,
+        optParticles: true,
+        optFormulas: true,
+        optDither: true,
+        gifUrl: null
+      };
+
+      // Partículas orbitales deterministas para asegurar bucle perfecto
+      const PARTICLES = [
+        { cx: 300, cy: 422, rx: 14, ry: 9, r: 5.5, hue: "teal", freq: 1, off: 0.4 },
+        { cx: 736, cy: 130, rx: 10, ry: 12, r: 4.5, hue: "blue", freq: 1, off: 2.1 },
+        { cx: 816, cy: 230, rx: 16, ry: 8, r: 4.0, hue: "violet", freq: 1, off: 4.0 },
+        { cx: 882, cy: 146, rx: 12, ry: 10, r: 9.0, hue: "blueSoft", freq: 1, off: 1.3 },
+        { cx: 122, cy: 386, rx: 14, ry: 12, r: 7.0, hue: "violetSoft", freq: 1, off: 3.1 },
+        { cx: 215, cy: 270, rx: 9, ry: 7, r: 2.4, hue: "white", freq: 2, off: 0.8 },
+        { cx: 642, cy: 88, rx: 8, ry: 6, r: 2.1, hue: "teal", freq: 2, off: 2.6 },
+        { cx: 356, cy: 158, rx: 10, ry: 6, r: 2.0, hue: "blue", freq: 1, off: 5.0 },
+        { cx: 785, cy: 332, rx: 12, ry: 8, r: 2.3, hue: "teal", freq: 1, off: 3.8 }
+      ];
+
+      // Referencias DOM
+      const el = {
+        canvas: document.getElementById("previewCanvas"),
+        btnModeVector: document.getElementById("btnModeVector"),
+        btnModeImage: document.getElementById("btnModeImage"),
+        uploadPrompt: document.getElementById("uploadPrompt"),
+        dropZone: document.getElementById("dropZone"),
+        btnPickImageOverlay: document.getElementById("btnPickImageOverlay"),
+        btnUploadTrigger: document.getElementById("btnUploadTrigger"),
+        fileInput: document.getElementById("fileInput"),
+        btnPlayPause: document.getElementById("btnPlayPause"),
+        playPauseIcon: document.getElementById("playPauseIcon"),
+        playPauseLabel: document.getElementById("playPauseLabel"),
+        badgeSource: document.getElementById("badgeSource"),
+        badgeLoopInfo: document.getElementById("badgeLoopInfo"),
+        optComets: document.getElementById("optComets"),
+        optSheen: document.getElementById("optSheen"),
+        optFloat: document.getElementById("optFloat"),
+        optParticles: document.getElementById("optParticles"),
+        optFormulas: document.getElementById("optFormulas"),
+        optDither: document.getElementById("optDither"),
+        rngIntensity: document.getElementById("rngIntensity"),
+        valIntensity: document.getElementById("valIntensity"),
+        selSize: document.getElementById("selSize"),
+        selDuration: document.getElementById("selDuration"),
+        selFps: document.getElementById("selFps"),
+        btnExportGif: document.getElementById("btnExportGif"),
+        exportBtnText: document.getElementById("exportBtnText"),
+        btnExportPng: document.getElementById("btnExportPng"),
+        progressPanel: document.getElementById("progressPanel"),
+        progressLabel: document.getElementById("progressLabel"),
+        progressPct: document.getElementById("progressPct"),
+        progressBar: document.getElementById("progressBar"),
+        resultCard: document.getElementById("resultCard"),
+        resultMeta: document.getElementById("resultMeta"),
+        resultGifImg: document.getElementById("resultGifImg"),
+        btnDownloadGif: document.getElementById("btnDownloadGif"),
+        statusToast: document.getElementById("statusToast"),
+        statusToastText: document.getElementById("statusToastText"),
+        statusToastClose: document.getElementById("statusToastClose")
+      };
+
+      const ctx = el.canvas.getContext("2d");
+      let rafId = null;
+
+      // Inicialización segura de dimensiones del canvas
+      function configureCanvasSize(canvas, targetW, targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      configureCanvasSize(el.canvas, BASE_W, BASE_H);
+
+      /* =====================================================================
+         2. UTILIDADES DE NOTIFICACIÓN Y GEOMETRÍA
+         ===================================================================== */
+      function showToast(msg, type = "info") {
+        const cls = {
+          info: "bg-indigo-950/60 border-indigo-400/30 text-indigo-100",
+          ok: "bg-emerald-950/60 border-emerald-400/30 text-emerald-100",
+          err: "bg-rose-950/60 border-rose-400/30 text-rose-100"
+        }[type] || "bg-slate-900 border-white/15 text-slate-100";
+        el.statusToast.className = `rounded-2xl border px-4 py-3 text-sm transition-all flex items-center justify-between gap-3 ${cls}`;
+        el.statusToastText.textContent = msg;
+      }
+
+      function hideToast() {
+        el.statusToast.classList.add("hidden");
+      }
+
+      // Rectángulo redondeado tipo squircle
+      function drawRoundedRect(c, x, y, w, h, r) {
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.arcTo(x + w, y, x + w, y + h, r);
+        c.arcTo(x + w, y + h, x, y + h, r);
+        c.arcTo(x, y + h, x, y, r);
+        c.arcTo(x, y, x + w, y, r);
+        c.closePath();
+      }
+
+      // Evaluación cúbica Bézier para situar pulsos luminosos exactamente sobre las curvas
+      function evalCubicBezier(p0, p1, p2, p3, t) {
+        const mt = 1 - t;
+        const mt2 = mt * mt;
+        const t2 = t * t;
+        return {
+          x: mt2 * mt * p0.x + 3 * mt2 * t * p1.x + 3 * mt * t2 * p2.x + t2 * t * p3.x,
+          y: mt2 * mt * p0.y + 3 * mt2 * t * p1.y + 3 * mt * t2 * p2.y + t2 * t * p3.y
+        };
+      }
+
+      // Definición de las dos curvas parabólicas principales que replican la composición original
+      const CURVE_A = [
+        { x: 118, y: 515 },
+        { x: 268, y: 246 },
+        { x: 562, y: 204 },
+        { x: 840, y: -12 }
+      ];
+      const CURVE_B = [
+        { x: 64, y: 472 },
+        { x: 382, y: 235 },
+        { x: 678, y: 242 },
+        { x: 966, y: 66 }
+      ];
+      const CURVE_C = [
+        { x: 192, y: 518 },
+        { x: 320, y: 318 },
+        { x: 520, y: 266 },
+        { x: 816, y: 2 }
+      ];
+
+      /* =====================================================================
+         3. MOTOR DE RENDERIZADO DE FOTOGRAMAS (100% PERIÓDICO EN phase ∈ [0,1))
+         ===================================================================== */
+      function drawBackgroundAmbient(c, theta, amp) {
+        // Base oscura profunda
+        const baseGrad = c.createLinearGradient(0, 0, BASE_W, BASE_H);
+        baseGrad.addColorStop(0, "#05060b");
+        baseGrad.addColorStop(0.5, "#070a14");
+        baseGrad.addColorStop(1, "#050a10");
+        c.fillStyle = baseGrad;
+        c.fillRect(0, 0, BASE_W, BASE_H);
+
+        // Resplandor violeta / índigo (izquierda inferior)
+        const vX = 185 + Math.sin(theta) * 28 * amp;
+        const vY = 395 + Math.cos(theta) * 22 * amp;
+        const gViolet = c.createRadialGradient(vX, vY, 20, vX, vY, 490);
+        gViolet.addColorStop(0, `rgba(116, 62, 232, ${0.42 + 0.08 * Math.sin(theta) * amp})`);
+        gViolet.addColorStop(0.5, "rgba(74, 42, 168, 0.16)");
+        gViolet.addColorStop(1, "rgba(0, 0, 0, 0)");
+        c.fillStyle = gViolet;
+        c.fillRect(0, 0, BASE_W, BASE_H);
+
+        // Resplandor cian / teal (derecha superior)
+        const tX = 875 + Math.cos(theta) * 30 * amp;
+        const tY = 128 + Math.sin(theta) * 20 * amp;
+        const gTeal = c.createRadialGradient(tX, tY, 20, tX, tY, 510);
+        gTeal.addColorStop(0, `rgba(42, 198, 190, ${0.34 + 0.08 * Math.cos(theta) * amp})`);
+        gTeal.addColorStop(0.45, "rgba(38, 118, 182, 0.16)");
+        gTeal.addColorStop(1, "rgba(0, 0, 0, 0)");
+        c.fillStyle = gTeal;
+        c.fillRect(0, 0, BASE_W, BASE_H);
+
+        // Halo azul central detrás del icono
+        const centerPulse = 0.24 + (state.optFloat ? 0.07 * Math.sin(theta) * amp : 0);
+        const gCenter = c.createRadialGradient(512, 210, 30, 512, 210, 310);
+        gCenter.addColorStop(0, `rgba(104, 132, 255, ${centerPulse})`);
+        gCenter.addColorStop(0.55, "rgba(80, 92, 205, 0.09)");
+        gCenter.addColorStop(1, "rgba(0, 0, 0, 0)");
+        c.fillStyle = gCenter;
+        c.fillRect(0, 0, BASE_W, BASE_H);
+      }
+
+      function drawHalftoneCorners(c, theta, amp) {
+        const spacing = 12;
+        const waveOn = state.optParticles;
+
+        // Esquina inferior izquierda (violeta-azul)
+        for (let y = 260; y <= BASE_H; y += spacing) {
+          for (let x = 0; x <= 320; x += spacing) {
+            const d = Math.hypot(x - 0, y - BASE_H);
+            if (d > 310) continue;
+            const fade = Math.max(0, 1 - d / 310);
+            const ripple = waveOn ? (0.82 + 0.28 * Math.sin(d * 0.032 - theta * 2) * amp) : 1;
+            const r = Math.min(4.6, fade * 3.8 * ripple);
+            if (r < 0.5) continue;
+            c.fillStyle = `rgba(138, 108, 255, ${fade * 0.34 * ripple})`;
+            c.beginPath();
+            c.arc(x + 6, y, r, 0, TAU);
+            c.fill();
+          }
+        }
+
+        // Esquina superior derecha (teal-cian)
+        for (let y = 0; y <= 265; y += spacing) {
+          for (let x = 700; x <= BASE_W; x += spacing) {
+            const d = Math.hypot(x - BASE_W, y - 0);
+            if (d > 320) continue;
+            const fade = Math.max(0, 1 - d / 320);
+            const ripple = waveOn ? (0.82 + 0.28 * Math.sin(d * 0.03 - theta * 2 + 1.2) * amp) : 1;
+            const r = Math.min(4.6, fade * 3.9 * ripple);
+            if (r < 0.5) continue;
+            c.fillStyle = `rgba(68, 214, 206, ${fade * 0.34 * ripple})`;
+            c.beginPath();
+            c.arc(x, y + 6, r, 0, TAU);
+            c.fill();
+          }
+        }
+      }
+
+      function drawCoordinateGrid(c) {
+        c.save();
+        // Cuadrícula fina desvanecida radialmente mediante máscara visual
+        const step = 34;
+        c.lineWidth = 1;
+        for (let x = 512 % step; x < BASE_W; x += step) {
+          const fade = Math.max(0, 1 - Math.abs(x - 512) / 420);
+          if (fade <= 0.02) continue;
+          const g = c.createLinearGradient(0, 40, 0, 460);
+          g.addColorStop(0, "rgba(180,205,255,0)");
+          g.addColorStop(0.5, `rgba(180,205,255,${0.085 * fade})`);
+          g.addColorStop(1, "rgba(180,205,255,0)");
+          c.strokeStyle = g;
+          c.beginPath();
+          c.moveTo(x, 30);
+          c.lineTo(x, 470);
+          c.stroke();
+        }
+        for (let y = 250 % step; y < BASE_H; y += step) {
+          const fade = Math.max(0, 1 - Math.abs(y - 250) / 230);
+          if (fade <= 0.02) continue;
+          const g = c.createLinearGradient(110, 0, 914, 0);
+          g.addColorStop(0, "rgba(180,205,255,0)");
+          g.addColorStop(0.5, `rgba(180,205,255,${0.085 * fade})`);
+          g.addColorStop(1, "rgba(180,205,255,0)");
+          c.strokeStyle = g;
+          c.beginPath();
+          c.moveTo(90, y);
+          c.lineTo(934, y);
+          c.stroke();
+        }
+
+        // Ejes principales x e y suaves
+        const hAxis = c.createLinearGradient(110, 0, 914, 0);
+        hAxis.addColorStop(0, "rgba(210,225,255,0)");
+        hAxis.addColorStop(0.5, "rgba(210,225,255,0.22)");
+        hAxis.addColorStop(1, "rgba(210,225,255,0)");
+        c.strokeStyle = hAxis;
+        c.lineWidth = 1.1;
+        c.beginPath();
+        c.moveTo(110, 248);
+        c.lineTo(914, 248);
+        c.stroke();
+
+        const vAxis = c.createLinearGradient(0, 40, 0, 460);
+        vAxis.addColorStop(0, "rgba(210,225,255,0)");
+        vAxis.addColorStop(0.5, "rgba(210,225,255,0.2)");
+        vAxis.addColorStop(1, "rgba(210,225,255,0)");
+        c.strokeStyle = vAxis;
+        c.beginPath();
+        c.moveTo(512, 40);
+        c.lineTo(512, 460);
+        c.stroke();
+        c.restore();
+      }
+
+      function strokeCurveWithGlow(c, pts, colors, width, glowAlpha) {
+        c.save();
+        c.lineCap = "round";
+        const grad = c.createLinearGradient(pts[0].x, pts[0].y, pts[3].x, pts[3].y);
+        grad.addColorStop(0, colors[0]);
+        grad.addColorStop(0.45, colors[1]);
+        grad.addColorStop(0.85, colors[2]);
+        grad.addColorStop(1, colors[3]);
+
+        // Halo ancho
+        c.strokeStyle = grad;
+        c.globalAlpha = glowAlpha;
+        c.lineWidth = width * 3.6;
+        c.beginPath();
+        c.moveTo(pts[0].x, pts[0].y);
+        c.bezierCurveTo(pts[1].x, pts[1].y, pts[2].x, pts[2].y, pts[3].x, pts[3].y);
+        c.stroke();
+
+        // Núcleo fino y nítido
+        c.globalAlpha = Math.min(1, glowAlpha * 3.4);
+        c.lineWidth = width;
+        c.beginPath();
+        c.moveTo(pts[0].x, pts[0].y);
+        c.bezierCurveTo(pts[1].x, pts[1].y, pts[2].x, pts[2].y, pts[3].x, pts[3].y);
+        c.stroke();
+        c.restore();
+      }
+
+      function drawCurveComet(c, pts, tCenter, colorHex, intensity) {
+        const tailLen = 0.14;
+        const steps = 18;
+        c.save();
+        c.globalCompositeOperation = "lighter";
+        for (let i = 0; i <= steps; i++) {
+          const frac = i / steps;
+          const t = tCenter - (1 - frac) * tailLen;
+          if (t < 0 || t > 1) continue;
+          const edgeFade = Math.sin(t * Math.PI);
+          const p = evalCubicBezier(pts[0], pts[1], pts[2], pts[3], t);
+          const alpha = Math.pow(frac, 2.2) * edgeFade * 0.72 * intensity;
+          const radius = 1.6 + frac * 3.8;
+          if (alpha <= 0.01) continue;
+          c.fillStyle = `rgba(${colorHex}, ${alpha})`;
+          c.beginPath();
+          c.arc(p.x, p.y, radius, 0, TAU);
+          c.fill();
+        }
+        // Cabeza brillante del pulso
+        if (tCenter >= 0 && tCenter <= 1) {
+          const head = evalCubicBezier(pts[0], pts[1], pts[2], pts[3], tCenter);
+          const ef = Math.sin(tCenter * Math.PI);
+          const g = c.createRadialGradient(head.x, head.y, 0.5, head.x, head.y, 18);
+          g.addColorStop(0, `rgba(255, 255, 255, ${0.85 * ef * intensity})`);
+          g.addColorStop(0.35, `rgba(${colorHex}, ${0.5 * ef * intensity})`);
+          g.addColorStop(1, "rgba(0,0,0,0)");
+          c.fillStyle = g;
+          c.beginPath();
+          c.arc(head.x, head.y, 18, 0, TAU);
+          c.fill();
+        }
+        c.restore();
+      }
+
+      function drawParabolas(c, phase, amp) {
+        strokeCurveWithGlow(
+          c,
+          CURVE_A,
+          ["rgba(130,85,255,0)", "rgba(138,112,255,0.9)", "rgba(116,184,255,0.92)", "rgba(116,220,230,0)"],
+          2.1,
+          0.26
+        );
+        strokeCurveWithGlow(
+          c,
+          CURVE_B,
+          ["rgba(105,78,240,0)", "rgba(112,130,255,0.85)", "rgba(74,218,205,0.9)", "rgba(74,218,205,0)"],
+          2.2,
+          0.23
+        );
+        strokeCurveWithGlow(
+          c,
+          CURVE_C,
+          ["rgba(160,120,255,0)", "rgba(165,130,255,0.5)", "rgba(120,200,255,0.55)", "rgba(120,220,240,0)"],
+          1.2,
+          0.16
+        );
+
+        if (state.optComets) {
+          drawCurveComet(c, CURVE_A, phase, "168, 146, 255", amp);
+          drawCurveComet(c, CURVE_B, (phase + 0.45) % 1, "98, 232, 224", amp);
+          drawCurveComet(c, CURVE_C, (phase + 0.72) % 1, "138, 188, 255", amp * 0.7);
+        }
+      }
+
+      function drawFormulas(c, theta, amp) {
+        if (!state.optFormulas) return;
+        c.save();
+        c.font = 'italic 500 23px "STIX Two Text", Georgia, serif';
+        c.textAlign = "center";
+        c.textBaseline = "middle";
+
+        // Fórmula izquierda: x₁ + x₂ = −a
+        const yL = 186 + Math.sin(theta + 0.3) * 4 * amp;
+        const aL = 0.62 + 0.22 * Math.sin(theta + 0.3) * amp;
+        c.shadowColor = "rgba(130, 170, 255, 0.45)";
+        c.shadowBlur = 12;
+        c.fillStyle = `rgba(176, 206, 255, ${aL})`;
+        c.fillText("x\u2081 + x\u2082 = \u2212a", 268, yL);
+
+        // Fórmula derecha: x₁ · x₂ = b
+        const yR = 326 + Math.sin(theta + 2.5) * 4 * amp;
+        const aR = 0.62 + 0.22 * Math.sin(theta + 2.5) * amp;
+        c.shadowColor = "rgba(92, 214, 210, 0.45)";
+        c.shadowBlur = 12;
+        c.fillStyle = `rgba(182, 216, 236, ${aR})`;
+        c.fillText("x\u2081 \u00B7 x\u2082 = b", 752, yR);
+        c.restore();
+      }
+
+      function drawParticles(c, theta, amp) {
+        if (!state.optParticles) return;
+        c.save();
+        c.globalCompositeOperation = "lighter";
+        for (const p of PARTICLES) {
+          const x = p.cx + Math.cos(theta * p.freq + p.off) * p.rx * amp;
+          const y = p.cy + Math.sin(theta * p.freq + p.off) * p.ry * amp;
+          const twinkle = 0.55 + 0.45 * Math.sin(theta * 2 + p.off * 1.7) * amp;
+          const rgb = {
+            teal: "64, 224, 198",
+            blue: "112, 146, 255",
+            violet: "164, 118, 255",
+            blueSoft: "100, 152, 255",
+            violetSoft: "136, 98, 255",
+            white: "235, 242, 255"
+          }[p.hue];
+
+          const rad = p.r * 3.4;
+          const g = c.createRadialGradient(x, y, 0.3, x, y, rad);
+          g.addColorStop(0, `rgba(${rgb}, ${0.85 * twinkle})`);
+          g.addColorStop(0.35, `rgba(${rgb}, ${0.26 * twinkle})`);
+          g.addColorStop(1, "rgba(0,0,0,0)");
+          c.fillStyle = g;
+          c.beginPath();
+          c.arc(x, y, rad, 0, TAU);
+          c.fill();
+        }
+        c.restore();
+      }
+
+      function drawCenterIconAndWordmark(c, phase, theta, amp) {
+        const floatY = state.optFloat ? Math.sin(theta) * 4.5 * amp : 0;
+        const iconSize = 204;
+        const iconX = 512 - iconSize / 2;
+        const iconY = 186 - iconSize / 2 + floatY;
+        const iconR = 42;
+
+        // Sombra / aura del icono
+        c.save();
+        c.shadowColor = "rgba(0, 0, 0, 0.72)";
+        c.shadowBlur = 42;
+        c.shadowOffsetY = 18;
+        drawRoundedRect(c, iconX, iconY, iconSize, iconSize, iconR);
+        c.fillStyle = "#0b0d14";
+        c.fill();
+        c.restore();
+
+        // Resplandor posterior cromático sutil
+        if (state.optFloat) {
+          c.save();
+          const haloAlpha = (0.28 + 0.12 * Math.sin(theta)) * amp;
+          const hg = c.createRadialGradient(512, 186 + floatY, 70, 512, 186 + floatY, 155);
+          hg.addColorStop(0, `rgba(118, 138, 255, ${haloAlpha})`);
+          hg.addColorStop(1, "rgba(0,0,0,0)");
+          c.fillStyle = hg;
+          c.fillRect(320, 10, 384, 360);
+          c.restore();
+        }
+
+        // Cuerpo de cristal oscuro del icono
+        c.save();
+        drawRoundedRect(c, iconX, iconY, iconSize, iconSize, iconR);
+        const bodyGrad = c.createLinearGradient(iconX, iconY, iconX + iconSize, iconY + iconSize);
+        bodyGrad.addColorStop(0, "#1c202c");
+        bodyGrad.addColorStop(0.5, "#101219");
+        bodyGrad.addColorStop(1, "#07080d");
+        c.fillStyle = bodyGrad;
+        c.fill();
+
+        // Borde exterior metálico sutil
+        const borderGrad = c.createLinearGradient(iconX, iconY, iconX + iconSize, iconY + iconSize);
+        borderGrad.addColorStop(0, "rgba(255,255,255,0.45)");
+        borderGrad.addColorStop(0.35, "rgba(180,200,255,0.18)");
+        borderGrad.addColorStop(0.7, "rgba(255,255,255,0.08)");
+        borderGrad.addColorStop(1, "rgba(140,210,235,0.34)");
+        c.lineWidth = 2.2;
+        c.strokeStyle = borderGrad;
+        c.stroke();
+
+        // Segundo anillo interior estilo iOS/Play Store
+        drawRoundedRect(c, iconX + 9, iconY + 9, iconSize - 18, iconSize - 18, iconR - 7);
+        c.lineWidth = 1.6;
+        c.strokeStyle = "rgba(255,255,255,0.12)";
+        c.stroke();
+
+        // Destello diagonal animado dentro del icono
+        if (state.optSheen) {
+          c.save();
+          drawRoundedRect(c, iconX, iconY, iconSize, iconSize, iconR);
+          c.clip();
+          // Recorrido suave entre phase 0.12 y 0.56 (invisible el resto -> cierre limpio)
+          if (phase > 0.1 && phase < 0.62) {
+            const p = (phase - 0.1) / 0.52;
+            const sweepX = iconX - 110 + p * (iconSize + 240);
+            const sg = c.createLinearGradient(sweepX - 55, iconY, sweepX + 55, iconY + 120);
+            sg.addColorStop(0, "rgba(255,255,255,0)");
+            sg.addColorStop(0.5, `rgba(215,232,255,${0.22 * amp * Math.sin(p * Math.PI)})`);
+            sg.addColorStop(1, "rgba(255,255,255,0)");
+            c.fillStyle = sg;
+            c.fillRect(iconX, iconY, iconSize, iconSize);
+          }
+          c.restore();
+        }
+
+        // Glifo tipográfico x² nítido en el centro del icono
+        c.fillStyle = "#f4f6fc";
+        c.shadowColor = "rgba(255, 255, 255, 0.25)";
+        c.shadowBlur = 10;
+        c.textAlign = "center";
+        c.textBaseline = "middle";
+        c.font = 'italic 500 120px "STIX Two Text", Georgia, serif';
+        c.fillText("x", 494, 198 + floatY);
+        c.font = 'italic 500 66px "STIX Two Text", Georgia, serif';
+        c.fillText("2", 548, 152 + floatY);
+        c.restore();
+
+        // Nombre "Vietaa" centrado justo debajo del icono
+        c.save();
+        const wordY = 374 + floatY * 0.25;
+        c.font = '700 84px "Inter", system-ui, sans-serif';
+        c.textAlign = "center";
+        c.textBaseline = "middle";
+        c.shadowColor = "rgba(0, 0, 0, 0.55)";
+        c.shadowBlur = 20;
+        c.shadowOffsetY = 6;
+
+        // Degradado sutil de brillo sobre el texto sincronizado con el reflejo
+        if (state.optSheen && phase > 0.22 && phase < 0.72) {
+          const p = (phase - 0.22) / 0.5;
+          const glintX = 330 + p * 364;
+          const tg = c.createLinearGradient(glintX - 90, wordY, glintX + 90, wordY);
+          tg.addColorStop(0, "#eef2fb");
+          tg.addColorStop(0.5, "#ffffff");
+          tg.addColorStop(1, "#e6ecf9");
+          c.fillStyle = tg;
+        } else {
+          c.fillStyle = "#f3f6fc";
+        }
+        c.fillText("Vietaa", 512, wordY);
+        c.restore();
+      }
+
+      // Modo 2: Dibuja la imagen real subida por el usuario + capas FX perfectamente acopladas
+      function drawUploadedImageScene(c, phase, theta, amp) {
+        const img = state.uploadedImg;
+        if (!img) {
+          c.fillStyle = "#06070c";
+          c.fillRect(0, 0, BASE_W, BASE_H);
+          return;
+        }
+
+        // Fondo + respiración ligera de cámara (opcional si flotación está activa)
+        const zoom = state.optFloat ? (1 + (0.012 * (0.5 - 0.5 * Math.cos(theta))) * amp) : 1;
+        const imgRatio = img.width / img.height;
+        const canvasRatio = BASE_W / BASE_H;
+        let dw, dh, dx, dy;
+        if (imgRatio > canvasRatio) {
+          dh = BASE_H * zoom;
+          dw = dh * imgRatio;
+        } else {
+          dw = BASE_W * zoom;
+          dh = dw / imgRatio;
+        }
+        dx = (BASE_W - dw) / 2;
+        dy = (BASE_H - dh) / 2;
+
+        c.drawImage(img, dx, dy, dw, dh);
+
+        // Superposición ambiental luminosa (modo lighter)
+        c.save();
+        c.globalCompositeOperation = "lighter";
+
+        if (state.optFloat) {
+          const vPulse = 0.08 + 0.08 * Math.sin(theta);
+          const gv = c.createRadialGradient(200, 390, 20, 200, 390, 440);
+          gv.addColorStop(0, `rgba(128, 72, 245, ${vPulse * amp})`);
+          gv.addColorStop(1, "rgba(0,0,0,0)");
+          c.fillStyle = gv;
+          c.fillRect(0, 0, BASE_W, BASE_H);
+
+          const tPulse = 0.07 + 0.08 * Math.cos(theta);
+          const gt = c.createRadialGradient(840, 130, 20, 840, 130, 450);
+          gt.addColorStop(0, `rgba(52, 212, 204, ${tPulse * amp})`);
+          gt.addColorStop(1, "rgba(0,0,0,0)");
+          c.fillStyle = gt;
+          c.fillRect(0, 0, BASE_W, BASE_H);
+        }
+
+        // Pulsos viajando por las parábolas originales
+        if (state.optComets) {
+          drawCurveComet(c, CURVE_A, phase, "178, 152, 255", amp * 0.9);
+          drawCurveComet(c, CURVE_B, (phase + 0.45) % 1, "98, 232, 224", amp * 0.9);
+        }
+
+        c.restore();
+
+        // Reflejo especular sobre la zona del icono central (coincide con el banner 1024×500)
+        if (state.optSheen && phase > 0.12 && phase < 0.62) {
+          const p = (phase - 0.12) / 0.5;
+          c.save();
+          drawRoundedRect(c, 392, 68, 240, 240, 46);
+          c.clip();
+          const sweepX = 300 + p * 430;
+          const sg = c.createLinearGradient(sweepX - 55, 70, sweepX + 55, 310);
+          sg.addColorStop(0, "rgba(255,255,255,0)");
+          sg.addColorStop(0.5, `rgba(220,238,255,${0.22 * amp * Math.sin(p * Math.PI)})`);
+          sg.addColorStop(1, "rgba(255,255,255,0)");
+          c.fillStyle = sg;
+          c.fillRect(392, 68, 240, 240);
+          c.restore();
+        }
+
+        // Destellos orbitales sutiles
+        drawParticles(c, theta, amp * 0.78);
+      }
+
+      // Renderiza un fotograma completo para cualquier fase [0, 1) y escala de salida
+      function renderScene(targetCtx, width, height, phase) {
+        const theta = phase * TAU;
+        const amp = state.intensity;
+        targetCtx.save();
+        targetCtx.setTransform(1, 0, 0, 1, 0, 0);
+        targetCtx.clearRect(0, 0, width, height);
+        targetCtx.scale(width / BASE_W, height / BASE_H);
+
+        if (state.mode === "image" && state.uploadedImg) {
+          drawUploadedImageScene(targetCtx, phase, theta, amp);
+        } else {
+          drawBackgroundAmbient(targetCtx, theta, amp);
+          drawHalftoneCorners(targetCtx, theta, amp);
+          drawCoordinateGrid(targetCtx);
+          drawParabolas(targetCtx, phase, amp);
+          drawFormulas(targetCtx, theta, amp);
+          drawParticles(targetCtx, theta, amp);
+          drawCenterIconAndWordmark(targetCtx, phase, theta, amp);
+        }
+        targetCtx.restore();
+      }
+
+      /* =====================================================================
+         4. BUCLE DE PREVISUALIZACIÓN EN VIVO
+         ===================================================================== */
+      function animate(ts) {
+        if (!state.lastTs) state.lastTs = ts;
+        const dt = Math.min(0.1, (ts - state.lastTs) / 1000);
+        state.lastTs = ts;
+
+        if (state.playing && !state.exporting) {
+          state.phase = (state.phase + dt / state.durationSec) % 1;
+        }
+        renderScene(ctx, BASE_W, BASE_H, state.phase);
+        rafId = requestAnimationFrame(animate);
+      }
+
+      /* =====================================================================
+         5. CUANTIZACIÓN MEDIAN-CUT + DITHERING BAYER 4×4 + CODIFICADOR GIF89a
+            (100% puro JavaScript, sin librerías externas ni problemas de CORS)
+         ===================================================================== */
+      const BAYER_4X4 = [
+        -7.5,  0.5, -5.5,  2.5,
+         4.5, -3.5,  6.5, -1.5,
+        -4.5,  3.5, -6.5,  1.5,
+         7.5, -0.5,  5.5, -2.5
+      ];
+
+      function buildPaletteMedianCut(sampledRgbaArrays, targetColors = 256) {
+        // Extraemos píxeles representativos de los fotogramas muestreados
+        const pixels = [];
+        for (const data of sampledRgbaArrays) {
+          const totalPx = data.length >> 2;
+          const stride = Math.max(1, Math.floor(totalPx / 4500));
+          for (let i = 0; i < totalPx; i += stride) {
+            const off = i << 2;
+            pixels.push([data[off], data[off + 1], data[off + 2]]);
+          }
+        }
+
+        // Creamos una caja inicial
+        const boxes = [pixels];
+
+        function boxChannelRange(box) {
+          let rMin = 255, rMax = 0, gMin = 255, gMax = 0, bMin = 255, bMax = 0;
+          for (let i = 0; i < box.length; i++) {
+            const p = box[i];
+            if (p[0] < rMin) rMin = p[0];
+            if (p[0] > rMax) rMax = p[0];
+            if (p[1] < gMin) gMin = p[1];
+            if (p[1] > gMax) gMax = p[1];
+            if (p[2] < bMin) bMin = p[2];
+            if (p[2] > bMax) bMax = p[2];
+          }
+          const rr = rMax - rMin;
+          const gr = gMax - gMin;
+          const br = bMax - bMin;
+          const maxR = Math.max(rr, gr, br);
+          const ch = maxR === rr ? 0 : (maxR === gr ? 1 : 2);
+          // Ponderamos ligeramente para priorizar cajas de mayor rango cromático (blancos y cianes)
+          return { ch, score: maxR * Math.pow(box.length, 0.25) };
+        }
+
+        while (boxes.length < targetColors) {
+          let bestIdx = -1;
+          let bestScore = -1;
+          let bestCh = 0;
+          for (let i = 0; i < boxes.length; i++) {
+            if (boxes[i].length < 2) continue;
+            const info = boxChannelRange(boxes[i]);
+            if (info.score > bestScore) {
+              bestScore = info.score;
+              bestIdx = i;
+              bestCh = info.ch;
+            }
+          }
+          if (bestIdx === -1 || bestScore <= 0) break;
+          const box = boxes[bestIdx];
+          box.sort((a, b) => a[bestCh] - b[bestCh]);
+          const mid = box.length >> 1;
+          boxes.splice(bestIdx, 1, box.slice(0, mid), box.slice(mid));
+        }
+
+        // Calculamos el promedio RGB de cada caja
+        const palette = new Uint8Array(256 * 3);
+        for (let i = 0; i < Math.min(256, boxes.length); i++) {
+          const box = boxes[i];
+          let r = 0, g = 0, b = 0;
+          for (let j = 0; j < box.length; j++) {
+            r += box[j][0];
+            g += box[j][1];
+            b += box[j][2];
+          }
+          const n = box.length || 1;
+          palette[i * 3] = Math.round(r / n);
+          palette[i * 3 + 1] = Math.round(g / n);
+          palette[i * 3 + 2] = Math.round(b / n);
+        }
+        return palette;
+      }
+
+      function createColorMapper(palette) {
+        // Caché 3D 32x32x32 (5 bits por canal) -> velocidad instantánea
+        const lut = new Int16Array(32768);
+        lut.fill(-1);
+
+        return function mapRGB(r, g, b) {
+          const rr = r < 0 ? 0 : (r > 255 ? 255 : r);
+          const gg = g < 0 ? 0 : (g > 255 ? 255 : g);
+          const bb = b < 0 ? 0 : (b > 255 ? 255 : b);
+          const key = ((rr >> 3) << 10) | ((gg >> 3) << 5) | (bb >> 3);
+          const cached = lut[key];
+          if (cached !== -1) return cached;
+
+          let bestIdx = 0;
+          let bestDist = 1e9;
+          for (let i = 0; i < 256; i++) {
+            const p = i * 3;
+            const dr = rr - palette[p];
+            const dg = gg - palette[p + 1];
+            const db = bb - palette[p + 2];
+            // Distancia perceptual aproximada
+            const dist = dr * dr * 0.299 + dg * dg * 0.587 + db * db * 0.114;
+            if (dist < bestDist) {
+              bestDist = dist;
+              bestIdx = i;
+            }
+          }
+          lut[key] = bestIdx;
+          return bestIdx;
+        };
+      }
+
+      function quantizeFrameToIndices(rgba, width, height, mapRGB, useDither) {
+        const len = width * height;
+        const indexed = new Uint8Array(len);
+        const strength = useDither ? 0.9 : 0;
+
+        for (let y = 0; y < height; y++) {
+          const rowOff = (y & 3) << 2;
+          const baseIdx = y * width;
+          for (let x = 0; x < width; x++) {
+            const px = baseIdx + x;
+            const off = px << 2;
+            const bayer = strength ? BAYER_4X4[rowOff + (x & 3)] * strength : 0;
+            indexed[px] = mapRGB(
+              Math.round(rgba[off] + bayer),
+              Math.round(rgba[off + 1] + bayer),
+              Math.round(rgba[off + 2] + bayer)
+            );
+          }
+        }
+        return indexed;
+      }
+
+      // Compresor LZW estándar GIF89a con tabla hash rápida
+      function lzwEncode(indices, outChunks) {
+        const MIN_BITS = 8;
+        const CLEAR_CODE = 1 << MIN_BITS;   // 256
+        const EOI_CODE = CLEAR_CODE + 1;    // 257
+        const TABLE_SIZE = 5003;            // Número primo > 4096
+
+        const htab = new Int32Array(TABLE_SIZE);
+        const codetab = new Int16Array(TABLE_SIZE);
+        htab.fill(-1);
+
+        let codeSize = MIN_BITS + 1; // 9 bits iniciales
+        let nextCode = EOI_CODE + 1; // 258
+
+        let bitBuf = 0;
+        let bitCount = 0;
+        const bytes = [];
+        const sub = new Uint8Array(256);
+        let subLen = 0;
+
+        function flushSub() {
+          if (subLen > 0) {
+            bytes.push(subLen);
+            for (let i = 0; i < subLen; i++) bytes.push(sub[i]);
+            subLen = 0;
+          }
+        }
+
+        function emitByte(b) {
+          sub[subLen++] = b;
+          if (subLen === 255) flushSub();
+        }
+
+        function emitCode(code, size) {
+          bitBuf |= code << bitCount;
+          bitCount += size;
+          while (bitCount >= 8) {
+            emitByte(bitBuf & 0xff);
+            bitBuf >>= 8;
+            bitCount -= 8;
+          }
+        }
+
+        // Byte de tamaño mínimo LZW
+        bytes.push(MIN_BITS);
+        emitCode(CLEAR_CODE, codeSize);
+
+        let prefix = indices[0];
+        const total = indices.length;
+
+        for (let i = 1; i < total; i++) {
+          const k = indices[i];
+          const fcode = (k << 12) | prefix;
+          let idx = ((k << 4) ^ prefix) % TABLE_SIZE;
+          const disp = idx === 0 ? 1 : TABLE_SIZE - idx;
+
+          while (htab[idx] !== -1 && htab[idx] !== fcode) {
+            idx -= disp;
+            if (idx < 0) idx += TABLE_SIZE;
+          }
+
+          if (htab[idx] === fcode) {
+            prefix = codetab[idx];
+          } else {
+            emitCode(prefix, codeSize);
+            if (nextCode < 4096) {
+              htab[idx] = fcode;
+              codetab[idx] = nextCode++;
+              // Incremento sincronizado con el decodificador GIF89a
+              if (nextCode > (1 << codeSize) && codeSize < 12) {
+                codeSize++;
+              }
+            } else {
+              emitCode(CLEAR_CODE, codeSize);
+              htab.fill(-1);
+              nextCode = EOI_CODE + 1;
+              codeSize = MIN_BITS + 1;
+            }
+            prefix = k;
+          }
+        }
+
+        emitCode(prefix, codeSize);
+        emitCode(EOI_CODE, codeSize);
+        if (bitCount > 0) emitByte(bitBuf & 0xff);
+        flushSub();
+        bytes.push(0x00); // Terminador del bloque de datos de imagen
+
+        outChunks.push(new Uint8Array(bytes));
+      }
+
+      function writeGifHeader(chunks, width, height, palette) {
+        const header = [
+          0x47, 0x49, 0x46, 0x38, 0x39, 0x61, // "GIF89a"
+          width & 0xff, (width >> 8) & 0xff,
+          height & 0xff, (height >> 8) & 0xff,
+          0xf7, 0x00, 0x00                     // GCT=1, 8-bit, 256 colores
+        ];
+        chunks.push(new Uint8Array(header));
+        chunks.push(palette);
+
+        // Extensión Netscape 2.0 para bucle infinito (loopCount = 0)
+        const netscape = [
+          0x21, 0xff, 0x0b,
+          0x4e, 0x45, 0x54, 0x53, 0x43, 0x41, 0x50, 0x45, 0x32, 0x2e, 0x30,
+          0x03, 0x01, 0x00, 0x00, 0x00
+        ];
+        chunks.push(new Uint8Array(netscape));
+      }
+
+      function writeGifFrame(chunks, indices, width, height, delayCs) {
+        const gce = [
+          0x21, 0xf9, 0x04,
+          0x04, // Disposal = 1 (sobrescribir fotograma completo sin parpadeo)
+          delayCs & 0xff, (delayCs >> 8) & 0xff,
+          0x00, 0x00
+        ];
+        const desc = [
+          0x2c,
+          0x00, 0x00, 0x00, 0x00,
+          width & 0xff, (width >> 8) & 0xff,
+          height & 0xff, (height >> 8) & 0xff,
+          0x00
+        ];
+        chunks.push(new Uint8Array(gce));
+        chunks.push(new Uint8Array(desc));
+        lzwEncode(indices, chunks);
+      }
+
+      const yieldUI = () => new Promise((r) => setTimeout(r, 0));
+
+      async function exportGIF() {
+        if (state.exporting) return;
+        if (state.mode === "image" && !state.uploadedImg) {
+          showToast("Sube primero tu imagen PNG/JPG o vuelve a «Recreación HD».", "err");
+          return;
+        }
+
+        state.exporting = true;
+        el.btnExportGif.disabled = true;
+        el.btnExportGif.classList.add("opacity-60", "pointer-events-none");
+        el.progressPanel.classList.remove("hidden");
+        el.resultCard.classList.add("hidden");
+        hideToast();
+
+        try {
+          if (document.fonts && document.fonts.ready) {
+            await document.fonts.ready;
+          }
+
+          const W = state.exportW;
+          const H = state.exportH;
+          const totalFrames = Math.max(8, Math.round(state.durationSec * state.fps));
+          const delayCs = Math.max(2, Math.round(100 / state.fps));
+
+          const off = document.createElement("canvas");
+          off.width = W;
+          off.height = H;
+          const octx = off.getContext("2d", { willReadFrequently: true });
+
+          // Paso 1: Muestrear 3 fotogramas clave para construir la paleta compartida
+          el.progressLabel.textContent = "Analizando colores óptimos del bucle…";
+          el.progressPct.textContent = "5%";
+          el.progressBar.style.width = "5%";
+          await yieldUI();
+
+          const samples = [];
+          for (const samplePhase of [0.05, 0.35, 0.72]) {
+            renderScene(octx, W, H, samplePhase);
+            samples.push(octx.getImageData(0, 0, W, H).data);
+          }
+          const palette = buildPaletteMedianCut(samples, 256);
+          const mapRGB = createColorMapper(palette);
+
+          // Paso 2: Codificar cada fotograma secuencialmente sin bloquear el navegador
+          const chunks = [];
+          writeGifHeader(chunks, W, H, palette);
+
+          for (let i = 0; i < totalFrames; i++) {
+            const p = i / totalFrames;
+            renderScene(octx, W, H, p);
+            const rgba = octx.getImageData(0, 0, W, H).data;
+            const indexed = quantizeFrameToIndices(rgba, W, H, mapRGB, state.optDither);
+            writeGifFrame(chunks, indexed, W, H, delayCs);
+
+            const pct = Math.round(10 + ((i + 1) / totalFrames) * 88);
+            el.progressLabel.textContent = `Codificando fotograma ${i + 1} de ${totalFrames}…`;
+            el.progressPct.textContent = `${pct}%`;
+            el.progressBar.style.width = `${pct}%`;
+            await yieldUI();
+          }
+
+          // Terminador del archivo GIF
+          chunks.push(new Uint8Array([0x3b]));
+
+          el.progressLabel.textContent = "Ensamblando archivo GIF…";
+          el.progressPct.textContent = "100%";
+          el.progressBar.style.width = "100%";
+          await yieldUI();
+
+          const blob = new Blob(chunks, { type: "image/gif" });
+          if (state.gifUrl) URL.revokeObjectURL(state.gifUrl);
+          state.gifUrl = URL.createObjectURL(blob);
+
+          const sizeMB = (blob.size / (1024 * 1024)).toFixed(2);
+          const fileName = `vietaa-${W}x${H}-${state.durationSec}s.gif`;
+          el.btnDownloadGif.href = state.gifUrl;
+          el.btnDownloadGif.download = fileName;
+          el.resultGifImg.src = state.gifUrl;
+          el.resultMeta.textContent = `${W}×${H} px · ${totalFrames} fotogramas · ${state.durationSec} s · ${sizeMB} MB`;
+          el.resultCard.classList.remove("hidden");
+          el.resultCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+          showToast(`GIF listo (${sizeMB} MB). Pulsa «Descargar GIF» para guardarlo.`, "ok");
+        } catch (err) {
+          console.error(err);
+          showToast("No se pudo generar el GIF. Prueba con menor resolución o FPS.", "err");
+        } finally {
+          state.exporting = false;
+          el.btnExportGif.disabled = false;
+          el.btnExportGif.classList.remove("opacity-60", "pointer-events-none");
+          setTimeout(() => {
+            el.progressPanel.classList.add("hidden");
+          }, 600);
+        }
+      }
+
+      /* =====================================================================
+         6. EXPORTACIÓN DE FOTOGRAMA PNG (1024×500) Y CARGA DE IMAGEN
+         ===================================================================== */
+      function exportCurrentPng() {
+        const off = document.createElement("canvas");
+        off.width = BASE_W;
+        off.height = BASE_H;
+        const octx = off.getContext("2d");
+        renderScene(octx, BASE_W, BASE_H, state.phase);
+        off.toBlob((blob) => {
+          if (!blob) {
+            showToast("No se pudo generar el PNG.", "err");
+            return;
+          }
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "vietaa-1024x500.png";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast("Fotograma PNG (1024×500) descargado.", "ok");
+        }, "image/png");
+      }
+
+      function handleImageFile(file) {
+        if (!file || !file.type.startsWith("image/")) {
+          showToast("Selecciona un archivo PNG, JPG o WEBP válido.", "err");
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            state.uploadedImg = img;
+            setMode("image");
+            showToast(`Imagen cargada (${img.width}×${img.height} px). Ahora se anima en tiempo real.`, "ok");
+          };
+          img.onerror = () => showToast("Error al leer la imagen.", "err");
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      /* =====================================================================
+         7. INTERACCIÓN Y SINCRONIZACIÓN DE CONTROLES
+         ===================================================================== */
+      function updateBadges() {
+        el.badgeLoopInfo.textContent = `${state.durationSec.toFixed(1)} s · ${state.fps} fps`;
+        el.badgeSource.textContent = state.mode === "image" && state.uploadedImg
+          ? `Tu imagen · ${state.exportW}×${state.exportH}`
+          : `Vector HD · ${state.exportW}×${state.exportH}`;
+      }
+
+      function setMode(mode) {
+        state.mode = mode;
+        const isVec = mode === "vector";
+        el.btnModeVector.className = isVec
+          ? "px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all bg-indigo-500 text-white shadow"
+          : "px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all text-slate-300 hover:text-white";
+        el.btnModeImage.className = !isVec
+          ? "px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all bg-indigo-500 text-white shadow"
+          : "px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all text-slate-300 hover:text-white";
+        el.uploadPrompt.classList.toggle("hidden", isVec || Boolean(state.uploadedImg));
+        el.optFormulas.disabled = !isVec;
+        el.optFormulas.closest("label").classList.toggle("opacity-45", !isVec);
+        updateBadges();
+      }
+
+      el.btnModeVector.addEventListener("click", () => setMode("vector"));
+      el.btnModeImage.addEventListener("click", () => setMode("image"));
+      el.btnPickImageOverlay.addEventListener("click", () => el.fileInput.click());
+      el.btnUploadTrigger.addEventListener("click", () => el.fileInput.click());
+      el.fileInput.addEventListener("change", (e) => {
+        if (e.target.files && e.target.files[0]) handleImageFile(e.target.files[0]);
+        e.target.value = "";
+      });
+
+      // Drag & drop de imagen
+      ["dragenter", "dragover"].forEach((evt) => {
+        el.dropZone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          el.dropZone.classList.add("border-indigo-400");
+        });
+      });
+      ["dragleave", "drop"].forEach((evt) => {
+        el.dropZone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          el.dropZone.classList.remove("border-indigo-400");
+        });
+      });
+      el.dropZone.addEventListener("drop", (e) => {
+        const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) handleImageFile(f);
+      });
+
+      el.btnPlayPause.addEventListener("click", () => {
+        state.playing = !state.playing;
+        el.playPauseIcon.textContent = state.playing ? "⏸" : "▶";
+        el.playPauseLabel.textContent = state.playing ? "Pausar" : "Reanudar";
+      });
+
+      el.optComets.addEventListener("change", () => { state.optComets = el.optComets.checked; });
+      el.optSheen.addEventListener("change", () => { state.optSheen = el.optSheen.checked; });
+      el.optFloat.addEventListener("change", () => { state.optFloat = el.optFloat.checked; });
+      el.optParticles.addEventListener("change", () => { state.optParticles = el.optParticles.checked; });
+      el.optFormulas.addEventListener("change", () => { state.optFormulas = el.optFormulas.checked; });
+      el.optDither.addEventListener("change", () => { state.optDither = el.optDither.checked; });
+
+      el.rngIntensity.addEventListener("input", () => {
+        const v = Number(el.rngIntensity.value);
+        state.intensity = v / 100;
+        el.valIntensity.textContent = `${v}%`;
+      });
+
+      el.selSize.addEventListener("change", () => {
+        const [w, h] = el.selSize.value.split("x").map(Number);
+        state.exportW = w;
+        state.exportH = h;
+        updateBadges();
+      });
+
+      el.selDuration.addEventListener("change", () => {
+        state.durationSec = Number(el.selDuration.value);
+        updateBadges();
+      });
+
+      el.selFps.addEventListener("change", () => {
+        state.fps = Number(el.selFps.value);
+        updateBadges();
+      });
+
+      el.btnExportGif.addEventListener("click", exportGIF);
+      el.btnExportPng.addEventListener("click", exportCurrentPng);
+      el.statusToastClose.addEventListener("click", hideToast);
+
+      // Arranque seguro al cargar la ventana y las tipografías
+      window.addEventListener("load", () => {
+        updateBadges();
+        const startLoop = () => {
+          if (rafId) cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(animate);
+        };
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(startLoop).catch(startLoop);
+        } else {
+          startLoop();
+        }
+      });
+
+      window.addEventListener("resize", () => {
+        renderScene(ctx, BASE_W, BASE_H, state.phase);
+      });
+    })();
+  </script>
+</body>
+</html>
