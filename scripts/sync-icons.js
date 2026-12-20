@@ -16,8 +16,25 @@ const androidSizes = {
   'mipmap-xxxhdpi': 192,
 };
 
+// Android splash screen sizes (portrait and landscape)
+const splashSizes = {
+  'drawable-port-mdpi': [320, 480],
+  'drawable-port-hdpi': [480, 720],
+  'drawable-port-xhdpi': [720, 960],
+  'drawable-port-xxhdpi': [1080, 1440],
+  'drawable-port-xxxhdpi': [1440, 1920],
+  'drawable-land-mdpi': [480, 320],
+  'drawable-land-hdpi': [720, 480],
+  'drawable-land-xhdpi': [960, 720],
+  'drawable-land-xxhdpi': [1440, 1080],
+  'drawable-land-xxxhdpi': [1920, 1440],
+};
+
+// Base drawable folder (mdpi fallback)
+const baseDrawableDir = androidDir + '/drawable';
+
 (async () => {
-  // Generate Android icons
+  // Generate Android launcher icons
   for (const [folder, size] of Object.entries(androidSizes)) {
     const dir = androidDir + '/' + folder;
     // ic_launcher.png - the full icon
@@ -36,6 +53,62 @@ const androidSizes = {
       .png()
       .toFile(dir + '/ic_launcher_foreground.png');
     console.log('Generated Android ' + folder + ': ' + size + 'x' + size);
+  }
+
+  // Generate Play Store icon (512x512, high quality)
+  await sharp(Buffer.from(svgSource))
+    .resize(512, 512)
+    .png({ quality: 100 })
+    .toFile(androidDir + '/drawable/ic_launcher_playstore.png');
+  console.log('Generated Play Store icon: 512x512');
+
+  // Generate Android splash screens (portrait and landscape)
+  // Icon centered at ~72% of the shorter dimension, with dark #07080d background
+  for (const [folder, [width, height]] of Object.entries(splashSizes)) {
+    const dir = androidDir + '/' + folder;
+    const iconSize = Math.round(Math.min(width, height) * 0.72);
+    const top = Math.round((height - iconSize) / 2);
+    const left = Math.round((width - iconSize) / 2);
+    const icon = await sharp(Buffer.from(svgSource))
+      .resize(iconSize, iconSize)
+      .png()
+      .toBuffer();
+    await sharp({
+      create: {
+        width: width,
+        height: height,
+        channels: 4,
+        background: { r: 7, g: 8, b: 13, alpha: 255 }, // #07080d
+      },
+    })
+      .composite([{ input: icon, top: top, left: left }])
+      .png()
+      .toFile(dir + '/splash.png');
+    console.log('Generated Android splash ' + folder + ': ' + width + 'x' + height + ' (icon ' + iconSize + 'x' + iconSize + ')');
+  }
+
+  // Generate base drawable splash (mdpi fallback)
+  {
+    const width = 480, height = 320;
+    const iconSize = Math.round(Math.min(width, height) * 0.72);
+    const top = Math.round((height - iconSize) / 2);
+    const left = Math.round((width - iconSize) / 2);
+    const icon = await sharp(Buffer.from(svgSource))
+      .resize(iconSize, iconSize)
+      .png()
+      .toBuffer();
+    await sharp({
+      create: {
+        width: width,
+        height: height,
+        channels: 4,
+        background: { r: 7, g: 8, b: 13, alpha: 255 }, // #07080d
+      },
+    })
+      .composite([{ input: icon, top: top, left: left }])
+      .png()
+      .toFile(baseDrawableDir + '/splash.png');
+    console.log('Generated Android splash drawable: ' + width + 'x' + height + ' (icon ' + iconSize + 'x' + iconSize + ')');
   }
 
   // iOS AppIcon - standard sizes
