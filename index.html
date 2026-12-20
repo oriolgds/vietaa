@@ -1,0 +1,5207 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+
+  <!-- Primary SEO -->
+  <title>Vietaa — Ecuaciones x² + ax + b = 0 por Vieta</title>
+  <meta name="description" content="Entrenador interactivo en bucle infinito para resolver ecuaciones de segundo grado mónicas (x² + ax + b = 0) con las fórmulas de Vieta. Entrada directa de raíces, diagnóstico de suma y producto, gráfica parabólica y persistencia local." />
+  <meta name="keywords" content="Vietaa, fórmulas de Vieta, ecuaciones de segundo grado, cuadráticas mónicas, suma y producto, cálculo mental, álgebra, práctica infinita" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="author" content="Vietaa" />
+  <meta name="application-name" content="Vietaa" />
+  <link rel="canonical" href="https://vietaa.pages.dev/" />
+  <link rel="alternate" hreflang="es" href="https://vietaa.pages.dev/" />
+  <link rel="alternate" hreflang="x-default" href="https://vietaa.pages.dev/" />
+
+  <!-- Theme & Web App Meta -->
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#07080d" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f2f4f8" media="(prefers-color-scheme: light)" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Vietaa" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+  <!-- Inline SVG Favicon & Apple Touch Icon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23171a26'/%3E%3Cstop offset='1' stop-color='%2307080d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Crect x='1.5' y='1.5' width='61' height='61' rx='14.5' fill='none' stroke='%23ffffff' stroke-opacity='0.14' stroke-width='1.5'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-size='33' fill='%23f4f6fb'%3Ex%C2%B2%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%2307080d'/%3E%3Crect x='4' y='4' width='172' height='172' rx='36' fill='none' stroke='%23ffffff' stroke-opacity='0.15' stroke-width='3'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-size='92' fill='%23f4f6fb'%3Ex%C2%B2%3C/text%3E%3C/svg%3E" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://vietaa.pages.dev/" />
+  <meta property="og:site_name" content="Vietaa" />
+  <meta property="og:locale" content="es_ES" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta property="og:title" content="Vietaa — Ecuaciones x² + ax + b = 0 por Vieta" />
+  <meta property="og:description" content="Práctica infinita de ecuaciones cuadráticas mónicas mediante relaciones de Vieta. Entrada directa, diagnóstico exacto de suma y producto, gráfica parabólica y guardado local." />
+  <meta property="og:image" content="https://vietaa.pages.dev/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Vietaa — Entrenador interactivo de ecuaciones cuadráticas con fórmulas de Vieta" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Vietaa — Ecuaciones x² + ax + b = 0 por Vieta" />
+  <meta name="twitter:description" content="Bucle infinito de ecuaciones mónicas sin tipo test. Teclado matemático integrado, pistas de signos y gráfica SVG al resolver." />
+  <meta name="twitter:image" content="https://vietaa.pages.dev/og-image.png" />
+
+  <!-- Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Vietaa",
+        "url": "https://vietaa.pages.dev/",
+        "description": "Entrenador interactivo en bucle infinito para resolver ecuaciones de segundo grado mónicas (x² + ax + b = 0) usando las fórmulas de Vieta.",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Any",
+        "isAccessibleForFree": true,
+        "inLanguage": ["es", "en"],
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        }
+      },
+      {
+        "@type": "LearningResource",
+        "name": "Práctica de relaciones de Vieta en cuadráticas mónicas",
+        "url": "https://vietaa.pages.dev/",
+        "educationalUse": "Practice",
+        "learningResourceType": "Interactive Tool",
+        "teaches": "Factorización entera y relaciones suma-producto de Vieta para x² + ax + b = 0",
+        "isAccessibleForFree": true,
+        "inLanguage": ["es", "en"]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "¿Qué relación guardan las raíces con a y b?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Si x² + ax + b = (x − x₁)(x − x₂), al expandir resulta x² − (x₁ + x₂)x + x₁x₂. Por identidad de coeficientes: x₁ + x₂ = −a y x₁·x₂ = b."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Cómo deducir los signos antes de factorizar?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Si b > 0, ambas raíces comparten el signo de −a. Si b < 0, tienen signos opuestos y la de mayor valor absoluto lleva el signo de −a. Si b = 0, una raíz es 0 y la otra es −a."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Dónde se guardan el historial y los ajustes?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "En localStorage dentro de este navegador, bajo la clave vietaa:state:v2. Incluye hasta 500 registros, estadísticas, racha máxima, actividad de 7 días, ajustes y la ecuación activa con sus borradores."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <!-- Fonts: Inter, STIX Two Text (math italic), JetBrains Mono (tabular numerals) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400;1,500;1,600&display=swap" rel="stylesheet" />
+
+  <!-- Early theme & language bootstrap (prevents FOUC) -->
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem("vietaa:state:v2");
+        var data = raw ? JSON.parse(raw) : null;
+        var mode = data && data.settings && data.settings.theme ? data.settings.theme : "system";
+        var lang = data && data.settings && data.settings.lang === "en" ? "en" : "es";
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        var resolved = mode === "system" ? (prefersDark ? "dark" : "light") : mode;
+        document.documentElement.setAttribute("data-theme", resolved === "light" ? "light" : "dark");
+        document.documentElement.setAttribute("lang", lang);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+
+  <style>
+    /* ============================================================
+       DESIGN TOKENS — LIQUID GLASS & PRECISION INSTRUMENT
+       ============================================================ */
+    :root {
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-math: "STIX Two Text", "Times New Roman", Georgia, serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+      --radius-xs: 8px;
+      --radius-sm: 12px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-xl: 30px;
+      --radius-pill: 999px;
+
+      /* Dark (Default) */
+      --bg: #07080d;
+      --bg-elevated: #0d1018;
+      --ink: #f1f4fa;
+      --ink-secondary: rgba(241, 244, 250, 0.66);
+      --ink-tertiary: rgba(241, 244, 250, 0.4);
+      --ink-faint: rgba(241, 244, 250, 0.24);
+
+      --glass-bg: rgba(16, 19, 29, 0.62);
+      --glass-bg-strong: rgba(18, 22, 34, 0.84);
+      --glass-bg-subtle: rgba(255, 255, 255, 0.04);
+      --glass-bg-hover: rgba(255, 255, 255, 0.075);
+      --glass-bg-active: rgba(255, 255, 255, 0.11);
+      --glass-border: rgba(255, 255, 255, 0.095);
+      --glass-border-strong: rgba(255, 255, 255, 0.17);
+      --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -1px 0 rgba(0, 0, 0, 0.28);
+      --glass-shadow: 0 28px 80px -24px rgba(0, 0, 0, 0.78), 0 4px 18px rgba(0, 0, 0, 0.35);
+      --glass-shadow-sm: 0 8px 26px -10px rgba(0, 0, 0, 0.6);
+
+      --pill-active-bg: rgba(255, 255, 255, 0.13);
+      --pill-active-border: rgba(255, 255, 255, 0.18);
+      --pill-active-shadow: 0 2px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+
+      --accent: #688bff;
+      --accent-strong: #5176f7;
+      --accent-ink: #ffffff;
+      --accent-soft: rgba(104, 139, 255, 0.15);
+      --accent-glow: rgba(104, 139, 255, 0.34);
+
+      --success: #2dd49a;
+      --success-soft: rgba(45, 212, 154, 0.11);
+      --success-border: rgba(45, 212, 154, 0.42);
+
+      --danger: #f0606e;
+      --danger-soft: rgba(240, 96, 110, 0.11);
+      --danger-border: rgba(240, 96, 110, 0.42);
+
+      --amber: #f3b144;
+      --amber-soft: rgba(243, 177, 68, 0.12);
+
+      --orb-1: rgba(84, 118, 245, 0.18);
+      --orb-2: rgba(45, 212, 154, 0.09);
+      --orb-3: rgba(130, 92, 240, 0.11);
+      --dot-color: rgba(255, 255, 255, 0.055);
+      --spotlight: rgba(255, 255, 255, 0.055);
+      --grain-opacity: 0.032;
+
+      --scrollbar-thumb: rgba(255, 255, 255, 0.14);
+      --scrollbar-thumb-hover: rgba(255, 255, 255, 0.24);
+      --backdrop: rgba(3, 5, 10, 0.56);
+
+      --graph-axis: rgba(241, 244, 250, 0.2);
+      --graph-grid: rgba(241, 244, 250, 0.055);
+      --graph-preview: rgba(241, 244, 250, 0.14);
+    }
+
+    [data-theme="light"] {
+      --bg: #f2f4f8;
+      --bg-elevated: #ffffff;
+      --ink: #0f1420;
+      --ink-secondary: rgba(15, 20, 32, 0.62);
+      --ink-tertiary: rgba(15, 20, 32, 0.42);
+      --ink-faint: rgba(15, 20, 32, 0.24);
+
+      --glass-bg: rgba(255, 255, 255, 0.72);
+      --glass-bg-strong: rgba(255, 255, 255, 0.91);
+      --glass-bg-subtle: rgba(15, 20, 32, 0.035);
+      --glass-bg-hover: rgba(15, 20, 32, 0.06);
+      --glass-bg-active: rgba(15, 20, 32, 0.095);
+      --glass-border: rgba(15, 20, 32, 0.09);
+      --glass-border-strong: rgba(15, 20, 32, 0.16);
+      --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 -1px 0 rgba(15, 20, 32, 0.04);
+      --glass-shadow: 0 26px 68px -28px rgba(24, 34, 62, 0.2), 0 4px 16px rgba(24, 34, 62, 0.06);
+      --glass-shadow-sm: 0 8px 22px -12px rgba(24, 34, 62, 0.16);
+
+      --pill-active-bg: #ffffff;
+      --pill-active-border: rgba(15, 20, 32, 0.08);
+      --pill-active-shadow: 0 2px 8px rgba(15, 20, 32, 0.08), inset 0 1px 0 #ffffff;
+
+      --accent: #2758f5;
+      --accent-strong: #1e49d6;
+      --accent-ink: #ffffff;
+      --accent-soft: rgba(39, 88, 245, 0.1);
+      --accent-glow: rgba(39, 88, 245, 0.24);
+
+      --success: #0b9b68;
+      --success-soft: rgba(11, 155, 104, 0.09);
+      --success-border: rgba(11, 155, 104, 0.36);
+
+      --danger: #d63649;
+      --danger-soft: rgba(214, 54, 73, 0.08);
+      --danger-border: rgba(214, 54, 73, 0.36);
+
+      --amber: #b87707;
+      --amber-soft: rgba(184, 119, 7, 0.09);
+
+      --orb-1: rgba(74, 118, 255, 0.16);
+      --orb-2: rgba(16, 185, 129, 0.1);
+      --orb-3: rgba(124, 92, 245, 0.09);
+      --dot-color: rgba(15, 20, 32, 0.065);
+      --spotlight: rgba(255, 255, 255, 0.65);
+      --grain-opacity: 0.022;
+
+      --scrollbar-thumb: rgba(15, 20, 32, 0.16);
+      --scrollbar-thumb-hover: rgba(15, 20, 32, 0.28);
+      --backdrop: rgba(15, 20, 32, 0.28);
+
+      --graph-axis: rgba(15, 20, 32, 0.22);
+      --graph-grid: rgba(15, 20, 32, 0.055);
+      --graph-preview: rgba(15, 20, 32, 0.14);
+    }
+
+    /* ============================================================
+       RESET & BASE
+       ============================================================ */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+      background-color: var(--bg);
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar-thumb) transparent;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background-color: var(--bg);
+      min-height: 100dvh;
+      line-height: 1.45;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background-color 360ms var(--ease-out), color 360ms var(--ease-out);
+      position: relative;
+    }
+
+    body.scroll-locked {
+      overflow: hidden;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--scrollbar-thumb);
+      border-radius: var(--radius-pill);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--scrollbar-thumb-hover);
+    }
+
+    button, input {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    .switch-input:focus-visible + .switch-track,
+    .range-input:focus-visible::-webkit-slider-thumb,
+    .accordion-trigger:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Remove native number spinners everywhere */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+
+    .tabular {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .math-text {
+      font-family: var(--font-math);
+      font-style: italic;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* ============================================================
+       AMBIENT ATMOSPHERIC BACKGROUND
+       ============================================================ */
+    .bg-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(90px);
+      will-change: transform;
+      opacity: 0.9;
+    }
+
+    .orb-1 {
+      width: 58vw;
+      height: 58vw;
+      max-width: 780px;
+      max-height: 780px;
+      top: -18%;
+      left: -10%;
+      background: radial-gradient(circle, var(--orb-1), transparent 70%);
+      animation: drift-a 26s ease-in-out infinite alternate;
+    }
+
+    .orb-2 {
+      width: 50vw;
+      height: 50vw;
+      max-width: 660px;
+      max-height: 660px;
+      bottom: -22%;
+      right: -12%;
+      background: radial-gradient(circle, var(--orb-2), transparent 68%);
+      animation: drift-b 32s ease-in-out infinite alternate;
+    }
+
+    .orb-3 {
+      width: 44vw;
+      height: 44vw;
+      max-width: 540px;
+      max-height: 540px;
+      top: 32%;
+      left: 52%;
+      background: radial-gradient(circle, var(--orb-3), transparent 72%);
+      animation: drift-c 28s ease-in-out infinite alternate;
+    }
+
+    @keyframes drift-a {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(6vw, 5vh, 0) scale(1.08); }
+    }
+    @keyframes drift-b {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(-5vw, -6vh, 0) scale(1.06); }
+    }
+    @keyframes drift-c {
+      0% { transform: translate3d(-50%, -20%, 0) scale(0.96); }
+      100% { transform: translate3d(-44%, -10%, 0) scale(1.08); }
+    }
+
+    .dot-grid {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
+      background-size: 28px 28px;
+      mask-image: radial-gradient(ellipse 80% 72% at 50% 42%, #000 30%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 72% at 50% 42%, #000 30%, transparent 100%);
+    }
+
+    .grain-overlay {
+      position: absolute;
+      inset: 0;
+      opacity: var(--grain-opacity);
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 180px 180px;
+    }
+
+    /* ============================================================
+       PRIMARY VIEWPORT SHELL
+       ============================================================ */
+    .app-viewport {
+      position: relative;
+      z-index: 1;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding:
+        max(10px, env(safe-area-inset-top))
+        max(12px, env(safe-area-inset-right))
+        max(12px, env(safe-area-inset-bottom))
+        max(12px, env(safe-area-inset-left));
+    }
+
+    /* Staggered Load Entrance */
+    .reveal-load {
+      opacity: 0;
+      transform: translate3d(0, 12px, 0) scale(0.985);
+      filter: blur(4px);
+      animation: settle-in 680ms var(--ease-out) forwards;
+    }
+    .delay-1 { animation-delay: 60ms; }
+    .delay-2 { animation-delay: 140ms; }
+    .delay-3 { animation-delay: 220ms; }
+
+    @keyframes settle-in {
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    /* ============================================================
+       TOP NAVIGATION BAR
+       ============================================================ */
+    .topbar {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 2px 10px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      min-height: 40px;
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--glass-border-strong);
+      box-shadow: var(--glass-specular), var(--glass-shadow-sm);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-math);
+      font-style: italic;
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      transition: transform 280ms var(--ease-spring);
+    }
+
+    .brand:hover .brand-mark {
+      transform: translateY(-1px) scale(1.03);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+
+    .brand-name {
+      font-size: 0.96rem;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+    }
+
+    .brand-sub {
+      font-family: var(--font-math);
+      font-style: italic;
+      font-size: 0.72rem;
+      color: var(--ink-tertiary);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Streak Pill with Odometer Roll */
+    .streak-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 40px;
+      padding: 0 13px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-specular);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+      transition: border-color 260ms var(--ease-out), background 260ms var(--ease-out);
+    }
+
+    .streak-pill.hot {
+      border-color: rgba(45, 212, 154, 0.34);
+    }
+
+    .streak-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ink-faint);
+      transition: background 280ms ease, box-shadow 280ms ease;
+    }
+
+    .streak-pill.hot .streak-dot {
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+
+    .odometer {
+      position: relative;
+      display: inline-flex;
+      overflow: hidden;
+      height: 1.2em;
+      line-height: 1.2em;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      color: var(--ink);
+      min-width: 1ch;
+      justify-content: center;
+    }
+
+    .odometer-slot {
+      display: inline-block;
+      will-change: transform, opacity;
+    }
+
+    .odometer-slot.roll-in {
+      animation: odo-in 360ms var(--ease-spring) forwards;
+    }
+
+    .odometer-slot.roll-out {
+      position: absolute;
+      inset: 0;
+      text-align: center;
+      animation: odo-out 300ms var(--ease-out) forwards;
+    }
+
+    @keyframes odo-in {
+      from { transform: translate3d(0, 100%, 0); opacity: 0; }
+      to { transform: translate3d(0, 0, 0); opacity: 1; }
+    }
+    @keyframes odo-out {
+      from { transform: translate3d(0, 0, 0); opacity: 1; }
+      to { transform: translate3d(0, -100%, 0); opacity: 0; }
+    }
+
+    /* Icon Pill Buttons */
+    .glass-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-width: 40px;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-specular);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      color: var(--ink-secondary);
+      font-size: 0.8rem;
+      font-weight: 500;
+      transition: background 200ms var(--ease-out), border-color 200ms var(--ease-out), color 200ms var(--ease-out), transform 180ms var(--ease-spring);
+    }
+
+    .glass-btn.square {
+      width: 40px;
+      padding: 0;
+    }
+
+    .glass-btn:hover {
+      background: var(--glass-bg-hover);
+      border-color: var(--glass-border-strong);
+      color: var(--ink);
+    }
+
+    .glass-btn:active {
+      transform: scale(0.95);
+    }
+
+    .glass-btn[aria-expanded="true"] {
+      background: var(--glass-bg-active);
+      border-color: var(--glass-border-strong);
+      color: var(--ink);
+    }
+
+    .count-badge {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.7rem;
+      font-weight: 500;
+      min-width: 20px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-bg-subtle);
+      border: 1px solid var(--glass-border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-secondary);
+    }
+
+    /* ============================================================
+       MAIN STAGE & LIQUID GLASS CARD
+       ============================================================ */
+    .stage-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 6px 0 12px;
+      gap: 14px;
+    }
+
+    .stage-card {
+      position: relative;
+      width: 100%;
+      border-radius: var(--radius-xl);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-specular), var(--glass-shadow);
+      backdrop-filter: blur(34px) saturate(140%);
+      -webkit-backdrop-filter: blur(34px) saturate(140%);
+      padding: 20px 24px 24px;
+      overflow: hidden;
+      isolation: isolate;
+      transition: border-color 320ms var(--ease-out), box-shadow 360ms var(--ease-out);
+      --mx: 50%;
+      --my: 20%;
+    }
+
+    /* Interactive specular pointer spotlight */
+    .stage-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
+      background: radial-gradient(460px circle at var(--mx) var(--my), var(--spotlight), transparent 62%);
+      transition: opacity 350ms ease;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .stage-card:hover::before {
+        opacity: 1;
+      }
+    }
+
+    /* Emerald Rim Sweep on Solve */
+    .stage-card.state-correct {
+      border-color: var(--success-border);
+      box-shadow: var(--glass-specular), 0 0 0 1px rgba(45, 212, 154, 0.16), var(--glass-shadow);
+    }
+
+    .stage-card.state-wrong {
+      border-color: var(--danger-border);
+    }
+
+    .stage-card.shake {
+      animation: shake-damped 380ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes shake-damped {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      16% { transform: translate3d(-7px, 0, 0); }
+      34% { transform: translate3d(6px, 0, 0); }
+      52% { transform: translate3d(-4px, 0, 0); }
+      72% { transform: translate3d(2px, 0, 0); }
+      88% { transform: translate3d(-1px, 0, 0); }
+    }
+
+    .rim-sweep {
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      pointer-events: none;
+      z-index: 3;
+      opacity: 0;
+      background: linear-gradient(110deg, transparent 25%, rgba(45, 212, 154, 0.45) 50%, transparent 75%);
+      background-size: 260% 100%;
+      mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      mask-composite: exclude;
+      -webkit-mask-composite: xor;
+      padding: 1.5px;
+    }
+
+    .stage-card.sweep-play .rim-sweep {
+      animation: rim-glide 880ms var(--ease-out) forwards;
+    }
+
+    @keyframes rim-glide {
+      0% { opacity: 0; background-position: 180% 0; }
+      20% { opacity: 1; }
+      80% { opacity: 1; }
+      100% { opacity: 0; background-position: -80% 0; }
+    }
+
+    .stage-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Card top bar: Level segmented control + meta/timer */
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* ============================================================
+       FLOATING SLIDING-PILL SEGMENTED CONTROL
+       ============================================================ */
+    .segmented {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-bg-subtle);
+      border: 1px solid var(--glass-border);
+      isolation: isolate;
+      user-select: none;
+    }
+
+    .segmented.full-width {
+      display: flex;
+      width: 100%;
+    }
+
+    .segmented.full-width .seg-btn {
+      flex: 1;
+      text-align: center;
+      justify-content: center;
+    }
+
+    .seg-indicator {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 0;
+      border-radius: var(--radius-pill);
+      background: var(--pill-active-bg);
+      border: 1px solid var(--pill-active-border);
+      box-shadow: var(--pill-active-shadow);
+      z-index: 0;
+      pointer-events: none;
+      transform: translate3d(0, 0, 0);
+      transition: transform 340ms var(--ease-spring), width 340ms var(--ease-spring), opacity 200ms ease;
+    }
+
+    .seg-btn {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 30px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--ink-tertiary);
+      white-space: nowrap;
+      transition: color 220ms var(--ease-out);
+    }
+
+    .seg-btn:hover {
+      color: var(--ink-secondary);
+    }
+
+    .seg-btn[aria-pressed="true"],
+    .seg-btn.active {
+      color: var(--ink);
+    }
+
+    .card-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.74rem;
+      color: var(--ink-tertiary);
+    }
+
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-bg-subtle);
+      border: 1px solid var(--glass-border);
+      color: var(--ink-secondary);
+      opacity: 0;
+      transform: scale(0.92);
+      transition: opacity 240ms ease, transform 240ms var(--ease-spring);
+    }
+
+    .timer-pill.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .timer-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* ============================================================
+       EQUATION DISPLAY & FX
+       ============================================================ */
+    .equation-zone {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 112px;
+      padding: 12px 6px 4px;
+      text-align: center;
+    }
+
+    .fx-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: visible;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .fx-ring {
+      position: absolute;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 1.5px solid var(--success);
+      opacity: 0;
+      transform: scale(0.5);
+    }
+
+    .fx-ring.pulse {
+      animation: ring-expand 680ms var(--ease-out) forwards;
+    }
+
+    @keyframes ring-expand {
+      0% { opacity: 0.75; transform: scale(0.45); }
+      100% { opacity: 0; transform: scale(3.4); }
+    }
+
+    .fx-spark {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--success);
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    .fx-spark.alt {
+      background: var(--ink);
+      width: 3px;
+      height: 3px;
+    }
+
+    .equation-viewport {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 1.4em;
+    }
+
+    .equation-display {
+      font-family: var(--font-math);
+      font-size: clamp(2.05rem, 9vw, 3.65rem);
+      font-weight: 400;
+      letter-spacing: -0.015em;
+      line-height: 1.15;
+      color: var(--ink);
+      white-space: nowrap;
+      will-change: transform, opacity, filter;
+      transition: transform 340ms var(--ease-spring), opacity 240ms ease, filter 260ms ease;
+    }
+
+    .equation-display.exit {
+      opacity: 0;
+      transform: translate3d(0, -18px, 0) scale(0.97);
+      filter: blur(5px);
+    }
+
+    .equation-display.enter-prep {
+      opacity: 0;
+      transform: translate3d(0, 20px, 0) scale(0.97);
+      filter: blur(5px);
+      transition: none;
+    }
+
+    .eq-var {
+      font-style: italic;
+    }
+
+    .eq-sup {
+      font-size: 0.56em;
+      vertical-align: 0.48em;
+      line-height: 0;
+      margin-left: 0.02em;
+    }
+
+    .eq-op {
+      display: inline-block;
+      margin: 0 0.19em;
+      color: var(--ink-secondary);
+      font-weight: 400;
+    }
+
+    .eq-coeff {
+      display: inline-block;
+      border-radius: 7px;
+      padding: 0 0.06em;
+      transition: color 300ms ease, background 300ms ease, box-shadow 300ms ease;
+    }
+
+    .eq-coeff.hl-a {
+      color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 1px rgba(104, 139, 255, 0.22);
+    }
+
+    .eq-coeff.hl-b {
+      color: var(--amber);
+      background: var(--amber-soft);
+      box-shadow: 0 0 0 1px rgba(243, 177, 68, 0.24);
+    }
+
+    .equation-target {
+      margin-top: 8px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.74rem;
+      letter-spacing: 0.01em;
+      color: var(--ink-tertiary);
+      transition: opacity 240ms ease;
+    }
+
+    /* Factored Identity Reveal */
+    .factor-collapse {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 380ms var(--ease-spring), opacity 300ms ease, margin-top 380ms var(--ease-spring);
+      margin-top: 0;
+    }
+    .factor-collapse.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      margin-top: 8px;
+    }
+    .factor-inner {
+      overflow: hidden;
+    }
+    .factor-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 13px;
+      border-radius: var(--radius-pill);
+      background: var(--success-soft);
+      border: 1px solid var(--success-border);
+      font-family: var(--font-math);
+      font-size: 1.02rem;
+      color: var(--ink);
+    }
+    .factor-badge.neutral {
+      background: var(--glass-bg-subtle);
+      border-color: var(--glass-border-strong);
+    }
+
+    .check-svg {
+      width: 15px;
+      height: 15px;
+      color: var(--success);
+      flex-shrink: 0;
+    }
+    .check-svg path {
+      stroke-dasharray: 24;
+      stroke-dashoffset: 24;
+    }
+    .factor-collapse.open .check-svg path {
+      animation: draw-check 420ms var(--ease-out) 80ms forwards;
+    }
+    @keyframes draw-check {
+      to { stroke-dashoffset: 0; }
+    }
+
+    /* ============================================================
+       ANIMATED PARABOLA VISUALIZER
+       ============================================================ */
+    .parabola-collapse {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 440ms var(--ease-spring), opacity 320ms ease;
+    }
+    .parabola-collapse.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    .parabola-inner {
+      overflow: hidden;
+    }
+    .parabola-box {
+      position: relative;
+      height: 146px;
+      border-radius: var(--radius-md);
+      background: var(--glass-bg-subtle);
+      border: 1px solid var(--glass-border);
+      overflow: hidden;
+      padding: 4px;
+    }
+    .parabola-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .parabola-curve-true {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      transition: stroke 320ms ease;
+    }
+    .parabola-curve-true.solved {
+      stroke: var(--success);
+    }
+    .parabola-curve-true.animate-draw {
+      animation: draw-curve 760ms var(--ease-out) forwards;
+    }
+    @keyframes draw-curve {
+      to { stroke-dashoffset: 0; }
+    }
+    .graph-caption {
+      position: absolute;
+      top: 8px;
+      left: 11px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--ink-tertiary);
+      pointer-events: none;
+      transition: color 260ms ease;
+    }
+    .graph-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      fill: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+    .graph-label.root {
+      fill: var(--success);
+      font-weight: 600;
+    }
+    .graph-label.root.revealed {
+      fill: var(--accent);
+    }
+    .graph-dot-enter {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pop-dot 420ms var(--ease-spring) both;
+    }
+    @keyframes pop-dot {
+      from { transform: scale(0); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* ============================================================
+       ROOT INPUT WELLS
+       ============================================================ */
+    .roots-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      width: 100%;
+    }
+
+    .root-well {
+      position: relative;
+      display: flex;
+      align-items: center;
+      height: 58px;
+      padding: 0 14px;
+      border-radius: var(--radius-md);
+      background: var(--glass-bg-subtle);
+      border: 1px solid var(--glass-border-strong);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.14);
+      cursor: text;
+      transition: border-color 220ms var(--ease-out), box-shadow 220ms var(--ease-out), background 220ms var(--ease-out);
+    }
+
+    [data-theme="light"] .root-well {
+      background: rgba(255, 255, 255, 0.72);
+      box-shadow: inset 0 1px 2px rgba(15, 20, 32, 0.05);
+    }
+
+    .root-well:hover {
+      border-color: var(--ink-faint);
+    }
+
+    .root-well.focused {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 3px var(--accent-glow), inset 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .root-well.correct {
+      border-color: var(--success-border);
+      background: var(--success-soft);
+      box-shadow: 0 0 0 3px rgba(45, 212, 154, 0.16);
+    }
+
+    .root-well.wrong {
+      border-color: var(--danger-border);
+      background: var(--danger-soft);
+      box-shadow: 0 0 0 3px rgba(240, 96, 110, 0.14);
+    }
+
+    .root-prefix {
+      font-family: var(--font-math);
+      font-style: italic;
+      font-size: 1.18rem;
+      color: var(--ink-tertiary);
+      user-select: none;
+      flex-shrink: 0;
+      margin-right: 6px;
+      display: inline-flex;
+      align-items: baseline;
+    }
+
+    .root-prefix sub {
+      font-style: normal;
+      font-size: 0.66em;
+      margin-left: 1px;
+      vertical-align: -0.22em;
+    }
+
+    .root-input-area {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .root-input {
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 1.45rem;
+      font-weight: 500;
+      color: var(--ink);
+      background: transparent;
+      border: none;
+      outline: none;
+      letter-spacing: -0.02em;
+      caret-color: var(--accent);
+    }
+
+    .root-input::placeholder {
+      color: var(--ink-faint);
+    }
+
+    .root-input[readonly] {
+      caret-color: transparent;
+      cursor: pointer;
+    }
+
+    /* Custom caret when custom keypad is active */
+    .virtual-caret {
+      display: none;
+      width: 2px;
+      height: 1.45rem;
+      background: var(--accent);
+      border-radius: 2px;
+      margin-left: 1px;
+      flex-shrink: 0;
+      animation: caret-blink 1.05s steps(2, start) infinite;
+    }
+
+    body.keypad-active .root-well.focused.editable .virtual-caret {
+      display: inline-block;
+    }
+
+    @keyframes caret-blink {
+      0%, 48% { opacity: 1; }
+      52%, 100% { opacity: 0; }
+    }
+
+    .well-sign-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: var(--radius-xs);
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      color: var(--ink-tertiary);
+      background: var(--glass-bg-subtle);
+      border: 1px solid transparent;
+      flex-shrink: 0;
+      transition: background 180ms ease, color 180ms ease, border-color 180ms ease, transform 160ms var(--ease-spring);
+    }
+
+    .well-sign-btn:hover {
+      background: var(--glass-bg-hover);
+      color: var(--ink);
+      border-color: var(--glass-border);
+    }
+
+    .well-sign-btn:active {
+      transform: scale(0.9);
+    }
+
+    .well-sign-btn:disabled {
+      opacity: 0.3;
+      pointer-events: none;
+    }
+
+    body.keypad-active .well-sign-btn {
+      display: none;
+    }
+
+    /* ============================================================
+       SLIDE-OPEN DIAGNOSTIC & HINT STRIP
+       ============================================================ */
+    .feedback-collapse {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 340ms var(--ease-spring), opacity 240ms ease;
+    }
+    .feedback-collapse.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    .feedback-inner {
+      overflow: hidden;
+    }
+    .feedback-strip {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      line-height: 1.45;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg-subtle);
+      color: var(--ink-secondary);
+    }
+    .feedback-strip.correct {
+      background: var(--success-soft);
+      border-color: var(--success-border);
+      color: var(--ink);
+    }
+    .feedback-strip.wrong {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+      color: var(--ink);
+    }
+    .feedback-strip.hint {
+      background: var(--accent-soft);
+      border-color: rgba(104, 139, 255, 0.28);
+      color: var(--ink);
+    }
+    .feedback-strip.neutral {
+      background: var(--glass-bg-subtle);
+      border-color: var(--glass-border-strong);
+      color: var(--ink);
+    }
+    .feedback-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 500;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.78rem;
+    }
+    .feedback-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.81rem;
+      color: var(--ink-secondary);
+    }
+    .hint-step-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .hint-num {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--accent);
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+    .factor-pairs-line {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.78rem;
+      color: var(--ink);
+      word-break: break-word;
+    }
+
+    /* ============================================================
+       PRIMARY ACTIONS ROW
+       ============================================================ */
+    .actions-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .actions-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-subtle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 40px;
+      padding: 0 13px;
+      border-radius: var(--radius-pill);
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      border: 1px solid transparent;
+      background: transparent;
+      transition: background 180ms ease, color 180ms ease, border-color 180ms ease, transform 160ms var(--ease-spring);
+    }
+
+    .btn-subtle:hover {
+      background: var(--glass-bg-hover);
+      border-color: var(--glass-border);
+      color: var(--ink);
+    }
+
+    .btn-subtle:active {
+      transform: scale(0.95);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 42px;
+      padding: 0 22px;
+      border-radius: var(--radius-pill);
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 0.86rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      box-shadow: 0 8px 24px -8px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: background 200ms ease, transform 180ms var(--ease-spring), box-shadow 220ms ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-strong);
+      box-shadow: 0 10px 28px -8px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary.next-mode {
+      background: var(--ink);
+      color: var(--bg);
+      box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.45);
+    }
+
+    kbd {
+      display: none;
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      line-height: 1;
+      padding: 3px 5px;
+      border-radius: 5px;
+      border: 1px solid var(--glass-border-strong);
+      background: var(--glass-bg-subtle);
+      color: var(--ink-tertiary);
+    }
+
+    .btn-primary kbd {
+      border-color: rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.14);
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .btn-primary.next-mode kbd {
+      border-color: currentColor;
+      background: transparent;
+      color: currentColor;
+      opacity: 0.55;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      kbd {
+        display: inline-flex;
+        align-items: center;
+      }
+    }
+
+    /* Auto-advance hairline liquid bar */
+    .auto-progress {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2.5px;
+      background: transparent;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 4;
+    }
+    .auto-progress-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--success), var(--accent));
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+
+    /* Compact Keyboard Legend Under Card (Desktop Only) */
+    .kbd-legend {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 0.72rem;
+      color: var(--ink-tertiary);
+    }
+    .kbd-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .kbd-legend {
+        display: flex;
+      }
+    }
+
+    /* ============================================================
+       FROSTED LIQUID GLASS MATHEMATICAL KEYPAD (MOBILE / OPTIONAL)
+       ============================================================ */
+    .keypad-dock {
+      display: none;
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 10px;
+      border-radius: 24px;
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-specular), var(--glass-shadow);
+      backdrop-filter: blur(30px) saturate(150%);
+      -webkit-backdrop-filter: blur(30px) saturate(150%);
+      grid-template-columns: repeat(3, 1fr) 1.06fr;
+      grid-template-rows: repeat(4, 52px);
+      gap: 7px;
+      user-select: none;
+    }
+
+    body.keypad-active .keypad-dock {
+      display: grid;
+    }
+
+    body.keypad-active .actions-row {
+      display: none;
+    }
+
+    .kp-key {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border-radius: 14px;
+      background: var(--glass-bg-subtle);
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 1.2rem;
+      font-weight: 500;
+      color: var(--ink);
+      transition: background 120ms ease, transform 120ms var(--ease-spring), border-color 120ms ease;
+    }
+
+    [data-theme="light"] .kp-key {
+      background: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 1px 2px rgba(15, 20, 32, 0.05), inset 0 1px 0 #fff;
+    }
+
+    .kp-key:active,
+    .kp-key.pressed {
+      transform: scale(0.93);
+      background: var(--glass-bg-active);
+      border-color: var(--glass-border-strong);
+    }
+
+    .kp-key.fn {
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+
+    .kp-key.submit {
+      grid-column: 4;
+      grid-row: 3 / 5;
+      background: var(--accent);
+      border-color: transparent;
+      color: var(--accent-ink);
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      font-weight: 600;
+      flex-direction: column;
+      box-shadow: 0 8px 22px -8px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .kp-key.submit.next-mode {
+      background: var(--ink);
+      color: var(--bg);
+      box-shadow: none;
+    }
+
+    .kp-key.submit:active {
+      transform: scale(0.95);
+    }
+
+    /* Quick secondary bar right above keypad on mobile */
+    .mobile-util-bar {
+      display: none;
+      width: 100%;
+      max-width: 440px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 4px;
+    }
+
+    body.keypad-active .mobile-util-bar {
+      display: flex;
+    }
+
+    /* ============================================================
+       CUSTOM SPRING TOGGLE SWITCH
+       ============================================================ */
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--glass-border);
+    }
+    .setting-row:last-child {
+      border-bottom: none;
+    }
+    .setting-row.col {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+
+    .setting-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .setting-label {
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .setting-desc {
+      font-size: 0.72rem;
+      color: var(--ink-tertiary);
+      line-height: 1.35;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .switch-input {
+      position: absolute;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .switch-track {
+      position: relative;
+      display: block;
+      width: 46px;
+      height: 26px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-bg-active);
+      border: 1px solid var(--glass-border-strong);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.28);
+      transition: background 260ms var(--ease-out), border-color 260ms var(--ease-out), box-shadow 260ms var(--ease-out);
+    }
+
+    [data-theme="light"] .switch-track {
+      background: rgba(15, 20, 32, 0.12);
+      box-shadow: inset 0 1px 2px rgba(15, 20, 32, 0.12);
+    }
+
+    .switch-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 20px;
+      height: 20px;
+      border-radius: var(--radius-pill);
+      background: #f6f8fc;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.34), inset 0 1px 0 #ffffff;
+      transition: transform 320ms var(--ease-spring), width 180ms var(--ease-out), left 180ms var(--ease-out);
+    }
+
+    .switch-input:active + .switch-track .switch-thumb {
+      width: 25px;
+    }
+
+    .switch-input:checked + .switch-track {
+      background: var(--accent);
+      border-color: transparent;
+      box-shadow: 0 0 14px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .switch-input:checked + .switch-track .switch-thumb {
+      transform: translate3d(20px, 0, 0);
+    }
+
+    .switch-input:checked:active + .switch-track .switch-thumb {
+      width: 25px;
+      transform: translate3d(15px, 0, 0);
+    }
+
+    /* ============================================================
+       CUSTOM RANGE SLIDER
+       ============================================================ */
+    .range-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .range-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-bg-subtle);
+      border: 1px solid var(--glass-border);
+      color: var(--ink);
+    }
+
+    .range-input {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, var(--accent) 0%, var(--accent) var(--pct, 30%), var(--glass-bg-active) var(--pct, 30%), var(--glass-bg-active) 100%);
+      border: 1px solid var(--glass-border);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .range-input::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32), 0 0 0 0 var(--accent-glow);
+      transition: transform 180ms var(--ease-spring), box-shadow 180ms ease;
+    }
+
+    .range-input::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.36), 0 0 0 5px var(--accent-soft);
+    }
+
+    .range-input::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
+      transition: transform 180ms var(--ease-spring);
+    }
+
+    .range-input:disabled {
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    /* ============================================================
+       DRAWERS (DESKTOP SIDE / MOBILE BOTTOM SHEET)
+       ============================================================ */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: var(--backdrop);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 280ms ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      bottom: 12px;
+      z-index: 50;
+      width: min(400px, calc(100vw - 24px));
+      display: flex;
+      flex-direction: column;
+      border-radius: 26px;
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--glass-border-strong);
+      box-shadow: var(--glass-specular), var(--glass-shadow);
+      backdrop-filter: blur(40px) saturate(160%);
+      -webkit-backdrop-filter: blur(40px) saturate(160%);
+      transform: translate3d(calc(100% + 24px), 0, 0);
+      transition: transform 400ms var(--ease-spring);
+      overflow: hidden;
+    }
+
+    .drawer.open {
+      transform: translate3d(0, 0, 0);
+    }
+
+    .drawer-grab-area {
+      display: none;
+      padding: 10px 0 4px;
+      justify-content: center;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .drawer-grabber {
+      width: 38px;
+      height: 4px;
+      border-radius: var(--radius-pill);
+      background: var(--ink-faint);
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px 12px;
+      border-bottom: 1px solid var(--glass-border);
+      flex-shrink: 0;
+    }
+
+    .drawer-title {
+      font-size: 0.96rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .drawer-sub {
+      font-size: 0.72rem;
+      color: var(--ink-tertiary);
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 14px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .drawer-section-title {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-tertiary);
+      margin: 6px 0 2px;
+    }
+
+    .drawer-footer {
+      padding: 12px 20px max(12px, env(safe-area-inset-bottom));
+      border-top: 1px solid var(--glass-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    /* Stats Summary Grid inside History */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .metric-cell {
+      padding: 10px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--glass-bg-subtle);
+      border: 1px solid var(--glass-border);
+      text-align: center;
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .metric-lbl {
+      font-size: 0.66rem;
+      color: var(--ink-tertiary);
+      margin-top: 2px;
+    }
+
+    /* 7-day Sparkline */
+    .spark-card {
+      padding: 11px 12px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--glass-bg-subtle);
+      border: 1px solid var(--glass-border);
+    }
+
+    .spark-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      color: var(--ink-tertiary);
+      margin-bottom: 8px;
+    }
+
+    .spark-bars {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      height: 44px;
+      align-items: end;
+    }
+
+    .spark-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .spark-bar {
+      width: 100%;
+      min-height: 3px;
+      border-radius: 4px;
+      background: var(--glass-bg-active);
+      transition: height 420ms var(--ease-spring), background 240ms ease;
+    }
+
+    .spark-bar.active {
+      background: linear-gradient(180deg, var(--accent), rgba(104, 139, 255, 0.45));
+    }
+
+    .spark-day {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      color: var(--ink-faint);
+      line-height: 1;
+    }
+
+    /* History List */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-empty {
+      text-align: center;
+      padding: 28px 12px;
+      font-size: 0.8rem;
+      color: var(--ink-tertiary);
+    }
+
+    .history-item {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--glass-bg-subtle);
+      border: 1px solid var(--glass-border);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: border-color 180ms ease, background 180ms ease;
+    }
+
+    .history-item:hover {
+      border-color: var(--glass-border-strong);
+      background: var(--glass-bg-hover);
+    }
+
+    .history-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .history-eq {
+      font-family: var(--font-math);
+      font-size: 1.05rem;
+      color: var(--ink);
+    }
+
+    .status-dot-tag {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--glass-border);
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .status-dot-tag.correct {
+      color: var(--success);
+      border-color: var(--success-border);
+      background: var(--success-soft);
+    }
+
+    .status-dot-tag.wrong {
+      color: var(--danger);
+      border-color: var(--danger-border);
+      background: var(--danger-soft);
+    }
+
+    .status-dot-tag.hinted {
+      color: var(--accent);
+      border-color: rgba(104, 139, 255, 0.34);
+      background: var(--accent-soft);
+    }
+
+    .history-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.72rem;
+      color: var(--ink-tertiary);
+    }
+
+    /* Footer inline confirm */
+    .confirm-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+      color: var(--danger);
+      animation: settle-in 200ms var(--ease-out) both;
+    }
+
+    .btn-mini {
+      height: 32px;
+      padding: 0 11px;
+      border-radius: var(--radius-pill);
+      font-size: 0.74rem;
+      font-weight: 500;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg-subtle);
+      color: var(--ink-secondary);
+      transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
+    }
+
+    .btn-mini:hover {
+      background: var(--glass-bg-hover);
+      color: var(--ink);
+    }
+
+    .btn-mini.danger {
+      color: var(--danger);
+      border-color: var(--danger-border);
+      background: var(--danger-soft);
+    }
+
+    .btn-mini.danger-solid {
+      background: var(--danger);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    /* ============================================================
+       BELOW-THE-FOLD REFERENCE & SEO SECTION
+       ============================================================ */
+    .reference-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 780px;
+      margin: 24px auto 48px;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .ref-card {
+      border-radius: var(--radius-lg);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-specular), var(--glass-shadow-sm);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .ref-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .ref-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-tertiary);
+      margin-bottom: 6px;
+    }
+
+    .ref-h2 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .ref-copy {
+      font-size: 0.84rem;
+      color: var(--ink-secondary);
+      line-height: 1.55;
+    }
+
+    .identity-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--glass-bg-subtle);
+      border: 1px solid var(--glass-border);
+      font-family: var(--font-math);
+      font-size: 1.08rem;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+    }
+
+    .matrix-table th,
+    .matrix-table td {
+      padding: 8px 6px;
+      text-align: left;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .matrix-table th {
+      font-family: var(--font-mono);
+      font-weight: 500;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-tertiary);
+    }
+
+    .matrix-table td {
+      color: var(--ink-secondary);
+    }
+
+    .matrix-table td:first-child {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    /* Custom Animated Accordion */
+    .accordion {
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--glass-border);
+    }
+
+    .accordion-item {
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .accordion-trigger {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 2px;
+      text-align: left;
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--ink);
+      transition: color 180ms ease;
+    }
+
+    .accordion-trigger:hover {
+      color: var(--accent);
+    }
+
+    .accordion-chevron {
+      width: 16px;
+      height: 16px;
+      color: var(--ink-tertiary);
+      flex-shrink: 0;
+      transition: transform 320ms var(--ease-spring), color 200ms ease;
+    }
+
+    .accordion-item.open .accordion-chevron {
+      transform: rotate(180deg);
+      color: var(--ink);
+    }
+
+    .accordion-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 340ms var(--ease-spring), opacity 240ms ease;
+    }
+
+    .accordion-item.open .accordion-panel {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .accordion-content {
+      overflow: hidden;
+    }
+
+    .accordion-content p {
+      padding: 0 2px 14px;
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+      line-height: 1.55;
+    }
+
+    .site-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 4px 6px;
+      font-size: 0.74rem;
+      color: var(--ink-tertiary);
+      flex-wrap: wrap;
+    }
+
+    .site-footer a {
+      color: var(--ink-secondary);
+      text-decoration: none;
+      border-bottom: 1px solid var(--glass-border-strong);
+      transition: color 180ms ease, border-color 180ms ease;
+    }
+
+    .site-footer a:hover {
+      color: var(--ink);
+      border-color: var(--ink);
+    }
+
+    .noscript-banner {
+      max-width: 640px;
+      margin: 20px auto;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      background: var(--amber-soft);
+      border: 1px solid rgba(243, 177, 68, 0.4);
+      font-size: 0.84rem;
+      color: var(--ink);
+    }
+
+    /* ============================================================
+       RESPONSIVE BREAKPOINTS
+       ============================================================ */
+    @media (max-width: 768px) {
+      .drawer {
+        top: auto;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        max-height: 86dvh;
+        border-radius: 26px 26px 0 0;
+        border-left: none;
+        border-right: none;
+        border-bottom: none;
+        transform: translate3d(0, 102%, 0);
+      }
+
+      .drawer.open {
+        transform: translate3d(0, 0, 0);
+      }
+
+      .drawer-grab-area {
+        display: flex;
+      }
+
+      .ref-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .brand-sub {
+        display: none;
+      }
+
+      .topbar {
+        padding: 2px 0 8px;
+      }
+
+      .glass-btn.label-hide-sm .btn-label {
+        display: none;
+      }
+
+      .stage-main {
+        justify-content: flex-start;
+        padding-top: 6px;
+        gap: 10px;
+      }
+
+      .stage-card {
+        padding: 16px 16px 18px;
+        border-radius: 24px;
+      }
+
+      .stage-inner {
+        gap: 14px;
+      }
+
+      .equation-zone {
+        min-height: 92px;
+        padding: 6px 2px 2px;
+      }
+
+      .root-well {
+        height: 54px;
+        padding: 0 11px;
+      }
+
+      .root-input {
+        font-size: 1.3rem;
+      }
+
+      .parabola-box {
+        height: 126px;
+      }
+
+      .metrics-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Atmospheric Ambient Background -->
+  <div class="bg-stage" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+    <div class="dot-grid"></div>
+    <div class="grain-overlay"></div>
+  </div>
+
+  <!-- Primary 100dvh Trainer Viewport -->
+  <div class="app-viewport">
+    <header class="topbar reveal-load">
+      <a class="brand" href="https://vietaa.pages.dev/" aria-label="Vietaa">
+        <span class="brand-mark" aria-hidden="true">x²</span>
+        <span class="brand-text">
+          <span class="brand-name">Vietaa</span>
+          <span class="brand-sub">x² + ax + b = 0</span>
+        </span>
+      </a>
+
+      <div class="topbar-right">
+        <div class="streak-pill" id="streak-pill" aria-live="polite">
+          <span class="streak-dot" aria-hidden="true"></span>
+          <span id="lbl-streak-prefix" style="font-size:0.74rem;">Racha</span>
+          <span class="odometer" id="streak-odometer"><span class="odometer-slot">0</span></span>
+        </div>
+
+        <button class="glass-btn label-hide-sm" id="btn-history" type="button" aria-haspopup="dialog" aria-controls="history-drawer" aria-expanded="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+            <path d="M12 7v5l3 2" />
+          </svg>
+          <span class="btn-label" id="lbl-history-btn">Historial</span>
+          <span class="count-badge" id="history-badge">0</span>
+        </button>
+
+        <button class="glass-btn square" id="btn-settings" type="button" aria-label="Ajustes" aria-haspopup="dialog" aria-controls="settings-drawer" aria-expanded="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <line x1="4" y1="17" x2="20" y2="17" />
+            <circle cx="9" cy="7" r="2.2" fill="var(--bg)" />
+            <circle cx="15" cy="17" r="2.2" fill="var(--bg)" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <noscript>
+      <div class="noscript-banner">
+        JavaScript requerido para el generador interactivo. Para <em>x² + ax + b = 0</em>: <strong>x₁ + x₂ = −a</strong> y <strong>x₁·x₂ = b</strong>.
+      </div>
+    </noscript>
+
+    <main class="stage-main">
+      <section class="stage-card reveal-load delay-1" id="stage-card" aria-label="Práctica de ecuaciones cuadráticas">
+        <div class="rim-sweep" aria-hidden="true"></div>
+
+        <div class="stage-inner">
+          <!-- Card Top Controls -->
+          <div class="card-top">
+            <div class="segmented" id="level-segmented" role="group" aria-label="Nivel de dificultad">
+              <div class="seg-indicator" aria-hidden="true"></div>
+              <button class="seg-btn" type="button" data-level="easy" aria-pressed="false" title="Básico (|r| ≤ 9)">I</button>
+              <button class="seg-btn active" type="button" data-level="medium" aria-pressed="true" title="Medio (|r| ≤ 15)">II</button>
+              <button class="seg-btn" type="button" data-level="hard" aria-pressed="false" title="Difícil (|r| ≤ 24)">III</button>
+              <button class="seg-btn" type="button" data-level="extreme" aria-pressed="false" title="Extremo (|r| ≤ 36)">IV</button>
+            </div>
+
+            <div class="card-meta">
+              <div class="timer-pill" id="timer-pill">
+                <span class="timer-dot" aria-hidden="true"></span>
+                <span id="timer-text">0.0 s</span>
+              </div>
+              <span id="eq-index">#1</span>
+            </div>
+          </div>
+
+          <!-- Equation Display & Subtle Geometric Burst -->
+          <div class="equation-zone">
+            <div class="fx-layer" id="fx-layer" aria-hidden="true">
+              <div class="fx-ring" id="fx-ring"></div>
+            </div>
+
+            <div class="equation-viewport">
+              <h1 class="equation-display" id="equation-display" aria-live="polite">
+                <span class="eq-var">x</span><span class="eq-sup">2</span>
+              </h1>
+            </div>
+
+            <div class="equation-target" id="equation-target">x₁ + x₂ = −a · x₁·x₂ = b</div>
+
+            <!-- Factored Identity Reveal -->
+            <div class="factor-collapse" id="factor-collapse">
+              <div class="factor-inner">
+                <div class="factor-badge" id="factor-badge">
+                  <svg class="check-svg" id="factor-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12.5l4.5 4.5L19 7.5" />
+                  </svg>
+                  <span id="factor-text"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Parabola Visualizer (concealed until solved/revealed) -->
+          <div class="parabola-collapse" id="parabola-collapse">
+            <div class="parabola-inner">
+              <div class="parabola-box">
+                <span class="graph-caption" id="graph-caption">y = x² + ax + b</span>
+                <svg class="parabola-svg" id="parabola-svg" viewBox="0 0 420 140" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Gráfica parabólica"></svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Root Inputs -->
+          <div class="roots-row">
+            <div class="root-well focused editable" id="well-r1" data-slot="0">
+              <label class="root-prefix" for="input-r1">x<sub>1</sub>=</label>
+              <div class="root-input-area">
+                <input
+                  id="input-r1"
+                  class="root-input"
+                  type="text"
+                  inputmode="numeric"
+                  enterkeyhint="next"
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  placeholder="·"
+                  aria-label="Primera raíz x₁"
+                />
+                <span class="virtual-caret" aria-hidden="true"></span>
+              </div>
+              <button class="well-sign-btn" type="button" data-sign-slot="0" aria-label="Invertir signo x₁" title="±">±</button>
+            </div>
+
+            <div class="root-well editable" id="well-r2" data-slot="1">
+              <label class="root-prefix" for="input-r2">x<sub>2</sub>=</label>
+              <div class="root-input-area">
+                <input
+                  id="input-r2"
+                  class="root-input"
+                  type="text"
+                  inputmode="numeric"
+                  enterkeyhint="done"
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  placeholder="·"
+                  aria-label="Segunda raíz x₂"
+                />
+                <span class="virtual-caret" aria-hidden="true"></span>
+              </div>
+              <button class="well-sign-btn" type="button" data-sign-slot="1" aria-label="Invertir signo x₂" title="±">±</button>
+            </div>
+          </div>
+
+          <!-- Slide-open Diagnostic / Hint Strip -->
+          <div class="feedback-collapse" id="feedback-collapse" aria-live="polite">
+            <div class="feedback-inner">
+              <div class="feedback-strip" id="feedback-strip"></div>
+            </div>
+          </div>
+
+          <!-- Desktop Actions Row -->
+          <div class="actions-row">
+            <div class="actions-secondary">
+              <button class="btn-subtle" id="btn-hint" type="button">
+                <span id="lbl-hint">Pista</span>
+                <kbd>H</kbd>
+              </button>
+              <button class="btn-subtle" id="btn-skip" type="button">
+                <span id="lbl-skip">Omitir</span>
+                <kbd>S</kbd>
+              </button>
+              <button class="btn-subtle" id="btn-reveal" type="button">
+                <span id="lbl-reveal">Mostrar</span>
+                <kbd>R</kbd>
+              </button>
+            </div>
+
+            <button class="btn-primary" id="btn-submit" type="button">
+              <span id="lbl-submit">Comprobar</span>
+              <kbd>↵</kbd>
+            </button>
+          </div>
+        </div>
+
+        <!-- Auto-advance progress line -->
+        <div class="auto-progress" aria-hidden="true">
+          <div class="auto-progress-fill" id="auto-progress-fill"></div>
+        </div>
+      </section>
+
+      <!-- Desktop Keyboard Legend -->
+      <div class="kbd-legend reveal-load delay-2" id="kbd-legend">
+        <span class="kbd-item"><kbd>Space</kbd> / <kbd>Tab</kbd> <span id="lbl-kbd-switch">cambiar raíz</span></span>
+        <span class="kbd-item"><kbd>Enter</kbd> <span id="lbl-kbd-enter">comprobar / siguiente</span></span>
+        <span class="kbd-item"><kbd>H</kbd> <span id="lbl-kbd-hint">pista</span></span>
+        <span class="kbd-item"><kbd>S</kbd> <span id="lbl-kbd-skip">omitir</span></span>
+        <span class="kbd-item"><kbd>R</kbd> <span id="lbl-kbd-reveal">mostrar</span></span>
+      </div>
+
+      <!-- Mobile Quick Actions Bar (shown when custom keypad active) -->
+      <div class="mobile-util-bar reveal-load delay-2">
+        <button class="btn-subtle" id="m-btn-skip" type="button" style="height:36px;font-size:0.78rem;">Omitir</button>
+        <button class="btn-subtle" id="m-btn-reveal" type="button" style="height:36px;font-size:0.78rem;">Mostrar</button>
+        <button class="btn-subtle" id="m-btn-clear" type="button" style="height:36px;font-size:0.78rem;">Limpiar</button>
+      </div>
+
+      <!-- Built-in Frosted Liquid Glass Mathematical Keypad -->
+      <div class="keypad-dock reveal-load delay-3" id="keypad-dock" role="group" aria-label="Teclado matemático">
+        <button class="kp-key" type="button" data-kp="7">7</button>
+        <button class="kp-key" type="button" data-kp="8">8</button>
+        <button class="kp-key" type="button" data-kp="9">9</button>
+        <button class="kp-key fn" type="button" data-kp="switch" aria-label="Cambiar raíz">⇄</button>
+
+        <button class="kp-key" type="button" data-kp="4">4</button>
+        <button class="kp-key" type="button" data-kp="5">5</button>
+        <button class="kp-key" type="button" data-kp="6">6</button>
+        <button class="kp-key fn" type="button" data-kp="hint" id="kp-hint-lbl">Pista</button>
+
+        <button class="kp-key" type="button" data-kp="1">1</button>
+        <button class="kp-key" type="button" data-kp="2">2</button>
+        <button class="kp-key" type="button" data-kp="3">3</button>
+        <button class="kp-key submit" type="button" data-kp="submit" id="kp-submit">
+          <span style="font-size:1.25rem;line-height:1;">↵</span>
+          <span id="kp-submit-lbl" style="font-size:0.72rem;font-weight:500;">Ok</span>
+        </button>
+
+        <button class="kp-key" type="button" data-kp="neg" aria-label="Cambiar signo">±</button>
+        <button class="kp-key" type="button" data-kp="0">0</button>
+        <button class="kp-key" type="button" data-kp="back" aria-label="Borrar">⌫</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Below-the-Fold Mathematical Reference & SEO FAQ -->
+  <section class="reference-shell" aria-label="Referencia matemática de Vieta">
+    <div class="ref-card">
+      <div class="ref-grid">
+        <div>
+          <div class="ref-eyebrow" id="ref-eyebrow">Fundamento</div>
+          <h2 class="ref-h2" id="ref-title">Relaciones de Vieta</h2>
+          <p class="ref-copy" id="ref-body">
+            Al factorizar una cuadrática mónica con raíces enteras y expandir el producto, los coeficientes quedan determinados directamente por la suma y el producto de las raíces.
+          </p>
+          <div class="identity-box">
+            <div><i>x</i><sup>2</sup> + <i>ax</i> + <i>b</i> = (<i>x</i> &minus; <i>x</i><sub>1</sub>)(<i>x</i> &minus; <i>x</i><sub>2</sub>)</div>
+            <div style="font-size:0.96rem;color:var(--ink-secondary);">
+              <i>x</i><sub>1</sub> + <i>x</i><sub>2</sub> = &minus;<i>a</i> &nbsp;&middot;&nbsp; <i>x</i><sub>1</sub>&middot;<i>x</i><sub>2</sub> = <i>b</i>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="ref-eyebrow" id="ref-matrix-eyebrow">Matriz de signos</div>
+          <table class="matrix-table">
+            <thead>
+              <tr>
+                <th id="th-cond">Condición</th>
+                <th id="th-roots">Raíces</th>
+              </tr>
+            </thead>
+            <tbody id="matrix-tbody">
+              <tr><td>b &gt; 0, a &lt; 0</td><td>(+, +)</td></tr>
+              <tr><td>b &gt; 0, a &gt; 0</td><td>(&minus;, &minus;)</td></tr>
+              <tr><td>b &lt; 0</td><td>Opuestos; domina el signo de &minus;a</td></tr>
+              <tr><td>b = 0</td><td>0 y &minus;a</td></tr>
+              <tr><td>a = 0, b &lt; 0</td><td>&plusmn;&radic;(&minus;b)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Custom Animated FAQ Accordion (synced with JSON-LD) -->
+      <div class="accordion" id="faq-accordion">
+        <div class="accordion-item">
+          <button class="accordion-trigger" type="button" aria-expanded="false">
+            <span id="faq-q1">¿Qué relación guardan las raíces con a y b?</span>
+            <svg class="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
+          </button>
+          <div class="accordion-panel"><div class="accordion-content"><p id="faq-a1">Si x² + ax + b = (x − x₁)(x − x₂), al expandir resulta x² − (x₁ + x₂)x + x₁x₂. Por identidad de coeficientes: x₁ + x₂ = −a y x₁·x₂ = b.</p></div></div>
+        </div>
+        <div class="accordion-item">
+          <button class="accordion-trigger" type="button" aria-expanded="false">
+            <span id="faq-q2">¿Cómo deducir los signos antes de factorizar?</span>
+            <svg class="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
+          </button>
+          <div class="accordion-panel"><div class="accordion-content"><p id="faq-a2">Si b &gt; 0, ambas raíces comparten el signo de −a. Si b &lt; 0, tienen signos opuestos y la de mayor valor absoluto lleva el signo de −a. Si b = 0, una raíz es 0 y la otra es −a.</p></div></div>
+        </div>
+        <div class="accordion-item">
+          <button class="accordion-trigger" type="button" aria-expanded="false">
+            <span id="faq-q3">¿Dónde se guardan el historial y los ajustes?</span>
+            <svg class="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
+          </button>
+          <div class="accordion-panel"><div class="accordion-content"><p id="faq-a3">En localStorage dentro de este navegador, bajo la clave vietaa:state:v2. Incluye hasta 500 registros, estadísticas, racha máxima, actividad de 7 días, ajustes y la ecuación activa con sus borradores.</p></div></div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      <span>Vietaa · <a href="https://vietaa.pages.dev/" rel="canonical">vietaa.pages.dev</a></span>
+      <span id="footer-note">Sin servidor. Almacenamiento local.</span>
+    </footer>
+  </section>
+
+  <!-- Shared Drawer Backdrop -->
+  <div class="drawer-backdrop" id="drawer-backdrop" aria-hidden="true"></div>
+
+  <!-- History Drawer / Mobile Bottom Sheet -->
+  <aside class="drawer" id="history-drawer" role="dialog" aria-modal="true" aria-labelledby="hist-title" tabindex="-1">
+    <div class="drawer-grab-area" data-drag-drawer="history-drawer" aria-hidden="true"><span class="drawer-grabber"></span></div>
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-title" id="hist-title">Historial</div>
+        <div class="drawer-sub" id="hist-sub">vietaa:state:v2 · localStorage</div>
+      </div>
+      <button class="glass-btn square" id="btn-close-history" type="button" aria-label="Cerrar historial" style="width:36px;height:36px;min-width:36px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+      </button>
+    </div>
+
+    <div class="drawer-body">
+      <div class="metrics-grid">
+        <div class="metric-cell">
+          <div class="metric-val" id="m-solved">0</div>
+          <div class="metric-lbl" id="ml-solved">Resueltas</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-val" id="m-first">—</div>
+          <div class="metric-lbl" id="ml-first">1.er int.</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-val" id="m-best">0</div>
+          <div class="metric-lbl" id="ml-best">Máx. racha</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-val" id="m-avg">—</div>
+          <div class="metric-lbl" id="ml-avg">Media</div>
+        </div>
+      </div>
+
+      <div class="spark-card">
+        <div class="spark-head">
+          <span id="spark-title">Actividad · 7 días</span>
+          <span class="tabular" id="spark-total">0</span>
+        </div>
+        <div class="spark-bars" id="spark-bars"></div>
+      </div>
+
+      <div class="segmented full-width" id="filter-segmented" role="group" aria-label="Filtrar historial">
+        <div class="seg-indicator" aria-hidden="true"></div>
+        <button class="seg-btn active" type="button" data-filter="all" id="flt-all">Todas</button>
+        <button class="seg-btn" type="button" data-filter="correct" id="flt-correct">Exactas</button>
+        <button class="seg-btn" type="button" data-filter="hinted" id="flt-hinted">Pista</button>
+        <button class="seg-btn" type="button" data-filter="skipped" id="flt-skipped">Omit.</button>
+      </div>
+
+      <div class="history-list" id="history-list"></div>
+    </div>
+
+    <div class="drawer-footer">
+      <button class="btn-mini" id="btn-export-json" type="button">Exportar JSON</button>
+      <div id="clear-zone">
+        <button class="btn-mini danger" id="btn-clear-init" type="button">Borrar</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Settings Drawer / Mobile Bottom Sheet -->
+  <aside class="drawer" id="settings-drawer" role="dialog" aria-modal="true" aria-labelledby="set-title" tabindex="-1">
+    <div class="drawer-grab-area" data-drag-drawer="settings-drawer" aria-hidden="true"><span class="drawer-grabber"></span></div>
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-title" id="set-title">Ajustes</div>
+        <div class="drawer-sub" id="set-sub">Preferencias guardadas</div>
+      </div>
+      <button class="glass-btn square" id="btn-close-settings" type="button" aria-label="Cerrar ajustes" style="width:36px;height:36px;min-width:36px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+      </button>
+    </div>
+
+    <div class="drawer-body">
+      <div class="drawer-section-title" id="sec-appearance">Apariencia e idioma</div>
+
+      <div class="setting-row col">
+        <span class="setting-label" id="lbl-theme">Tema</span>
+        <div class="segmented full-width" id="theme-segmented" role="group" aria-label="Tema">
+          <div class="seg-indicator" aria-hidden="true"></div>
+          <button class="seg-btn" type="button" data-theme-val="system" id="thm-system">Sistema</button>
+          <button class="seg-btn" type="button" data-theme-val="dark" id="thm-dark">Oscuro</button>
+          <button class="seg-btn" type="button" data-theme-val="light" id="thm-light">Claro</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <span class="setting-label" id="lbl-lang">Idioma</span>
+        <div class="segmented" id="lang-segmented" role="group" aria-label="Idioma">
+          <div class="seg-indicator" aria-hidden="true"></div>
+          <button class="seg-btn" type="button" data-lang-val="es">ES</button>
+          <button class="seg-btn" type="button" data-lang-val="en">EN</button>
+        </div>
+      </div>
+
+      <div class="drawer-section-title" id="sec-generator">Generador</div>
+
+      <div class="setting-row">
+        <div class="setting-meta">
+          <label class="setting-label" for="sw-zero" id="lbl-opt-zero">Raíz nula (b = 0)</label>
+          <span class="setting-desc" id="desc-opt-zero">x² + ax = 0</span>
+        </div>
+        <label class="switch">
+          <input class="switch-input" id="sw-zero" type="checkbox" role="switch" />
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-meta">
+          <label class="setting-label" for="sw-double" id="lbl-opt-double">Raíz doble (x₁ = x₂)</label>
+          <span class="setting-desc" id="desc-opt-double">(x − r)² = 0</span>
+        </div>
+        <label class="switch">
+          <input class="switch-input" id="sw-double" type="checkbox" role="switch" />
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-meta">
+          <label class="setting-label" for="sw-diff" id="lbl-opt-diff">Diferencia de cuadrados</label>
+          <span class="setting-desc" id="desc-opt-diff">x² − k² = 0</span>
+        </div>
+        <label class="switch">
+          <input class="switch-input" id="sw-diff" type="checkbox" role="switch" />
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+        </label>
+      </div>
+
+      <div class="drawer-section-title" id="sec-workflow">Flujo</div>
+
+      <div class="setting-row">
+        <div class="setting-meta">
+          <label class="setting-label" for="sw-timer" id="lbl-opt-timer">Cronómetro</label>
+          <span class="setting-desc" id="desc-opt-timer">Tiempo por ecuación</span>
+        </div>
+        <label class="switch">
+          <input class="switch-input" id="sw-timer" type="checkbox" role="switch" />
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-meta">
+          <label class="setting-label" for="sw-graph" id="lbl-opt-graph">Gráfica al resolver</label>
+          <span class="setting-desc" id="desc-opt-graph">Parábola y raíces SVG</span>
+        </div>
+        <label class="switch">
+          <input class="switch-input" id="sw-graph" type="checkbox" role="switch" />
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-meta">
+          <label class="setting-label" for="sw-sound" id="lbl-opt-sound">Sonido táctil</label>
+          <span class="setting-desc" id="desc-opt-sound">Síntesis Web Audio local</span>
+        </div>
+        <label class="switch">
+          <input class="switch-input" id="sw-sound" type="checkbox" role="switch" />
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-meta">
+          <label class="setting-label" for="sw-auto" id="lbl-opt-auto">Auto-avance</label>
+          <span class="setting-desc" id="desc-opt-auto">Siguiente ecuación al acertar</span>
+        </div>
+        <label class="switch">
+          <input class="switch-input" id="sw-auto" type="checkbox" role="switch" />
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+        </label>
+      </div>
+
+      <div class="setting-row col" id="auto-delay-row">
+        <div class="range-header">
+          <label class="setting-label" for="rng-delay" id="lbl-opt-delay">Pausa de avance</label>
+          <span class="range-val" id="val-delay">1.2 s</span>
+        </div>
+        <input class="range-input" id="rng-delay" type="range" min="800" max="3000" step="100" value="1200" />
+      </div>
+
+      <div class="setting-row col">
+        <span class="setting-label" id="lbl-opt-keypad">Teclado matemático</span>
+        <div class="segmented full-width" id="keypad-segmented" role="group" aria-label="Modo de teclado">
+          <div class="seg-indicator" aria-hidden="true"></div>
+          <button class="seg-btn" type="button" data-kp-mode="auto" id="kp-auto">Auto</button>
+          <button class="seg-btn" type="button" data-kp-mode="on" id="kp-on">Integrado</button>
+          <button class="seg-btn" type="button" data-kp-mode="off" id="kp-off">Nativo</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* ============================================================
+         CONSTANTS & I18N DICTIONARY
+         ============================================================ */
+      const STORAGE_KEY = "vietaa:state:v2";
+      const LEGACY_KEY = "vieta_infinite_state_v2";
+      const MAX_HISTORY = 500;
+      const MINUS = "\u2212";
+
+      const LEVEL_LIMITS = {
+        easy: 9,
+        medium: 15,
+        hard: 24,
+        extreme: 36
+      };
+
+      const I18N = {
+        es: {
+          docTitle: "Vietaa — Ecuaciones x² + ax + b = 0 por Vieta",
+          docDesc: "Entrenador interactivo en bucle infinito para resolver ecuaciones de segundo grado mónicas (x² + ax + b = 0) con las fórmulas de Vieta.",
+          streak: "Racha",
+          historyBtn: "Historial",
+          settingsAria: "Ajustes",
+          levelNames: {
+            easy: "Básico (|r| ≤ 9)",
+            medium: "Medio (|r| ≤ 15)",
+            hard: "Difícil (|r| ≤ 24)",
+            extreme: "Extremo (|r| ≤ 36)"
+          },
+          targetFormula: "x₁ + x₂ = −a  ·  x₁·x₂ = b",
+          hint: "Pista",
+          skip: "Omitir",
+          reveal: "Mostrar",
+          clear: "Limpiar",
+          check: "Comprobar",
+          next: "Siguiente",
+          kpOk: "Ok",
+          kpNext: "Sig.",
+          kbdSwitch: "cambiar raíz",
+          kbdEnter: "comprobar / siguiente",
+          kbdHint: "pista",
+          kbdSkip: "omitir",
+          kbdReveal: "mostrar",
+          exact: (sec) => `Exacto · ${sec} s`,
+          solvedTries: (n, sec) => `Resuelto · ${n} intentos · ${sec} s`,
+          missingBoth: "Introduce x₁ y x₂.",
+          invalidInt: "Entero requerido.",
+          signsInverted: "Signos invertidos. Prueba (−u, −v).",
+          skippedTag: "Omitida",
+          revealedTag: "Mostrada",
+          correctTag: "Exacta",
+          hintedTag: "Con pista",
+          wrongTag: "Fallo",
+          skippedLine: (r1, r2) => `Omitida · (${r1}, ${r2})`,
+          revealedLine: (r1, r2, t, b) => `(${r1}, ${r2})  ·  ${r1} + ${r2} = ${t},  (${r1})(${r2}) = ${b}`,
+          hintStep1: (t, b) => `x₁ + x₂ = ${t},  x₁·x₂ = ${b}`,
+          hintSignZeroBoth: "b = 0 y a = 0 ⇒ raíz doble en 0.",
+          hintSignZero: (t) => `b = 0 ⇒ una raíz es 0 y la otra es ${t}.`,
+          hintSignDiffSq: (k) => `a = 0 y b < 0 ⇒ raíces simétricas ±${k}.`,
+          hintSignPosPos: "b > 0 y −a > 0 ⇒ ambas positivas (+, +).",
+          hintSignNegNeg: "b > 0 y −a < 0 ⇒ ambas negativas (−, −).",
+          hintSignOppPos: "b < 0 y −a > 0 ⇒ signos opuestos; la mayor es positiva.",
+          hintSignOppNeg: "b < 0 y −a < 0 ⇒ signos opuestos; la mayor es negativa.",
+          hintSignOppZero: "b < 0 ⇒ signos opuestos de igual magnitud.",
+          hintFactorsPrefix: "Pares |b|:",
+          hintZeroCue: "Factor común directo: x.",
+          hintDiffCue: (b) => `Raíz cuadrada exacta de ${b}.`,
+          histTitle: "Historial",
+          mSolved: "Resueltas",
+          mFirst: "1.er int.",
+          mBest: "Máx. racha",
+          mAvg: "Media",
+          sparkTitle: "Actividad · 7 días",
+          fltAll: "Todas",
+          fltCorrect: "Exactas",
+          fltHinted: "Pista",
+          fltSkipped: "Omit.",
+          histEmpty: "Sin registros en este filtro.",
+          exportJson: "Exportar JSON",
+          clearBtn: "Borrar",
+          confirmClear: (n) => `¿Borrar ${n} registros?`,
+          cancelBtn: "Cancelar",
+          deleteBtn: "Borrar",
+          setTitle: "Ajustes",
+          setSub: "Preferencias guardadas",
+          secAppearance: "Apariencia e idioma",
+          lblTheme: "Tema",
+          thmSystem: "Sistema",
+          thmDark: "Oscuro",
+          thmLight: "Claro",
+          lblLang: "Idioma",
+          secGenerator: "Generador",
+          lblZero: "Raíz nula (b = 0)",
+          descZero: "x² + ax = 0",
+          lblDouble: "Raíz doble (x₁ = x₂)",
+          descDouble: "(x − r)² = 0",
+          lblDiff: "Diferencia de cuadrados",
+          descDiff: "x² − k² = 0",
+          secWorkflow: "Flujo",
+          lblTimer: "Cronómetro",
+          descTimer: "Tiempo por ecuación",
+          lblGraph: "Gráfica al resolver",
+          descGraph: "Parábola y raíces SVG",
+          lblSound: "Sonido táctil",
+          descSound: "Síntesis Web Audio local",
+          lblAuto: "Auto-avance",
+          descAuto: "Siguiente ecuación al acertar",
+          lblDelay: "Pausa de avance",
+          lblKeypad: "Teclado matemático",
+          kpAuto: "Auto",
+          kpOn: "Integrado",
+          kpOff: "Nativo",
+          graphHidden: "y = x² + ax + b · oculta hasta resolver",
+          refEyebrow: "Fundamento",
+          refTitle: "Relaciones de Vieta",
+          refBody: "Al factorizar una cuadrática mónica con raíces enteras y expandir el producto, los coeficientes quedan determinados directamente por la suma y el producto de las raíces.",
+          refMatrixEyebrow: "Matriz de signos",
+          thCond: "Condición",
+          thRoots: "Raíces",
+          matrixRows: [
+            ["b > 0, a < 0", "(+, +)"],
+            ["b > 0, a > 0", "(−, −)"],
+            ["b < 0", "Opuestos; domina el signo de −a"],
+            ["b = 0", "0 y −a"],
+            ["a = 0, b < 0", "±√(−b)"]
+          ],
+          faqs: [
+            ["¿Qué relación guardan las raíces con a y b?", "Si x² + ax + b = (x − x₁)(x − x₂), al expandir resulta x² − (x₁ + x₂)x + x₁x₂. Por identidad de coeficientes: x₁ + x₂ = −a y x₁·x₂ = b."],
+            ["¿Cómo deducir los signos antes de factorizar?", "Si b > 0, ambas raíces comparten el signo de −a. Si b < 0, tienen signos opuestos y la de mayor valor absoluto lleva el signo de −a. Si b = 0, una raíz es 0 y la otra es −a."],
+            ["¿Dónde se guardan el historial y los ajustes?", "En localStorage dentro de este navegador, bajo la clave vietaa:state:v2. Incluye hasta 500 registros, estadísticas, racha máxima, actividad de 7 días, ajustes y la ecuación activa con sus borradores."]
+          ],
+          footerNote: "Sin servidor. Almacenamiento local.",
+          daysShort: ["D", "L", "M", "X", "J", "V", "S"],
+          triesShort: (n) => `${n} int.`
+        },
+        en: {
+          docTitle: "Vietaa — x² + ax + b = 0 with Vieta's Formulas",
+          docDesc: "Infinite-loop practice tool for monic quadratic equations (x² + ax + b = 0) via Vieta's formulas. Direct root input, sum-product diagnostics, parabola graph, and local persistence.",
+          streak: "Streak",
+          historyBtn: "History",
+          settingsAria: "Settings",
+          levelNames: {
+            easy: "Basic (|r| ≤ 9)",
+            medium: "Medium (|r| ≤ 15)",
+            hard: "Hard (|r| ≤ 24)",
+            extreme: "Extreme (|r| ≤ 36)"
+          },
+          targetFormula: "x₁ + x₂ = −a  ·  x₁·x₂ = b",
+          hint: "Hint",
+          skip: "Skip",
+          reveal: "Reveal",
+          clear: "Clear",
+          check: "Check",
+          next: "Next",
+          kpOk: "Go",
+          kpNext: "Next",
+          kbdSwitch: "switch root",
+          kbdEnter: "check / next",
+          kbdHint: "hint",
+          kbdSkip: "skip",
+          kbdReveal: "reveal",
+          exact: (sec) => `Exact · ${sec} s`,
+          solvedTries: (n, sec) => `Solved · ${n} attempts · ${sec} s`,
+          missingBoth: "Enter both x₁ and x₂.",
+          invalidInt: "Integer required.",
+          signsInverted: "Signs inverted. Try (−u, −v).",
+          skippedTag: "Skipped",
+          revealedTag: "Revealed",
+          correctTag: "Exact",
+          hintedTag: "Hinted",
+          wrongTag: "Miss",
+          skippedLine: (r1, r2) => `Skipped · (${r1}, ${r2})`,
+          revealedLine: (r1, r2, t, b) => `(${r1}, ${r2})  ·  ${r1} + ${r2} = ${t},  (${r1})(${r2}) = ${b}`,
+          hintStep1: (t, b) => `x₁ + x₂ = ${t},  x₁·x₂ = ${b}`,
+          hintSignZeroBoth: "b = 0 and a = 0 ⇒ double root at 0.",
+          hintSignZero: (t) => `b = 0 ⇒ one root is 0 and the other is ${t}.`,
+          hintSignDiffSq: (k) => `a = 0 and b < 0 ⇒ symmetric roots ±${k}.`,
+          hintSignPosPos: "b > 0 and −a > 0 ⇒ both positive (+, +).",
+          hintSignNegNeg: "b > 0 and −a < 0 ⇒ both negative (−, −).",
+          hintSignOppPos: "b < 0 and −a > 0 ⇒ opposite signs; larger magnitude is positive.",
+          hintSignOppNeg: "b < 0 and −a < 0 ⇒ opposite signs; larger magnitude is negative.",
+          hintSignOppZero: "b < 0 ⇒ opposite signs of equal magnitude.",
+          hintFactorsPrefix: "|b| pairs:",
+          hintZeroCue: "Direct common factor: x.",
+          hintDiffCue: (b) => `Exact square root of ${b}.`,
+          histTitle: "History",
+          mSolved: "Solved",
+          mFirst: "1st try",
+          mBest: "Best streak",
+          mAvg: "Avg",
+          sparkTitle: "Activity · 7 days",
+          fltAll: "All",
+          fltCorrect: "Exact",
+          fltHinted: "Hint",
+          fltSkipped: "Skip",
+          histEmpty: "No entries for this filter.",
+          exportJson: "Export JSON",
+          clearBtn: "Clear",
+          confirmClear: (n) => `Delete ${n} entries?`,
+          cancelBtn: "Cancel",
+          deleteBtn: "Delete",
+          setTitle: "Settings",
+          setSub: "Stored preferences",
+          secAppearance: "Appearance & language",
+          lblTheme: "Theme",
+          thmSystem: "System",
+          thmDark: "Dark",
+          thmLight: "Light",
+          lblLang: "Language",
+          secGenerator: "Generator",
+          lblZero: "Zero root (b = 0)",
+          descZero: "x² + ax = 0",
+          lblDouble: "Double root (x₁ = x₂)",
+          descDouble: "(x − r)² = 0",
+          lblDiff: "Difference of squares",
+          descDiff: "x² − k² = 0",
+          secWorkflow: "Workflow",
+          lblTimer: "Timer",
+          descTimer: "Elapsed time per equation",
+          lblGraph: "Graph on solve",
+          descGraph: "SVG parabola and roots",
+          lblSound: "Tactile sound",
+          descSound: "Local Web Audio synthesis",
+          lblAuto: "Auto-advance",
+          descAuto: "Move on automatically after solve",
+          lblDelay: "Advance delay",
+          lblKeypad: "Math keypad",
+          kpAuto: "Auto",
+          kpOn: "Built-in",
+          kpOff: "Native",
+          graphHidden: "y = x² + ax + b · hidden until solved",
+          refEyebrow: "Foundation",
+          refTitle: "Vieta's Formulas",
+          refBody: "Expanding a monic quadratic factored over integer roots maps its coefficients directly to the sum and product of the roots.",
+          refMatrixEyebrow: "Sign matrix",
+          thCond: "Condition",
+          thRoots: "Roots",
+          matrixRows: [
+            ["b > 0, a < 0", "(+, +)"],
+            ["b > 0, a > 0", "(−, −)"],
+            ["b < 0", "Opposite; sign follows −a"],
+            ["b = 0", "0 and −a"],
+            ["a = 0, b < 0", "±√(−b)"]
+          ],
+          faqs: [
+            ["How do the roots relate to a and b?", "Expanding (x − x₁)(x − x₂) yields x² − (x₁ + x₂)x + x₁x₂. Matching coefficients gives x₁ + x₂ = −a and x₁·x₂ = b."],
+            ["How can you deduce the signs before factoring?", "If b > 0, both roots share the sign of −a. If b < 0, signs are opposite and the larger magnitude matches −a. If b = 0, one root is 0 and the other is −a."],
+            ["Where are history and settings stored?", "Locally in your browser's localStorage under vietaa:state:v2. It retains up to 500 entries, statistics, best streak, 7-day activity, preferences, and the active equation with drafts."]
+          ],
+          footerNote: "No server. Local storage only.",
+          daysShort: ["S", "M", "T", "W", "T", "F", "S"],
+          triesShort: (n) => `${n} tries`
+        }
+      };
+
+      /* ============================================================
+         DEFAULT STATE & PERSISTENCE
+         ============================================================ */
+      function createDefaultState() {
+        return {
+          version: 2,
+          history: [],
+          stats: {
+            solved: 0,
+            attempts: 0,
+            firstTry: 0,
+            streak: 0,
+            bestStreak: 0,
+            totalTimeMs: 0,
+            perLevel: {
+              easy: { solved: 0, timeMs: 0 },
+              medium: { solved: 0, timeMs: 0 },
+              hard: { solved: 0, timeMs: 0 },
+              extreme: { solved: 0, timeMs: 0 }
+            },
+            dailyActivity: {}
+          },
+          settings: {
+            level: "medium",
+            includeZero: true,
+            includeDouble: true,
+            includeDiffSquares: true,
+            showTimer: false,
+            autoAdvance: false,
+            autoAdvanceMs: 1200,
+            showGraph: true,
+            sound: false,
+            customKeypad: "auto",
+            theme: "system",
+            lang: "es"
+          },
+          active: null,
+          eqCounter: 0
+        };
+      }
+
+      function todayKey(offsetDays = 0) {
+        const d = new Date();
+        d.setHours(12, 0, 0, 0);
+        d.setDate(d.getDate() + offsetDays);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+
+      function clamp(val, min, max, fallback) {
+        const n = Number(val);
+        if (!Number.isFinite(n)) return fallback;
+        return Math.min(max, Math.max(min, n));
+      }
+
+      function sanitizeState(raw) {
+        const def = createDefaultState();
+        if (!raw || typeof raw !== "object") return def;
+
+        const rs = raw.settings && typeof raw.settings === "object" ? raw.settings : {};
+        const validLevels = ["easy", "medium", "hard", "extreme"];
+        const validThemes = ["system", "dark", "light"];
+        const validKp = ["auto", "on", "off"];
+
+        const settings = {
+          level: validLevels.includes(rs.level) ? rs.level : def.settings.level,
+          includeZero: typeof rs.includeZero === "boolean" ? rs.includeZero : def.settings.includeZero,
+          includeDouble: typeof rs.includeDouble === "boolean" ? rs.includeDouble : def.settings.includeDouble,
+          includeDiffSquares: typeof rs.includeDiffSquares === "boolean" ? rs.includeDiffSquares : def.settings.includeDiffSquares,
+          showTimer: typeof rs.showTimer === "boolean" ? rs.showTimer : def.settings.showTimer,
+          autoAdvance: typeof rs.autoAdvance === "boolean" ? rs.autoAdvance : def.settings.autoAdvance,
+          autoAdvanceMs: clamp(rs.autoAdvanceMs, 800, 3000, def.settings.autoAdvanceMs),
+          showGraph: typeof rs.showGraph === "boolean" ? rs.showGraph : def.settings.showGraph,
+          sound: typeof rs.sound === "boolean" ? rs.sound : def.settings.sound,
+          customKeypad: validKp.includes(rs.customKeypad) ? rs.customKeypad : def.settings.customKeypad,
+          theme: validThemes.includes(rs.theme) ? rs.theme : def.settings.theme,
+          lang: rs.lang === "en" ? "en" : "es"
+        };
+
+        const st = raw.stats && typeof raw.stats === "object" ? raw.stats : {};
+        const pl = st.perLevel && typeof st.perLevel === "object" ? st.perLevel : {};
+        const daily = st.dailyActivity && typeof st.dailyActivity === "object" ? { ...st.dailyActivity } : {};
+
+        const stats = {
+          solved: Math.max(0, Math.floor(Number(st.solved) || 0)),
+          attempts: Math.max(0, Math.floor(Number(st.attempts) || 0)),
+          firstTry: Math.max(0, Math.floor(Number(st.firstTry) || 0)),
+          streak: Math.max(0, Math.floor(Number(st.streak) || 0)),
+          bestStreak: Math.max(0, Math.floor(Number(st.bestStreak) || 0)),
+          totalTimeMs: Math.max(0, Number(st.totalTimeMs) || 0),
+          perLevel: {
+            easy: { solved: Math.max(0, Math.floor(Number(pl.easy?.solved) || 0)), timeMs: Math.max(0, Number(pl.easy?.timeMs) || 0) },
+            medium: { solved: Math.max(0, Math.floor(Number(pl.medium?.solved) || 0)), timeMs: Math.max(0, Number(pl.medium?.timeMs) || 0) },
+            hard: { solved: Math.max(0, Math.floor(Number(pl.hard?.solved) || 0)), timeMs: Math.max(0, Number(pl.hard?.timeMs) || 0) },
+            extreme: { solved: Math.max(0, Math.floor(Number(pl.extreme?.solved) || 0)), timeMs: Math.max(0, Number(pl.extreme?.timeMs) || 0) }
+          },
+          dailyActivity: daily
+        };
+
+        const history = Array.isArray(raw.history)
+          ? raw.history.filter((h) => h && typeof h.a === "number" && typeof h.b === "number" && typeof h.r1 === "number" && typeof h.r2 === "number").slice(0, MAX_HISTORY)
+          : [];
+
+        let active = null;
+        if (raw.active && typeof raw.active === "object") {
+          const ac = raw.active;
+          if (Number.isInteger(ac.a) && Number.isInteger(ac.b) && Number.isInteger(ac.r1) && Number.isInteger(ac.r2)) {
+            active = {
+              a: ac.a,
+              b: ac.b,
+              r1: ac.r1,
+              r2: ac.r2,
+              level: validLevels.includes(ac.level) ? ac.level : settings.level,
+              attempts: Math.max(0, Math.floor(Number(ac.attempts) || 0)),
+              hintStep: clamp(ac.hintStep, 0, 3, 0),
+              elapsedMs: Math.max(0, Number(ac.elapsedMs) || 0),
+              draftR1: typeof ac.draftR1 === "string" ? ac.draftR1.slice(0, 6) : "",
+              draftR2: typeof ac.draftR2 === "string" ? ac.draftR2.slice(0, 6) : ""
+            };
+          }
+        }
+
+        return {
+          version: 2,
+          history,
+          stats,
+          settings,
+          active,
+          eqCounter: Math.max(0, Math.floor(Number(raw.eqCounter) || history.length + (active ? 1 : 0)))
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return sanitizeState(JSON.parse(raw));
+
+          // Non-destructive migration from legacy key if present
+          const legacyRaw = localStorage.getItem(LEGACY_KEY);
+          if (legacyRaw) {
+            const old = JSON.parse(legacyRaw);
+            const mappedLevel = old.level === "basic" ? "easy" : old.level === "intermediate" ? "medium" : old.level === "hard" ? "hard" : "medium";
+            const migrated = createDefaultState();
+            migrated.settings.level = mappedLevel;
+            if (old.theme === "dark" || old.theme === "light") migrated.settings.theme = old.theme;
+            if (typeof old.showTimer === "boolean") migrated.settings.showTimer = old.showTimer;
+            if (typeof old.autoAdvance === "boolean") migrated.settings.autoAdvance = old.autoAdvance;
+            if (old.stats) {
+              migrated.stats.solved = Math.max(0, Number(old.stats.solved) || 0);
+              migrated.stats.streak = Math.max(0, Number(old.stats.streak) || 0);
+              migrated.stats.bestStreak = Math.max(0, Number(old.stats.bestStreak) || 0);
+              migrated.stats.totalTimeMs = Math.max(0, Number(old.stats.totalTimeMs) || 0);
+              migrated.stats.attempts = Math.max(0, Number(old.stats.totalTries) || 0);
+            }
+            return migrated;
+          }
+        } catch (err) {
+          // Recover cleanly if localStorage is corrupt or disabled
+        }
+        return createDefaultState();
+      }
+
+      function saveState() {
+        try {
+          if (current && status === "active") {
+            state.active = {
+              a: current.a,
+              b: current.b,
+              r1: current.r1,
+              r2: current.r2,
+              level: current.level,
+              attempts: current.attempts,
+              hintStep: current.hintStep,
+              elapsedMs: getElapsedMs(),
+              draftR1: el.input1.value,
+              draftR2: el.input2.value
+            };
+          } else {
+            state.active = null;
+          }
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // Ignore quota/privacy restrictions
+        }
+      }
+
+      /* ============================================================
+         RUNTIME STATE
+         ============================================================ */
+      let state = loadState();
+      let current = null;            // { a, b, r1, r2, level, attempts, hintStep }
+      let status = "active";         // "active" | "correct" | "revealed" | "skipped"
+      let activeSlot = 0;            // 0 = x1, 1 = x2
+      let historyFilter = "all";
+      let confirmingClear = false;
+      let recentPairs = [];
+      let timerBaseMs = 0;
+      let timerRunStart = 0;
+      let timerRAF = null;
+      let autoTimerId = null;
+      let autoPaused = false;
+      let autoRemainingMs = 0;
+      let autoStartedAt = 0;
+      let audioCtx = null;
+      let lastRenderedStreak = state.stats.streak;
+      let activeDrawerId = null;
+      let isKeypadActive = false;
+
+      /* Seed recentPairs from stored history */
+      for (const h of state.history.slice(0, 20)) {
+        const pair = h.r1 <= h.r2 ? `${h.r1},${h.r2}` : `${h.r2},${h.r1}`;
+        recentPairs.push(pair);
+      }
+
+      /* ============================================================
+         DOM REFERENCES
+         ============================================================ */
+      const el = {
+        body: document.body,
+        stageCard: document.getElementById("stage-card"),
+        fxLayer: document.getElementById("fx-layer"),
+        fxRing: document.getElementById("fx-ring"),
+        eqDisplay: document.getElementById("equation-display"),
+        eqTarget: document.getElementById("equation-target"),
+        eqIndex: document.getElementById("eq-index"),
+        timerPill: document.getElementById("timer-pill"),
+        timerText: document.getElementById("timer-text"),
+        factorCollapse: document.getElementById("factor-collapse"),
+        factorBadge: document.getElementById("factor-badge"),
+        factorText: document.getElementById("factor-text"),
+        parabolaCollapse: document.getElementById("parabola-collapse"),
+        parabolaSvg: document.getElementById("parabola-svg"),
+        graphCaption: document.getElementById("graph-caption"),
+        well1: document.getElementById("well-r1"),
+        well2: document.getElementById("well-r2"),
+        input1: document.getElementById("input-r1"),
+        input2: document.getElementById("input-r2"),
+        signBtns: Array.from(document.querySelectorAll(".well-sign-btn")),
+        feedbackCollapse: document.getElementById("feedback-collapse"),
+        feedbackStrip: document.getElementById("feedback-strip"),
+        btnHint: document.getElementById("btn-hint"),
+        btnSkip: document.getElementById("btn-skip"),
+        btnReveal: document.getElementById("btn-reveal"),
+        btnSubmit: document.getElementById("btn-submit"),
+        lblSubmit: document.getElementById("lbl-submit"),
+        lblHint: document.getElementById("lbl-hint"),
+        lblSkip: document.getElementById("lbl-skip"),
+        lblReveal: document.getElementById("lbl-reveal"),
+        autoFill: document.getElementById("auto-progress-fill"),
+        streakPill: document.getElementById("streak-pill"),
+        streakOdo: document.getElementById("streak-odometer"),
+        lblStreakPrefix: document.getElementById("lbl-streak-prefix"),
+        btnHistory: document.getElementById("btn-history"),
+        lblHistoryBtn: document.getElementById("lbl-history-btn"),
+        historyBadge: document.getElementById("history-badge"),
+        btnSettings: document.getElementById("btn-settings"),
+        backdrop: document.getElementById("drawer-backdrop"),
+        historyDrawer: document.getElementById("history-drawer"),
+        settingsDrawer: document.getElementById("settings-drawer"),
+        btnCloseHistory: document.getElementById("btn-close-history"),
+        btnCloseSettings: document.getElementById("btn-close-settings"),
+        mSolved: document.getElementById("m-solved"),
+        mFirst: document.getElementById("m-first"),
+        mBest: document.getElementById("m-best"),
+        mAvg: document.getElementById("m-avg"),
+        sparkBars: document.getElementById("spark-bars"),
+        sparkTotal: document.getElementById("spark-total"),
+        historyList: document.getElementById("history-list"),
+        btnExport: document.getElementById("btn-export-json"),
+        clearZone: document.getElementById("clear-zone"),
+        keypadDock: document.getElementById("keypad-dock"),
+        kpHintLbl: document.getElementById("kp-hint-lbl"),
+        kpSubmit: document.getElementById("kp-submit"),
+        kpSubmitLbl: document.getElementById("kp-submit-lbl"),
+        mBtnSkip: document.getElementById("m-btn-skip"),
+        mBtnReveal: document.getElementById("m-btn-reveal"),
+        mBtnClear: document.getElementById("m-btn-clear"),
+        swZero: document.getElementById("sw-zero"),
+        swDouble: document.getElementById("sw-double"),
+        swDiff: document.getElementById("sw-diff"),
+        swTimer: document.getElementById("sw-timer"),
+        swGraph: document.getElementById("sw-graph"),
+        swSound: document.getElementById("sw-sound"),
+        swAuto: document.getElementById("sw-auto"),
+        rngDelay: document.getElementById("rng-delay"),
+        valDelay: document.getElementById("val-delay"),
+        autoDelayRow: document.getElementById("auto-delay-row"),
+        levelSeg: document.getElementById("level-segmented"),
+        themeSeg: document.getElementById("theme-segmented"),
+        langSeg: document.getElementById("lang-segmented"),
+        keypadSeg: document.getElementById("keypad-segmented"),
+        filterSeg: document.getElementById("filter-segmented")
+      };
+
+      const t = () => I18N[state.settings.lang] || I18N.es;
+
+      /* ============================================================
+         MATH FORMATTING & VALIDATION
+         ============================================================ */
+      function normalizeZero(n) {
+        return Object.is(n, -0) || n === 0 ? 0 : n;
+      }
+
+      function fmtNum(n) {
+        const v = normalizeZero(n);
+        return v < 0 ? `${MINUS}${Math.abs(v)}` : String(v);
+      }
+
+      function formatEquationHTML(a, b, hlA = false, hlB = false) {
+        const aClass = hlA ? "eq-coeff hl-a" : "eq-coeff";
+        const bClass = hlB ? "eq-coeff hl-b" : "eq-coeff";
+        let html = `<span class="eq-var">x</span><span class="eq-sup">2</span>`;
+
+        if (a !== 0) {
+          const op = a > 0 ? "+" : MINUS;
+          const absA = Math.abs(a);
+          const coeff = absA === 1 ? "" : String(absA);
+          html += `<span class="eq-op">${op}</span><span class="${aClass}">${coeff}<span class="eq-var">x</span></span>`;
+        }
+
+        if (b !== 0) {
+          const op = b > 0 ? "+" : MINUS;
+          html += `<span class="eq-op">${op}</span><span class="${bClass}">${Math.abs(b)}</span>`;
+        }
+
+        html += `<span class="eq-op">=</span><span>0</span>`;
+        return html;
+      }
+
+      function formatEquationPlain(a, b) {
+        let s = "x²";
+        if (a !== 0) {
+          const op = a > 0 ? " + " : ` ${MINUS} `;
+          const absA = Math.abs(a);
+          s += `${op}${absA === 1 ? "" : absA}x`;
+        }
+        if (b !== 0) {
+          const op = b > 0 ? " + " : ` ${MINUS} `;
+          s += `${op}${Math.abs(b)}`;
+        }
+        return `${s} = 0`;
+      }
+
+      function formatFactorizedHTML(r1, r2) {
+        const formatFactor = (r) => {
+          if (r === 0) return `<i>x</i>`;
+          if (r > 0) return `(<i>x</i> ${MINUS} ${r})`;
+          return `(<i>x</i> + ${Math.abs(r)})`;
+        };
+        if (r1 === 0 && r2 === 0) return `<i>x</i><sup>2</sup> = 0`;
+        if (r1 === r2) return `${formatFactor(r1)}<sup>2</sup> = 0`;
+        const [lo, hi] = r1 <= r2 ? [r1, r2] : [r2, r1];
+        if (lo === 0) return `<i>x</i>${formatFactor(hi)} = 0`;
+        if (hi === 0) return `<i>x</i>${formatFactor(lo)} = 0`;
+        return `${formatFactor(lo)}${formatFactor(hi)} = 0`;
+      }
+
+      function parseStrictInt(raw) {
+        const s = String(raw || "").trim().replace(/\u2212/g, "-");
+        if (!/^-?\d+$/.test(s)) return null;
+        const n = Number(s);
+        if (!Number.isSafeInteger(n) || Math.abs(n) > 99999) return null;
+        return normalizeZero(n);
+      }
+
+      function factorPairs(absB) {
+        const pairs = [];
+        const lim = Math.floor(Math.sqrt(absB));
+        for (let d = 1; d <= lim; d++) {
+          if (absB % d === 0) pairs.push([d, absB / d]);
+        }
+        if (pairs.length > 10) {
+          // Keep smallest 3 and largest 7 (closest to sqrt)
+          return [...pairs.slice(0, 3), ...pairs.slice(-7)];
+        }
+        return pairs;
+      }
+
+      /* ============================================================
+         INFINITE EQUATION GENERATOR
+         ============================================================ */
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function pickCompositeBiased(maxAbs) {
+        // Favor integers with multiple small factors for Hard / Extreme levels
+        for (let i = 0; i < 6; i++) {
+          const v = randInt(2, maxAbs);
+          if (v % 2 === 0 || v % 3 === 0 || v % 5 === 0 || Math.random() < 0.35) {
+            return Math.random() < 0.5 ? -v : v;
+          }
+        }
+        const v = randInt(1, maxAbs);
+        return Math.random() < 0.5 ? -v : v;
+      }
+
+      function generateEquation() {
+        const level = state.settings.level;
+        const maxAbs = LEVEL_LIMITS[level] || 15;
+        const allowZero = state.settings.includeZero;
+        const allowDouble = state.settings.includeDouble;
+        const allowDiff = state.settings.includeDiffSquares;
+
+        for (let attempt = 0; attempt < 90; attempt++) {
+          let r1, r2;
+          const roll = Math.random();
+
+          if (allowZero && roll < 0.1) {
+            r1 = 0;
+            r2 = randInt(1, maxAbs) * (Math.random() < 0.5 ? -1 : 1);
+          } else if (allowDouble && roll < 0.18) {
+            const r = randInt(1, Math.min(maxAbs, 20)) * (Math.random() < 0.5 ? -1 : 1);
+            r1 = r;
+            r2 = r;
+          } else if (allowDiff && roll < 0.26) {
+            const k = randInt(2, Math.min(maxAbs, 20));
+            r1 = -k;
+            r2 = k;
+          } else if (level === "hard" || level === "extreme") {
+            r1 = pickCompositeBiased(maxAbs);
+            r2 = pickCompositeBiased(maxAbs);
+          } else {
+            r1 = randInt(1, maxAbs) * (Math.random() < 0.5 ? -1 : 1);
+            r2 = randInt(1, maxAbs) * (Math.random() < 0.5 ? -1 : 1);
+          }
+
+          if (!allowZero && (r1 === 0 || r2 === 0)) continue;
+          if (!allowDouble && r1 === r2) continue;
+          if (!allowDiff && r1 === -r2 && r1 !== 0) continue;
+
+          if (r1 > r2) [r1, r2] = [r2, r1];
+          const pairKey = `${r1},${r2}`;
+          if (recentPairs.includes(pairKey)) continue;
+
+          recentPairs.push(pairKey);
+          if (recentPairs.length > 20) recentPairs.shift();
+
+          return {
+            r1: normalizeZero(r1),
+            r2: normalizeZero(r2),
+            a: normalizeZero(-(r1 + r2)),
+            b: normalizeZero(r1 * r2),
+            level,
+            attempts: 0,
+            hintStep: 0
+          };
+        }
+
+        // Guaranteed fallback
+        const r1 = randInt(1, Math.min(maxAbs, 9));
+        let r2 = randInt(1, Math.min(maxAbs, 9));
+        if (!allowDouble && r1 === r2) r2 = r1 === 1 ? 2 : r1 - 1;
+        const [lo, hi] = r1 <= r2 ? [r1, r2] : [r2, r1];
+        return {
+          r1: lo,
+          r2: hi,
+          a: -(lo + hi),
+          b: lo * hi,
+          level,
+          attempts: 0,
+          hintStep: 0
+        };
+      }
+
+      /* ============================================================
+         THEME, LANGUAGE & KEYPAD MODE
+         ============================================================ */
+      const prefersDarkMQ = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+
+      function applyTheme() {
+        const mode = state.settings.theme || "system";
+        const resolved = mode === "system"
+          ? (prefersDarkMQ && prefersDarkMQ.matches ? "dark" : "light")
+          : mode;
+        document.documentElement.setAttribute("data-theme", resolved);
+
+        // Update theme-color meta tags smoothly for mobile browser chrome
+        const hex = resolved === "light" ? "#f2f4f8" : "#07080d";
+        document.querySelectorAll('meta[name="theme-color"]').forEach((m) => {
+          m.setAttribute("content", hex);
+        });
+        syncSegmented(el.themeSeg, mode, "themeVal");
+      }
+
+      if (prefersDarkMQ) {
+        const onSchemeChange = () => {
+          if (state.settings.theme === "system") applyTheme();
+        };
+        if (prefersDarkMQ.addEventListener) prefersDarkMQ.addEventListener("change", onSchemeChange);
+        else if (prefersDarkMQ.addListener) prefersDarkMQ.addListener(onSchemeChange);
+      }
+
+      function computeKeypadActive() {
+        const mode = state.settings.customKeypad;
+        if (mode === "on") return true;
+        if (mode === "off") return false;
+        const coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+        return coarse || window.innerWidth <= 768;
+      }
+
+      function applyKeypadMode() {
+        isKeypadActive = computeKeypadActive();
+        el.body.classList.toggle("keypad-active", isKeypadActive);
+        if (isKeypadActive) {
+          el.input1.setAttribute("readonly", "readonly");
+          el.input2.setAttribute("readonly", "readonly");
+          el.input1.setAttribute("inputmode", "none");
+          el.input2.setAttribute("inputmode", "none");
+        } else {
+          el.input1.removeAttribute("readonly");
+          el.input2.removeAttribute("readonly");
+          el.input1.setAttribute("inputmode", "numeric");
+          el.input2.setAttribute("inputmode", "numeric");
+        }
+        syncSegmented(el.keypadSeg, state.settings.customKeypad, "kpMode");
+      }
+
+      function applyLang() {
+        const L = t();
+        document.documentElement.setAttribute("lang", state.settings.lang);
+        document.title = L.docTitle;
+        const descMeta = document.querySelector('meta[name="description"]');
+        if (descMeta) descMeta.setAttribute("content", L.docDesc);
+
+        el.lblStreakPrefix.textContent = L.streak;
+        el.lblHistoryBtn.textContent = L.historyBtn;
+        el.btnSettings.setAttribute("aria-label", L.settingsAria);
+        el.eqTarget.textContent = L.targetFormula;
+        el.lblHint.textContent = L.hint;
+        el.lblSkip.textContent = L.skip;
+        el.lblReveal.textContent = L.reveal;
+        el.kpHintLbl.textContent = L.hint;
+        el.mBtnSkip.textContent = L.skip;
+        el.mBtnReveal.textContent = L.reveal;
+        el.mBtnClear.textContent = L.clear;
+
+        document.getElementById("lbl-kbd-switch").textContent = L.kbdSwitch;
+        document.getElementById("lbl-kbd-enter").textContent = L.kbdEnter;
+        document.getElementById("lbl-kbd-hint").textContent = L.kbdHint;
+        document.getElementById("lbl-kbd-skip").textContent = L.kbdSkip;
+        document.getElementById("lbl-kbd-reveal").textContent = L.kbdReveal;
+
+        // Level tooltips
+        el.levelSeg.querySelectorAll(".seg-btn").forEach((btn) => {
+          btn.setAttribute("title", L.levelNames[btn.dataset.level] || "");
+        });
+
+        // History Drawer
+        document.getElementById("hist-title").textContent = L.histTitle;
+        document.getElementById("ml-solved").textContent = L.mSolved;
+        document.getElementById("ml-first").textContent = L.mFirst;
+        document.getElementById("ml-best").textContent = L.mBest;
+        document.getElementById("ml-avg").textContent = L.mAvg;
+        document.getElementById("spark-title").textContent = L.sparkTitle;
+        document.getElementById("flt-all").textContent = L.fltAll;
+        document.getElementById("flt-correct").textContent = L.fltCorrect;
+        document.getElementById("flt-hinted").textContent = L.fltHinted;
+        document.getElementById("flt-skipped").textContent = L.fltSkipped;
+        el.btnExport.textContent = L.exportJson;
+
+        // Settings Drawer
+        document.getElementById("set-title").textContent = L.setTitle;
+        document.getElementById("set-sub").textContent = L.setSub;
+        document.getElementById("sec-appearance").textContent = L.secAppearance;
+        document.getElementById("lbl-theme").textContent = L.lblTheme;
+        document.getElementById("thm-system").textContent = L.thmSystem;
+        document.getElementById("thm-dark").textContent = L.thmDark;
+        document.getElementById("thm-light").textContent = L.thmLight;
+        document.getElementById("lbl-lang").textContent = L.lblLang;
+        document.getElementById("sec-generator").textContent = L.secGenerator;
+        document.getElementById("lbl-opt-zero").textContent = L.lblZero;
+        document.getElementById("desc-opt-zero").textContent = L.descZero;
+        document.getElementById("lbl-opt-double").textContent = L.lblDouble;
+        document.getElementById("desc-opt-double").textContent = L.descDouble;
+        document.getElementById("lbl-opt-diff").textContent = L.lblDiff;
+        document.getElementById("desc-opt-diff").textContent = L.descDiff;
+        document.getElementById("sec-workflow").textContent = L.secWorkflow;
+        document.getElementById("lbl-opt-timer").textContent = L.lblTimer;
+        document.getElementById("desc-opt-timer").textContent = L.descTimer;
+        document.getElementById("lbl-opt-graph").textContent = L.lblGraph;
+        document.getElementById("desc-opt-graph").textContent = L.descGraph;
+        document.getElementById("lbl-opt-sound").textContent = L.lblSound;
+        document.getElementById("desc-opt-sound").textContent = L.descSound;
+        document.getElementById("lbl-opt-auto").textContent = L.lblAuto;
+        document.getElementById("desc-opt-auto").textContent = L.descAuto;
+        document.getElementById("lbl-opt-delay").textContent = L.lblDelay;
+        document.getElementById("lbl-opt-keypad").textContent = L.lblKeypad;
+        document.getElementById("kp-auto").textContent = L.kpAuto;
+        document.getElementById("kp-on").textContent = L.kpOn;
+        document.getElementById("kp-off").textContent = L.kpOff;
+
+        // Reference & FAQ
+        document.getElementById("ref-eyebrow").textContent = L.refEyebrow;
+        document.getElementById("ref-title").textContent = L.refTitle;
+        document.getElementById("ref-body").textContent = L.refBody;
+        document.getElementById("ref-matrix-eyebrow").textContent = L.refMatrixEyebrow;
+        document.getElementById("th-cond").textContent = L.thCond;
+        document.getElementById("th-roots").textContent = L.thRoots;
+        document.getElementById("matrix-tbody").innerHTML = L.matrixRows
+          .map(([c, r]) => `<tr><td>${c}</td><td>${r}</td></tr>`)
+          .join("");
+        for (let i = 0; i < 3; i++) {
+          document.getElementById(`faq-q${i + 1}`).textContent = L.faqs[i][0];
+          document.getElementById(`faq-a${i + 1}`).textContent = L.faqs[i][1];
+        }
+        document.getElementById("footer-note").textContent = L.footerNote;
+
+        updatePrimaryButton();
+        renderClearControls();
+        renderHistory();
+        if (current) {
+          if (status === "active" && current.hintStep > 0) renderHintFeedback();
+          if (state.settings.showGraph) renderParabola(status !== "active", status === "correct");
+        }
+        syncSegmented(el.langSeg, state.settings.lang, "langVal");
+        requestAnimationFrame(updateAllIndicators);
+      }
+
+      /* ============================================================
+         ANIMATED SLIDING-PILL SEGMENTED CONTROLS
+         ============================================================ */
+      function positionIndicator(segEl) {
+        if (!segEl) return;
+        const indicator = segEl.querySelector(".seg-indicator");
+        const activeBtn = segEl.querySelector(".seg-btn.active");
+        if (!indicator || !activeBtn) return;
+        const width = activeBtn.offsetWidth;
+        const left = activeBtn.offsetLeft;
+        if (width === 0) return;
+        indicator.style.width = `${width}px`;
+        indicator.style.transform = `translate3d(${left}px, 0, 0)`;
+        indicator.style.opacity = "1";
+      }
+
+      function syncSegmented(segEl, value, dataKey) {
+        if (!segEl) return;
+        segEl.querySelectorAll(".seg-btn").forEach((btn) => {
+          const isMatch = btn.dataset[dataKey] === value;
+          btn.classList.toggle("active", isMatch);
+          btn.setAttribute("aria-pressed", String(isMatch));
+        });
+        positionIndicator(segEl);
+      }
+
+      function updateAllIndicators() {
+        [el.levelSeg, el.themeSeg, el.langSeg, el.keypadSeg, el.filterSeg].forEach(positionIndicator);
+      }
+
+      /* ============================================================
+         SYNTHESIZED WEB AUDIO (ZERO EXTERNAL FILES)
+         ============================================================ */
+      function getAudioContext() {
+        if (!state.settings.sound) return null;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+          return audioCtx;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function playSound(type) {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          if (type === "tick") {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(980, now);
+            osc.frequency.exponentialRampToValueAtTime(420, now + 0.024);
+            gain.gain.setValueAtTime(0.032, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.026);
+            osc.connect(gain).connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.028);
+          } else if (type === "success") {
+            [523.25, 659.25, 783.99].forEach((freq, i) => {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = "sine";
+              const st = now + i * 0.048;
+              osc.frequency.setValueAtTime(freq, st);
+              gain.gain.setValueAtTime(0.0001, st);
+              gain.gain.linearRampToValueAtTime(0.04, st + 0.015);
+              gain.gain.exponentialRampToValueAtTime(0.0001, st + 0.34);
+              osc.connect(gain).connect(ctx.destination);
+              osc.start(st);
+              osc.stop(st + 0.36);
+            });
+          } else if (type === "error") {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(190, now);
+            osc.frequency.exponentialRampToValueAtTime(132, now + 0.095);
+            gain.gain.setValueAtTime(0.045, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
+            osc.connect(gain).connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.11);
+          } else if (type === "hint") {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(440, now);
+            osc.frequency.exponentialRampToValueAtTime(554.37, now + 0.12);
+            gain.gain.setValueAtTime(0.028, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+            osc.connect(gain).connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.15);
+          }
+        } catch (err) {
+          // Audio playback non-fatal
+        }
+      }
+
+      /* ============================================================
+         TIMER & AUTO-ADVANCE
+         ============================================================ */
+      function getElapsedMs() {
+        if (timerRunStart > 0) return timerBaseMs + (performance.now() - timerRunStart);
+        return timerBaseMs;
+      }
+
+      function renderTimerText() {
+        el.timerText.textContent = `${(getElapsedMs() / 1000).toFixed(1)} s`;
+      }
+
+      function startTimer(initialMs = 0) {
+        stopTimer();
+        timerBaseMs = initialMs;
+        timerRunStart = performance.now();
+        el.timerPill.classList.toggle("visible", state.settings.showTimer);
+        renderTimerText();
+        const tick = () => {
+          if (status !== "active" || timerRunStart === 0) return;
+          if (state.settings.showTimer) renderTimerText();
+          timerRAF = requestAnimationFrame(tick);
+        };
+        timerRAF = requestAnimationFrame(tick);
+      }
+
+      function pauseTimer() {
+        if (timerRunStart > 0) {
+          timerBaseMs += performance.now() - timerRunStart;
+          timerRunStart = 0;
+        }
+        if (timerRAF) {
+          cancelAnimationFrame(timerRAF);
+          timerRAF = null;
+        }
+      }
+
+      function resumeTimer() {
+        if (status !== "active" || timerRunStart > 0) return;
+        timerRunStart = performance.now();
+        const tick = () => {
+          if (status !== "active" || timerRunStart === 0) return;
+          if (state.settings.showTimer) renderTimerText();
+          timerRAF = requestAnimationFrame(tick);
+        };
+        timerRAF = requestAnimationFrame(tick);
+      }
+
+      function stopTimer() {
+        pauseTimer();
+        renderTimerText();
+      }
+
+      function cancelAutoAdvance() {
+        if (autoTimerId) {
+          clearTimeout(autoTimerId);
+          autoTimerId = null;
+        }
+        autoPaused = false;
+        el.autoFill.style.transition = "none";
+        el.autoFill.style.transform = "scaleX(0)";
+      }
+
+      function scheduleAutoAdvance() {
+        cancelAutoAdvance();
+        if (!state.settings.autoAdvance || status !== "correct") return;
+        autoRemainingMs = state.settings.autoAdvanceMs;
+        autoStartedAt = performance.now();
+        el.autoFill.style.transition = "none";
+        el.autoFill.style.transform = "scaleX(0)";
+        void el.autoFill.offsetWidth;
+        el.autoFill.style.transition = `transform ${autoRemainingMs}ms linear`;
+        el.autoFill.style.transform = "scaleX(1)";
+        autoTimerId = setTimeout(() => {
+          if (status === "correct") goNext();
+        }, autoRemainingMs);
+      }
+
+      function pauseAutoAdvance() {
+        if (!autoTimerId || autoPaused) return;
+        autoPaused = true;
+        clearTimeout(autoTimerId);
+        autoTimerId = null;
+        const elapsed = performance.now() - autoStartedAt;
+        autoRemainingMs = Math.max(200, autoRemainingMs - elapsed);
+        const pct = Math.min(1, Math.max(0, 1 - autoRemainingMs / state.settings.autoAdvanceMs));
+        el.autoFill.style.transition = "none";
+        el.autoFill.style.transform = `scaleX(${pct})`;
+      }
+
+      function resumeAutoAdvance() {
+        if (!autoPaused || status !== "correct" || !state.settings.autoAdvance) return;
+        autoPaused = false;
+        autoStartedAt = performance.now();
+        el.autoFill.style.transition = `transform ${autoRemainingMs}ms linear`;
+        el.autoFill.style.transform = "scaleX(1)";
+        autoTimerId = setTimeout(() => {
+          if (status === "correct") goNext();
+        }, autoRemainingMs);
+      }
+
+      /* ============================================================
+         PARABOLA VISUALIZER (SVG)
+         ============================================================ */
+      function renderParabola(showTrue, isCorrect) {
+        el.parabolaCollapse.classList.toggle("open", Boolean(state.settings.showGraph));
+        if (!state.settings.showGraph || !current) return;
+
+        const W = 420;
+        const H = 140;
+        const padX = 32;
+        const padY = 18;
+        const svg = el.parabolaSvg;
+
+        if (!showTrue) {
+          el.graphCaption.textContent = t().graphHidden;
+          svg.innerHTML = `
+            <line x1="${padX}" y1="${H * 0.62}" x2="${W - padX}" y2="${H * 0.62}" stroke="var(--graph-axis)" stroke-width="1" />
+            <line x1="${W * 0.5}" y1="${padY}" x2="${W * 0.5}" y2="${H - 12}" stroke="var(--graph-axis)" stroke-width="1" stroke-dasharray="3 4" />
+            <path d="M ${padX + 24} ${padY + 14} Q ${W * 0.5} ${H + 14} ${W - padX - 24} ${padY + 14}" fill="none" stroke="var(--graph-preview)" stroke-width="1.6" stroke-dasharray="5 5" />
+          `;
+          return;
+        }
+
+        const { a, b, r1, r2 } = current;
+        const vx = -a / 2;
+        const vy = vx * vx + a * vx + b;
+        el.graphCaption.textContent = `y = ${formatEquationPlain(a, b).replace(" = 0", "")}`;
+
+        const spanX = Math.max(6, Math.abs(r2 - r1) * 1.45, Math.abs(vx) * 2.2);
+        const xCenter = (r1 + r2) / 2;
+        let xMin = Math.min(xCenter - spanX * 0.62, r1 - 2.5, -1.5);
+        let xMax = Math.max(xCenter + spanX * 0.62, r2 + 2.5, 1.5);
+        if (xMax - xMin < 4) {
+          xMin -= 2;
+          xMax += 2;
+        }
+
+        // Sample y limits near the roots and vertex
+        const yEdge = Math.max(
+          2,
+          Math.abs(vy) * 1.3,
+          Math.abs(b) <= Math.abs(vy) * 2.6 + 6 ? Math.abs(b) : Math.abs(vy) * 1.4 + 4
+        );
+        const yMin = Math.min(vy - yEdge * 0.28, -yEdge * 0.22);
+        const yMax = Math.max(yEdge * 0.88, Math.abs(vy) * 0.35 + 3);
+        const yRange = Math.max(2, yMax - yMin);
+        const xRange = Math.max(2, xMax - xMin);
+
+        const toX = (x) => padX + ((x - xMin) / xRange) * (W - padX * 2);
+        const toY = (y) => (H - padY) - ((y - yMin) / yRange) * (H - padY * 2);
+
+        const samples = 84;
+        let pathD = "";
+        let totalLen = 0;
+        let prevPt = null;
+        for (let i = 0; i <= samples; i++) {
+          const x = xMin + (xRange * i) / samples;
+          const y = x * x + a * x + b;
+          const px = toX(x);
+          const py = Math.max(-24, Math.min(H + 24, toY(y)));
+          pathD += i === 0 ? `M ${px.toFixed(1)} ${py.toFixed(1)}` : ` L ${px.toFixed(1)} ${py.toFixed(1)}`;
+          if (prevPt) totalLen += Math.hypot(px - prevPt[0], py - prevPt[1]);
+          prevPt = [px, py];
+        }
+
+        const x0 = toX(0);
+        const y0 = Math.max(padY, Math.min(H - padY, toY(0)));
+        const pvx = toX(vx);
+        const pvy = Math.max(padY, Math.min(H - padY, toY(vy)));
+        const pr1 = toX(r1);
+        const pr2 = toX(r2);
+        const rootCls = isCorrect ? "graph-label root" : "graph-label root revealed";
+        const rootColor = isCorrect ? "var(--success)" : "var(--accent)";
+
+        const yInterceptVisible = b >= yMin && b <= yMax && x0 >= padX && x0 <= W - padX;
+        const yIntSVG = yInterceptVisible && b !== 0
+          ? `<circle cx="${x0.toFixed(1)}" cy="${toY(b).toFixed(1)}" r="2.8" fill="var(--amber)" class="graph-dot-enter" style="animation-delay:380ms" />`
+          : "";
+
+        let rootsSVG = "";
+        if (r1 === r2) {
+          rootsSVG = `
+            <circle cx="${pr1.toFixed(1)}" cy="${y0.toFixed(1)}" r="7" fill="${rootColor}" fill-opacity="0.18" class="graph-dot-enter" style="animation-delay:420ms" />
+            <circle cx="${pr1.toFixed(1)}" cy="${y0.toFixed(1)}" r="4" fill="${rootColor}" class="graph-dot-enter" style="animation-delay:420ms" />
+            <text x="${pr1.toFixed(1)}" y="${(y0 + 15).toFixed(1)}" text-anchor="middle" class="${rootCls}">${fmtNum(r1)}</text>
+          `;
+        } else {
+          const offset1 = Math.abs(pr2 - pr1) < 28 ? -10 : 0;
+          const offset2 = Math.abs(pr2 - pr1) < 28 ? 10 : 0;
+          rootsSVG = `
+            <circle cx="${pr1.toFixed(1)}" cy="${y0.toFixed(1)}" r="4" fill="${rootColor}" class="graph-dot-enter" style="animation-delay:400ms" />
+            <circle cx="${pr2.toFixed(1)}" cy="${y0.toFixed(1)}" r="4" fill="${rootColor}" class="graph-dot-enter" style="animation-delay:480ms" />
+            <text x="${(pr1 + offset1).toFixed(1)}" y="${(y0 - 9).toFixed(1)}" text-anchor="middle" class="${rootCls}">${fmtNum(r1)}</text>
+            <text x="${(pr2 + offset2).toFixed(1)}" y="${(y0 - 9).toFixed(1)}" text-anchor="middle" class="${rootCls}">${fmtNum(r2)}</text>
+          `;
+        }
+
+        const axisYVisible = x0 >= padX - 8 && x0 <= W - padX + 8;
+
+        svg.innerHTML = `
+          ${axisYVisible ? `<line x1="${x0.toFixed(1)}" y1="8" x2="${x0.toFixed(1)}" y2="${H - 8}" stroke="var(--graph-axis)" stroke-width="1" />` : ""}
+          <line x1="${padX - 8}" y1="${y0.toFixed(1)}" x2="${W - padX + 8}" y2="${y0.toFixed(1)}" stroke="var(--graph-axis)" stroke-width="1.2" />
+          <line x1="${pvx.toFixed(1)}" y1="10" x2="${pvx.toFixed(1)}" y2="${H - 10}" stroke="var(--graph-grid)" stroke-width="1" stroke-dasharray="3 4" />
+          <path d="${pathD}" class="parabola-curve-true ${isCorrect ? "solved" : ""} animate-draw" style="stroke-dasharray:${Math.ceil(totalLen + 40)};stroke-dashoffset:${Math.ceil(totalLen + 40)};" />
+          <circle cx="${pvx.toFixed(1)}" cy="${pvy.toFixed(1)}" r="2.8" fill="var(--ink-secondary)" class="graph-dot-enter" style="animation-delay:320ms" />
+          ${yIntSVG}
+          ${rootsSVG}
+        `;
+      }
+
+      /* ============================================================
+         REFINED GEOMETRIC PARTICLE BURST
+         ============================================================ */
+      function triggerSuccessFX() {
+        el.stageCard.classList.remove("sweep-play");
+        void el.stageCard.offsetWidth;
+        el.stageCard.classList.add("sweep-play");
+
+        el.fxRing.classList.remove("pulse");
+        void el.fxRing.offsetWidth;
+        el.fxRing.classList.add("pulse");
+
+        const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (reduce) return;
+
+        // Clean up old sparks
+        el.fxLayer.querySelectorAll(".fx-spark").forEach((n) => n.remove());
+
+        const count = 14;
+        for (let i = 0; i < count; i++) {
+          const spark = document.createElement("span");
+          spark.className = i % 3 === 0 ? "fx-spark alt" : "fx-spark";
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+          const dist = 54 + Math.random() * 68;
+          const dx = Math.cos(angle) * dist;
+          const dy = Math.sin(angle) * dist * 0.72;
+          el.fxLayer.appendChild(spark);
+
+          spark.animate(
+            [
+              { transform: "translate3d(0,0,0) scale(1)", opacity: 0.9 },
+              { transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(0.2)`, opacity: 0 }
+            ],
+            {
+              duration: 580 + Math.random() * 200,
+              easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+              fill: "forwards"
+            }
+          ).onfinish = () => spark.remove();
+        }
+      }
+
+      /* ============================================================
+         STREAK ODOMETER ROLL
+         ============================================================ */
+      function updateStreakOdometer(nextVal) {
+        el.streakPill.classList.toggle("hot", nextVal >= 3);
+        if (nextVal === lastRenderedStreak) return;
+        const oldText = String(lastRenderedStreak);
+        lastRenderedStreak = nextVal;
+
+        const outSpan = document.createElement("span");
+        outSpan.className = "odometer-slot roll-out";
+        outSpan.textContent = oldText;
+
+        const inSpan = document.createElement("span");
+        inSpan.className = "odometer-slot roll-in";
+        inSpan.textContent = String(nextVal);
+
+        el.streakOdo.innerHTML = "";
+        el.streakOdo.appendChild(outSpan);
+        el.streakOdo.appendChild(inSpan);
+
+        setTimeout(() => {
+          if (outSpan.parentNode === el.streakOdo) outSpan.remove();
+        }, 380);
+      }
+
+      /* ============================================================
+         FEEDBACK & HINT RENDERING
+         ============================================================ */
+      function showFeedback(variant, html) {
+        el.feedbackStrip.className = `feedback-strip ${variant}`;
+        el.feedbackStrip.innerHTML = html;
+        el.feedbackCollapse.classList.add("open");
+      }
+
+      function hideFeedback() {
+        el.feedbackCollapse.classList.remove("open");
+      }
+
+      function renderHintFeedback() {
+        if (!current || current.hintStep <= 0) return;
+        const L = t();
+        const { a, b } = current;
+        const target = -a;
+        const lines = [];
+
+        // Highlight a & b cleanly on equation
+        el.eqDisplay.innerHTML = formatEquationHTML(a, b, current.hintStep >= 1, current.hintStep >= 1);
+
+        if (current.hintStep >= 1) {
+          lines.push(`<div class="hint-step-row"><span class="hint-num">01</span><span class="tabular">${L.hintStep1(fmtNum(target), fmtNum(b))}</span></div>`);
+        }
+
+        if (current.hintStep >= 2) {
+          let cue = "";
+          if (b === 0 && a === 0) cue = L.hintSignZeroBoth;
+          else if (b === 0) cue = L.hintSignZero(fmtNum(target));
+          else if (a === 0 && b < 0) cue = L.hintSignDiffSq(Math.round(Math.sqrt(-b)));
+          else if (b > 0 && target > 0) cue = L.hintSignPosPos;
+          else if (b > 0 && target < 0) cue = L.hintSignNegNeg;
+          else if (b < 0 && target > 0) cue = L.hintSignOppPos;
+          else if (b < 0 && target < 0) cue = L.hintSignOppNeg;
+          else cue = L.hintSignOppZero;
+          lines.push(`<div class="hint-step-row"><span class="hint-num">02</span><span>${cue}</span></div>`);
+        }
+
+        if (current.hintStep >= 3) {
+          if (b === 0) {
+            lines.push(`<div class="hint-step-row"><span class="hint-num">03</span><span>${L.hintZeroCue}</span></div>`);
+          } else if (a === 0 && b < 0) {
+            lines.push(`<div class="hint-step-row"><span class="hint-num">03</span><span>${L.hintDiffCue(Math.abs(b))}</span></div>`);
+          } else {
+            const list = factorPairs(Math.abs(b)).map(([p, q]) => `${p}·${q}`).join("  ·  ");
+            lines.push(`<div class="hint-step-row"><span class="hint-num">03</span><span class="factor-pairs-line">${L.hintFactorsPrefix} ${list}</span></div>`);
+          }
+        }
+
+        showFeedback("hint", `<div class="feedback-lines">${lines.join("")}</div>`);
+      }
+
+      /* ============================================================
+         INPUT FOCUS & SANITIZATION
+         ============================================================ */
+      function setActiveSlot(slot, focusNative = true) {
+        activeSlot = slot === 1 ? 1 : 0;
+        el.well1.classList.toggle("focused", activeSlot === 0);
+        el.well2.classList.toggle("focused", activeSlot === 1);
+        if (focusNative && !isKeypadActive && status === "active") {
+          const inp = activeSlot === 0 ? el.input1 : el.input2;
+          inp.focus();
+        }
+      }
+
+      function clearValidationState() {
+        el.well1.classList.remove("wrong", "correct");
+        el.well2.classList.remove("wrong", "correct");
+        el.stageCard.classList.remove("state-wrong");
+      }
+
+      function sanitizeInputValue(raw) {
+        let s = String(raw || "").replace(/\u2212/g, "-").replace(/[^0-9-]/g, "");
+        const isNeg = s.startsWith("-");
+        const digits = s.replace(/-/g, "").slice(0, 5);
+        return isNeg ? `-${digits}` : digits;
+      }
+
+      function updatePrimaryButton() {
+        const L = t();
+        const isDone = status !== "active";
+        el.btnSubmit.classList.toggle("next-mode", isDone);
+        el.lblSubmit.textContent = isDone ? L.next : L.check;
+        el.kpSubmit.classList.toggle("next-mode", isDone);
+        el.kpSubmitLbl.textContent = isDone ? L.kpNext : L.kpOk;
+      }
+
+      function setInputsEditable(editable) {
+        el.well1.classList.toggle("editable", editable);
+        el.well2.classList.toggle("editable", editable);
+        el.input1.disabled = !editable;
+        el.input2.disabled = !editable;
+        el.signBtns.forEach((b) => { b.disabled = !editable; });
+        el.btnHint.disabled = !editable;
+        el.btnSkip.disabled = !editable;
+        el.btnReveal.disabled = !editable;
+      }
+
+      /* ============================================================
+         CORE TRAINER ACTIONS
+         ============================================================ */
+      function loadEquation(eqObj, animateSwap = true, initialDraft1 = "", initialDraft2 = "", initialElapsed = 0) {
+        cancelAutoAdvance();
+        current = eqObj;
+        status = "active";
+
+        const applyContent = () => {
+          el.eqDisplay.innerHTML = formatEquationHTML(current.a, current.b, current.hintStep >= 1, current.hintStep >= 1);
+          el.eqIndex.textContent = `#${state.eqCounter}`;
+          el.stageCard.classList.remove("state-correct", "state-wrong", "sweep-play", "shake");
+          el.factorCollapse.classList.remove("open");
+          clearValidationState();
+          setInputsEditable(true);
+          el.input1.value = initialDraft1;
+          el.input2.value = initialDraft2;
+          updatePrimaryButton();
+
+          if (current.hintStep > 0) renderHintFeedback();
+          else hideFeedback();
+
+          renderParabola(false, false);
+          setActiveSlot(0, !isKeypadActive);
+          startTimer(initialElapsed);
+          saveState();
+        };
+
+        if (animateSwap) {
+          el.eqDisplay.classList.add("exit");
+          setTimeout(() => {
+            el.eqDisplay.classList.remove("exit");
+            el.eqDisplay.classList.add("enter-prep");
+            applyContent();
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => {
+                el.eqDisplay.classList.remove("enter-prep");
+              });
+            });
+          }, 150);
+        } else {
+          applyContent();
+        }
+      }
+
+      function goNext() {
+        state.eqCounter += 1;
+        loadEquation(generateEquation(), true, "", "", 0);
+      }
+
+      function recordDailyActivity() {
+        const key = todayKey(0);
+        state.stats.dailyActivity[key] = (state.stats.dailyActivity[key] || 0) + 1;
+      }
+
+      function pushHistory(entry) {
+        state.history.unshift(entry);
+        if (state.history.length > MAX_HISTORY) state.history.length = MAX_HISTORY;
+        renderHistory();
+      }
+
+      function checkAnswer() {
+        if (status !== "active") {
+          goNext();
+          return;
+        }
+
+        const L = t();
+        const r1Raw = el.input1.value.trim();
+        const r2Raw = el.input2.value.trim();
+
+        if (r1Raw === "" && r2Raw !== "") {
+          setActiveSlot(0);
+          showFeedback("neutral", `<div class="feedback-head">${L.missingBoth}</div>`);
+          return;
+        }
+        if (r1Raw !== "" && r2Raw === "") {
+          setActiveSlot(1);
+          showFeedback("neutral", `<div class="feedback-head">${L.missingBoth}</div>`);
+          return;
+        }
+        if (r1Raw === "" || r2Raw === "") {
+          setActiveSlot(0);
+          showFeedback("neutral", `<div class="feedback-head">${L.missingBoth}</div>`);
+          return;
+        }
+
+        const u = parseStrictInt(r1Raw);
+        const v = parseStrictInt(r2Raw);
+        if (u === null || v === null) {
+          showFeedback("wrong", `<div class="feedback-head">${L.invalidInt}</div>`);
+          el.stageCard.classList.remove("shake");
+          void el.stageCard.offsetWidth;
+          el.stageCard.classList.add("shake");
+          playSound("error");
+          return;
+        }
+
+        current.attempts += 1;
+        state.stats.attempts += 1;
+
+        const isCorrect =
+          (u === current.r1 && v === current.r2) ||
+          (u === current.r2 && v === current.r1);
+
+        if (isCorrect) {
+          const elapsedMs = Math.max(0, Math.round(getElapsedMs()));
+          const sec = (elapsedMs / 1000).toFixed(1);
+          status = "correct";
+          stopTimer();
+
+          state.stats.solved += 1;
+          if (current.attempts === 1) state.stats.firstTry += 1;
+          state.stats.streak += 1;
+          if (state.stats.streak > state.stats.bestStreak) state.stats.bestStreak = state.stats.streak;
+          state.stats.totalTimeMs += elapsedMs;
+          const lv = state.stats.perLevel[current.level] || (state.stats.perLevel[current.level] = { solved: 0, timeMs: 0 });
+          lv.solved += 1;
+          lv.timeMs += elapsedMs;
+          recordDailyActivity();
+
+          el.stageCard.classList.remove("state-wrong", "shake");
+          el.stageCard.classList.add("state-correct");
+          el.well1.classList.add("correct");
+          el.well2.classList.add("correct");
+          setInputsEditable(false);
+          updatePrimaryButton();
+
+          // Reveal clean equation without hint tint
+          el.eqDisplay.innerHTML = formatEquationHTML(current.a, current.b, false, false);
+
+          // Animated factored identity
+          el.factorBadge.className = "factor-badge";
+          el.factorText.innerHTML = formatFactorizedHTML(current.r1, current.r2);
+          document.getElementById("factor-check").style.display = "block";
+          el.factorCollapse.classList.add("open");
+
+          const msg = current.attempts === 1 ? L.exact(sec) : L.solvedTries(current.attempts, sec);
+          showFeedback("correct", `<div class="feedback-head"><span>${msg}</span><span>(${fmtNum(current.r1)}, ${fmtNum(current.r2)})</span></div>`);
+
+          updateStreakOdometer(state.stats.streak);
+          renderParabola(true, true);
+          triggerSuccessFX();
+          playSound("success");
+          if (navigator.vibrate) navigator.vibrate([10, 24, 14]);
+
+          pushHistory({
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            a: current.a,
+            b: current.b,
+            r1: current.r1,
+            r2: current.r2,
+            userR1: u,
+            userR2: v,
+            status: current.hintStep > 0 ? "hinted" : "correct",
+            attempts: current.attempts,
+            hintStep: current.hintStep,
+            timeMs: elapsedMs,
+            level: current.level,
+            ts: Date.now()
+          });
+
+          saveState();
+          scheduleAutoAdvance();
+        } else {
+          state.stats.streak = 0;
+          updateStreakOdometer(0);
+
+          el.stageCard.classList.add("state-wrong");
+          el.well1.classList.add("wrong");
+          el.well2.classList.add("wrong");
+          el.stageCard.classList.remove("shake");
+          void el.stageCard.offsetWidth;
+          el.stageCard.classList.add("shake");
+          playSound("error");
+          if (navigator.vibrate) navigator.vibrate(28);
+
+          const S = normalizeZero(u + v);
+          const P = normalizeZero(u * v);
+          const T = normalizeZero(-current.a);
+          const B = current.b;
+
+          const exactNegated =
+            (u === -current.r1 && v === -current.r2) ||
+            (u === -current.r2 && v === -current.r1);
+
+          let detail;
+          if (exactNegated) {
+            detail = L.signsInverted;
+          } else {
+            const sumPart = S === T ? `u + v = ${fmtNum(S)} ✓` : `u + v = ${fmtNum(S)} ≠ ${fmtNum(T)}`;
+            const prodPart = P === B ? `u·v = ${fmtNum(P)} ✓` : `u·v = ${fmtNum(P)} ≠ ${fmtNum(B)}`;
+            detail = `${sumPart}  ·  ${prodPart}`;
+          }
+
+          showFeedback("wrong", `<div class="feedback-head"><span class="tabular">${detail}</span></div>`);
+          saveState();
+        }
+      }
+
+      function stepHint() {
+        if (status !== "active" || !current) return;
+        if (current.hintStep < 3) {
+          current.hintStep += 1;
+          playSound("hint");
+          if (navigator.vibrate) navigator.vibrate(8);
+        }
+        renderHintFeedback();
+        saveState();
+      }
+
+      function concludeWithoutSolve(kind) {
+        if (status !== "active" || !current) return;
+        const L = t();
+        const elapsedMs = Math.max(0, Math.round(getElapsedMs()));
+        status = kind;
+        stopTimer();
+
+        state.stats.streak = 0;
+        updateStreakOdometer(0);
+
+        el.input1.value = fmtNum(current.r1);
+        el.input2.value = fmtNum(current.r2);
+        setInputsEditable(false);
+        updatePrimaryButton();
+        el.eqDisplay.innerHTML = formatEquationHTML(current.a, current.b, false, false);
+
+        el.factorBadge.className = "factor-badge neutral";
+        el.factorText.innerHTML = formatFactorizedHTML(current.r1, current.r2);
+        document.getElementById("factor-check").style.display = "none";
+        el.factorCollapse.classList.add("open");
+
+        const line = kind === "skipped"
+          ? L.skippedLine(fmtNum(current.r1), fmtNum(current.r2))
+          : L.revealedLine(fmtNum(current.r1), fmtNum(current.r2), fmtNum(-current.a), fmtNum(current.b));
+
+        showFeedback("neutral", `<div class="feedback-head"><span class="tabular">${line}</span></div>`);
+        renderParabola(true, false);
+
+        pushHistory({
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          a: current.a,
+          b: current.b,
+          r1: current.r1,
+          r2: current.r2,
+          userR1: null,
+          userR2: null,
+          status: kind,
+          attempts: current.attempts,
+          hintStep: current.hintStep,
+          timeMs: elapsedMs,
+          level: current.level,
+          ts: Date.now()
+        });
+
+        saveState();
+      }
+
+      function toggleSign(slot) {
+        if (status !== "active") return;
+        const inp = slot === 0 ? el.input1 : el.input2;
+        let v = inp.value.trim().replace(/\u2212/g, "-");
+        if (v.startsWith("-")) v = v.slice(1);
+        else v = `-${v}`;
+        inp.value = sanitizeInputValue(v);
+        clearValidationState();
+        playSound("tick");
+        saveState();
+      }
+
+      function handleKeypad(key) {
+        if (key === "submit") {
+          playSound("tick");
+          if (navigator.vibrate) navigator.vibrate(10);
+          checkAnswer();
+          return;
+        }
+        if (status !== "active") return;
+
+        if (navigator.vibrate) navigator.vibrate(8);
+        playSound("tick");
+
+        const inp = activeSlot === 0 ? el.input1 : el.input2;
+        if (key === "switch") {
+          setActiveSlot(activeSlot === 0 ? 1 : 0, false);
+          return;
+        }
+        if (key === "hint") {
+          stepHint();
+          return;
+        }
+        if (key === "neg") {
+          toggleSign(activeSlot);
+          return;
+        }
+        if (key === "back") {
+          inp.value = inp.value.slice(0, -1);
+          clearValidationState();
+          saveState();
+          return;
+        }
+        if (/^[0-9]$/.test(key)) {
+          const nextVal = sanitizeInputValue(inp.value + key);
+          if (nextVal !== inp.value) {
+            inp.value = nextVal;
+            clearValidationState();
+            saveState();
+          }
+        }
+      }
+
+      /* ============================================================
+         HISTORY, SPARKLINE & EXPORT
+         ============================================================ */
+      function renderSparkline() {
+        const L = t();
+        const counts = [];
+        let maxC = 1;
+        let total = 0;
+
+        for (let i = 6; i >= 0; i--) {
+          const key = todayKey(-i);
+          const c = state.stats.dailyActivity[key] || 0;
+          const d = new Date();
+          d.setDate(d.getDate() - i);
+          counts.push({ label: L.daysShort[d.getDay()], c });
+          if (c > maxC) maxC = c;
+          total += c;
+        }
+
+        el.sparkTotal.textContent = String(total);
+        el.sparkBars.innerHTML = counts
+          .map(({ label, c }) => {
+            const pct = c === 0 ? 8 : Math.max(16, Math.round((c / maxC) * 100));
+            return `
+              <div class="spark-col" title="${c}">
+                <div class="spark-bar ${c > 0 ? "active" : ""}" style="height:${pct}%"></div>
+                <span class="spark-day">${label}</span>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function renderHistory() {
+        const L = t();
+        el.historyBadge.textContent = String(state.history.length);
+
+        const { solved, firstTry, bestStreak, totalTimeMs } = state.stats;
+        el.mSolved.textContent = String(solved);
+        el.mFirst.textContent = solved > 0 ? `${Math.round((firstTry / solved) * 100)}%` : "—";
+        el.mBest.textContent = String(bestStreak);
+        el.mAvg.textContent = solved > 0 && totalTimeMs > 0 ? `${(totalTimeMs / solved / 1000).toFixed(1)}s` : "—";
+
+        renderSparkline();
+
+        const filtered = state.history.filter((h) => {
+          if (historyFilter === "all") return true;
+          if (historyFilter === "correct") return h.status === "correct";
+          if (historyFilter === "hinted") return h.status === "hinted";
+          if (historyFilter === "skipped") return h.status === "skipped" || h.status === "revealed";
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          el.historyList.innerHTML = `<div class="history-empty">${L.histEmpty}</div>`;
+          return;
+        }
+
+        const tagMap = {
+          correct: { text: L.correctTag, cls: "correct" },
+          hinted: { text: L.hintedTag, cls: "hinted" },
+          skipped: { text: L.skippedTag, cls: "" },
+          revealed: { text: L.revealedTag, cls: "" },
+          wrong: { text: L.wrongTag, cls: "wrong" }
+        };
+
+        el.historyList.innerHTML = filtered.slice(0, 120).map((h) => {
+          const tag = tagMap[h.status] || tagMap.skipped;
+          const timeStr = typeof h.timeMs === "number" ? `${(h.timeMs / 1000).toFixed(1)}s` : "";
+          const triesStr = h.attempts > 1 ? ` · ${L.triesShort(h.attempts)}` : "";
+          return `
+            <div class="history-item">
+              <div class="history-top">
+                <div class="history-eq">${formatEquationPlain(h.a, h.b)}</div>
+                <span class="status-dot-tag ${tag.cls}">${tag.text}</span>
+              </div>
+              <div class="history-meta">
+                <span>(${fmtNum(h.r1)}, ${fmtNum(h.r2)})</span>
+                <span>${timeStr}${triesStr}</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function renderClearControls() {
+        const L = t();
+        if (!confirmingClear) {
+          el.clearZone.innerHTML = `<button class="btn-mini danger" id="btn-clear-init" type="button" ${state.history.length === 0 && state.stats.solved === 0 ? "disabled style='opacity:0.4;pointer-events:none;'" : ""}>${L.clearBtn}</button>`;
+          const btn = document.getElementById("btn-clear-init");
+          if (btn) {
+            btn.addEventListener("click", () => {
+              confirmingClear = true;
+              renderClearControls();
+            });
+          }
+        } else {
+          el.clearZone.innerHTML = `
+            <div class="confirm-group">
+              <span>${L.confirmClear(state.history.length)}</span>
+              <button class="btn-mini" id="btn-clear-cancel" type="button">${L.cancelBtn}</button>
+              <button class="btn-mini danger-solid" id="btn-clear-confirm" type="button">${L.deleteBtn}</button>
+            </div>
+          `;
+          document.getElementById("btn-clear-cancel").addEventListener("click", () => {
+            confirmingClear = false;
+            renderClearControls();
+          });
+          document.getElementById("btn-clear-confirm").addEventListener("click", () => {
+            confirmingClear = false;
+            state.history = [];
+            state.stats = createDefaultState().stats;
+            state.eqCounter = 0;
+            recentPairs = [];
+            updateStreakOdometer(0);
+            renderHistory();
+            renderClearControls();
+            goNext();
+            saveState();
+          });
+        }
+      }
+
+      function exportHistoryJSON() {
+        try {
+          const payload = {
+            app: "Vietaa",
+            url: "https://vietaa.pages.dev/",
+            exportedAt: new Date().toISOString(),
+            stats: state.stats,
+            history: state.history
+          };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "vietaa-history.json";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        } catch (err) {
+          // Non-fatal
+        }
+      }
+
+      /* ============================================================
+         DRAWERS & MOBILE SWIPE-DOWN GESTURE
+         ============================================================ */
+      function openDrawer(drawerEl, triggerBtn) {
+        if (activeDrawerId && activeDrawerId !== drawerEl.id) closeAllDrawers();
+        drawerEl.style.transform = "";
+        drawerEl.classList.add("open");
+        el.backdrop.classList.add("open");
+        el.body.classList.add("scroll-locked");
+        activeDrawerId = drawerEl.id;
+        if (triggerBtn) triggerBtn.setAttribute("aria-expanded", "true");
+        requestAnimationFrame(() => {
+          updateAllIndicators();
+        });
+        pauseAutoAdvance();
+      }
+
+      function closeAllDrawers() {
+        [el.historyDrawer, el.settingsDrawer].forEach((d) => {
+          d.classList.remove("open");
+          d.style.transform = "";
+        });
+        el.backdrop.classList.remove("open");
+        el.body.classList.remove("scroll-locked");
+        el.btnHistory.setAttribute("aria-expanded", "false");
+        el.btnSettings.setAttribute("aria-expanded", "false");
+        activeDrawerId = null;
+        if (confirmingClear) {
+          confirmingClear = false;
+          renderClearControls();
+        }
+      }
+
+      function attachSheetSwipe(grabEl, drawerEl) {
+        let startY = 0;
+        let currentDelta = 0;
+        let dragging = false;
+
+        grabEl.addEventListener("touchstart", (e) => {
+          if (window.innerWidth > 768) return;
+          dragging = true;
+          startY = e.touches[0].clientY;
+          currentDelta = 0;
+          drawerEl.style.transition = "none";
+        }, { passive: true });
+
+        grabEl.addEventListener("touchmove", (e) => {
+          if (!dragging) return;
+          currentDelta = Math.max(0, e.touches[0].clientY - startY);
+          drawerEl.style.transform = `translate3d(0, ${currentDelta}px, 0)`;
+        }, { passive: true });
+
+        grabEl.addEventListener("touchend", () => {
+          if (!dragging) return;
+          dragging = false;
+          drawerEl.style.transition = "";
+          if (currentDelta > 90) closeAllDrawers();
+          else drawerEl.style.transform = "";
+        });
+      }
+
+      /* ============================================================
+         SETTINGS SYNC
+         ============================================================ */
+      function syncSettingsControls() {
+        const s = state.settings;
+        el.swZero.checked = s.includeZero;
+        el.swDouble.checked = s.includeDouble;
+        el.swDiff.checked = s.includeDiffSquares;
+        el.swTimer.checked = s.showTimer;
+        el.swGraph.checked = s.showGraph;
+        el.swSound.checked = s.sound;
+        el.swAuto.checked = s.autoAdvance;
+        el.rngDelay.value = String(s.autoAdvanceMs);
+        el.valDelay.textContent = `${(s.autoAdvanceMs / 1000).toFixed(1)} s`;
+        const pct = ((s.autoAdvanceMs - 800) / (3000 - 800)) * 100;
+        el.rngDelay.style.setProperty("--pct", `${pct}%`);
+        el.rngDelay.disabled = !s.autoAdvance;
+        el.autoDelayRow.style.opacity = s.autoAdvance ? "1" : "0.52";
+        el.timerPill.classList.toggle("visible", s.showTimer);
+
+        syncSegmented(el.levelSeg, s.level, "level");
+        syncSegmented(el.themeSeg, s.theme, "themeVal");
+        syncSegmented(el.langSeg, s.lang, "langVal");
+        syncSegmented(el.keypadSeg, s.customKeypad, "kpMode");
+        syncSegmented(el.filterSeg, historyFilter, "filter");
+      }
+
+      /* ============================================================
+         EVENT BINDINGS
+         ============================================================ */
+      // Interactive pointer spotlight on the main glass stage
+      let spotlightRAF = null;
+      el.stageCard.addEventListener("pointermove", (e) => {
+        if (e.pointerType !== "mouse") return;
+        const rect = el.stageCard.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 100;
+        const y = ((e.clientY - rect.top) / rect.height) * 100;
+        if (spotlightRAF) cancelAnimationFrame(spotlightRAF);
+        spotlightRAF = requestAnimationFrame(() => {
+          el.stageCard.style.setProperty("--mx", `${x.toFixed(1)}%`);
+          el.stageCard.style.setProperty("--my", `${y.toFixed(1)}%`);
+        });
+      });
+
+      // Pause auto-advance when interacting with the stage card
+      el.stageCard.addEventListener("pointerenter", () => {
+        if (status === "correct") pauseAutoAdvance();
+      });
+      el.stageCard.addEventListener("pointerleave", () => {
+        if (status === "correct" && !activeDrawerId) resumeAutoAdvance();
+      });
+
+      // Segmented: Level
+      el.levelSeg.addEventListener("click", (e) => {
+        const btn = e.target.closest(".seg-btn");
+        if (!btn) return;
+        const lvl = btn.dataset.level;
+        if (!lvl || lvl === state.settings.level) return;
+        state.settings.level = lvl;
+        syncSegmented(el.levelSeg, lvl, "level");
+        playSound("tick");
+        goNext();
+      });
+
+      // Segmented: Theme
+      el.themeSeg.addEventListener("click", (e) => {
+        const btn = e.target.closest(".seg-btn");
+        if (!btn) return;
+        state.settings.theme = btn.dataset.themeVal;
+        applyTheme();
+        saveState();
+      });
+
+      // Segmented: Language
+      el.langSeg.addEventListener("click", (e) => {
+        const btn = e.target.closest(".seg-btn");
+        if (!btn) return;
+        state.settings.lang = btn.dataset.langVal;
+        applyLang();
+        saveState();
+      });
+
+      // Segmented: Keypad mode
+      el.keypadSeg.addEventListener("click", (e) => {
+        const btn = e.target.closest(".seg-btn");
+        if (!btn) return;
+        state.settings.customKeypad = btn.dataset.kpMode;
+        applyKeypadMode();
+        saveState();
+      });
+
+      // Segmented: History filter
+      el.filterSeg.addEventListener("click", (e) => {
+        const btn = e.target.closest(".seg-btn");
+        if (!btn) return;
+        historyFilter = btn.dataset.filter;
+        syncSegmented(el.filterSeg, historyFilter, "filter");
+        renderHistory();
+      });
+
+      // Toggle Switches
+      el.swZero.addEventListener("change", () => {
+        state.settings.includeZero = el.swZero.checked;
+        saveState();
+      });
+      el.swDouble.addEventListener("change", () => {
+        state.settings.includeDouble = el.swDouble.checked;
+        saveState();
+      });
+      el.swDiff.addEventListener("change", () => {
+        state.settings.includeDiffSquares = el.swDiff.checked;
+        saveState();
+      });
+      el.swTimer.addEventListener("change", () => {
+        state.settings.showTimer = el.swTimer.checked;
+        el.timerPill.classList.toggle("visible", state.settings.showTimer);
+        saveState();
+      });
+      el.swGraph.addEventListener("change", () => {
+        state.settings.showGraph = el.swGraph.checked;
+        renderParabola(status !== "active", status === "correct");
+        saveState();
+      });
+      el.swSound.addEventListener("change", () => {
+        state.settings.sound = el.swSound.checked;
+        if (state.settings.sound) playSound("tick");
+        saveState();
+      });
+      el.swAuto.addEventListener("change", () => {
+        state.settings.autoAdvance = el.swAuto.checked;
+        syncSettingsControls();
+        if (!state.settings.autoAdvance) cancelAutoAdvance();
+        saveState();
+      });
+
+      // Range Slider
+      el.rngDelay.addEventListener("input", () => {
+        const val = Number(el.rngDelay.value);
+        state.settings.autoAdvanceMs = val;
+        el.valDelay.textContent = `${(val / 1000).toFixed(1)} s`;
+        const pct = ((val - 800) / (3000 - 800)) * 100;
+        el.rngDelay.style.setProperty("--pct", `${pct}%`);
+        saveState();
+      });
+
+      // Wells & Inputs
+      [el.well1, el.well2].forEach((well, idx) => {
+        well.addEventListener("pointerdown", (e) => {
+          if (e.target.closest(".well-sign-btn")) return;
+          if (status !== "active") return;
+          setActiveSlot(idx, !isKeypadActive);
+        });
+      });
+
+      [el.input1, el.input2].forEach((inp, idx) => {
+        inp.addEventListener("focus", () => {
+          setActiveSlot(idx, false);
+        });
+        inp.addEventListener("input", () => {
+          const clean = sanitizeInputValue(inp.value);
+          if (clean !== inp.value) inp.value = clean;
+          clearValidationState();
+          saveState();
+        });
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === " " || e.key === "," || e.key === ";") {
+            e.preventDefault();
+            setActiveSlot(idx === 0 ? 1 : 0, true);
+          } else if (e.key === "Enter") {
+            e.preventDefault();
+            if (status !== "active") {
+              goNext();
+            } else if (idx === 0 && el.input2.value.trim() === "") {
+              setActiveSlot(1, true);
+            } else {
+              checkAnswer();
+            }
+          }
+        });
+      });
+
+      el.signBtns.forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggleSign(Number(btn.dataset.signSlot));
+        });
+      });
+
+      // Primary Actions
+      el.btnSubmit.addEventListener("click", checkAnswer);
+      el.btnHint.addEventListener("click", stepHint);
+      el.btnSkip.addEventListener("click", () => concludeWithoutSolve("skipped"));
+      el.btnReveal.addEventListener("click", () => concludeWithoutSolve("revealed"));
+
+      // Mobile Util Bar
+      el.mBtnSkip.addEventListener("click", () => concludeWithoutSolve("skipped"));
+      el.mBtnReveal.addEventListener("click", () => concludeWithoutSolve("revealed"));
+      el.mBtnClear.addEventListener("click", () => {
+        if (status !== "active") return;
+        el.input1.value = "";
+        el.input2.value = "";
+        clearValidationState();
+        setActiveSlot(0, false);
+        playSound("tick");
+        saveState();
+      });
+
+      // Built-in Keypad
+      el.keypadDock.addEventListener("click", (e) => {
+        const keyBtn = e.target.closest(".kp-key");
+        if (!keyBtn) return;
+        handleKeypad(keyBtn.dataset.kp);
+      });
+
+      // Global Desktop Shortcuts
+      document.addEventListener("keydown", (e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        if (e.key === "Escape") {
+          if (activeDrawerId) closeAllDrawers();
+          return;
+        }
+        if (activeDrawerId) return;
+
+        const k = e.key.toLowerCase();
+        if (k === "h") {
+          e.preventDefault();
+          stepHint();
+        } else if (k === "s") {
+          e.preventDefault();
+          concludeWithoutSolve("skipped");
+        } else if (k === "r") {
+          e.preventDefault();
+          concludeWithoutSolve("revealed");
+        } else if (e.key === "Enter" && document.activeElement !== el.input1 && document.activeElement !== el.input2) {
+          if (document.activeElement && document.activeElement.tagName === "BUTTON") return;
+          e.preventDefault();
+          checkAnswer();
+        }
+      });
+
+      // Drawers
+      el.btnHistory.addEventListener("click", () => {
+        renderHistory();
+        renderClearControls();
+        openDrawer(el.historyDrawer, el.btnHistory);
+      });
+      el.btnSettings.addEventListener("click", () => {
+        syncSettingsControls();
+        openDrawer(el.settingsDrawer, el.btnSettings);
+      });
+      el.btnCloseHistory.addEventListener("click", closeAllDrawers);
+      el.btnCloseSettings.addEventListener("click", closeAllDrawers);
+      el.backdrop.addEventListener("click", closeAllDrawers);
+      el.btnExport.addEventListener("click", exportHistoryJSON);
+
+      document.querySelectorAll("[data-drag-drawer]").forEach((grab) => {
+        const target = document.getElementById(grab.dataset.dragDrawer);
+        if (target) attachSheetSwipe(grab, target);
+      });
+
+      // Custom Animated FAQ Accordion
+      document.querySelectorAll(".accordion-trigger").forEach((trigger) => {
+        trigger.addEventListener("click", () => {
+          const item = trigger.closest(".accordion-item");
+          const isOpen = item.classList.toggle("open");
+          trigger.setAttribute("aria-expanded", String(isOpen));
+        });
+      });
+
+      // Pause/Resume timer on tab visibility change
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          pauseTimer();
+          saveState();
+        } else {
+          resumeTimer();
+        }
+      });
+
+      // Cross-tab localStorage sync
+      window.addEventListener("storage", (e) => {
+        if (e.key !== STORAGE_KEY || !e.newValue) return;
+        try {
+          const incoming = sanitizeState(JSON.parse(e.newValue));
+          state.history = incoming.history;
+          state.stats = incoming.stats;
+          state.settings = incoming.settings;
+          lastRenderedStreak = state.stats.streak;
+          el.streakOdo.innerHTML = `<span class="odometer-slot">${state.stats.streak}</span>`;
+          el.streakPill.classList.toggle("hot", state.stats.streak >= 3);
+          applyTheme();
+          applyKeypadMode();
+          syncSettingsControls();
+          applyLang();
+        } catch (err) {
+          // Ignore malformed cross-tab update
+        }
+      });
+
+      // Resize handler for keypad auto-mode & segmented indicators
+      let resizeTimer = null;
+      window.addEventListener("resize", () => {
+        if (resizeTimer) clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          applyKeypadMode();
+          updateAllIndicators();
+        }, 120);
+      });
+
+      /* ============================================================
+         INITIALIZATION
+         ============================================================ */
+      function init() {
+        applyTheme();
+        applyKeypadMode();
+        syncSettingsControls();
+        lastRenderedStreak = state.stats.streak;
+        el.streakOdo.innerHTML = `<span class="odometer-slot">${state.stats.streak}</span>`;
+        el.streakPill.classList.toggle("hot", state.stats.streak >= 3);
+
+        if (state.active) {
+          if (state.eqCounter === 0) state.eqCounter = 1;
+          loadEquation(
+            {
+              a: state.active.a,
+              b: state.active.b,
+              r1: state.active.r1,
+              r2: state.active.r2,
+              level: state.active.level,
+              attempts: state.active.attempts,
+              hintStep: state.active.hintStep
+            },
+            false,
+            state.active.draftR1 || "",
+            state.active.draftR2 || "",
+            state.active.elapsedMs || 0
+          );
+        } else {
+          state.eqCounter = Math.max(1, state.eqCounter + 1);
+          loadEquation(generateEquation(), false, "", "", 0);
+        }
+
+        applyLang();
+
+        // Ensure floating segmented pill positions settle cleanly after fonts load
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(() => updateAllIndicators());
+        }
+        setTimeout(updateAllIndicators, 220);
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
