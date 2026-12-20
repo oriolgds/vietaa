@@ -22,5 +22,6 @@
   },
   "devDependencies": {
     "@capacitor/cli": "^9.2.0"
-  }
+  },
+  "version": "0.0.1"
 }
