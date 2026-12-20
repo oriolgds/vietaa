@@ -1089,16 +1089,6 @@
       box-shadow: 0 0 0 1px rgba(243, 177, 68, 0.24);
     }
 
-    .equation-target {
-      margin-top: 8px;
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      font-size: 0.74rem;
-      letter-spacing: 0.01em;
-      color: var(--ink-tertiary);
-      transition: opacity 240ms ease;
-    }
-
     /* Factored Identity Reveal */
     .factor-collapse {
       display: grid;
@@ -2597,10 +2587,6 @@
         padding: 4px 2px 2px;
       }
 
-      .equation-target {
-        margin-top: 4px;
-      }
-
       .parabola-box {
         height: 88px;
       }
@@ -2671,7 +2657,6 @@
         padding: 2px;
       }
 
-      body.keypad-active .equation-target,
       body.keypad-active .factor-collapse,
       body.keypad-active .parabola-collapse {
         display: none;
@@ -2847,7 +2832,6 @@
         font-size: clamp(1.5rem, 5vw, 2.4rem);
       }
 
-      .equation-target,
       .factor-collapse,
       .parabola-collapse {
         display: none;
@@ -2996,8 +2980,8 @@
           <div class="card-top">
             <div class="segmented" id="level-segmented" role="group" aria-label="Nivel de dificultad">
               <div class="seg-indicator" aria-hidden="true"></div>
-              <button class="seg-btn" type="button" data-level="easy" aria-pressed="false" title="Básico (|r| ≤ 9)">I</button>
-              <button class="seg-btn active" type="button" data-level="medium" aria-pressed="true" title="Medio (|r| ≤ 15)">II</button>
+              <button class="seg-btn" type="button" data-level="easy" aria-pressed="false" title="Básico (|r| ≤ 9; |b| ≤ 81)">I</button>
+              <button class="seg-btn active" type="button" data-level="medium" aria-pressed="true" title="Medio (|r| ≤ 15; |b| ≤ 100)">II</button>
               <button class="seg-btn" type="button" data-level="hard" aria-pressed="false" title="Difícil (|r| ≤ 24)">III</button>
               <button class="seg-btn" type="button" data-level="extreme" aria-pressed="false" title="Extremo (|r| ≤ 36)">IV</button>
             </div>
@@ -3021,8 +3005,6 @@
                 <span class="eq-var">x</span><span class="eq-sup">2</span>
               </h1>
             </div>
-
-            <div class="equation-target" id="equation-target">x₁ + x₂ = −a · x₁·x₂ = b</div>
 
             <!-- Factored Identity Reveal -->
             <div class="factor-collapse" id="factor-collapse">
@@ -3485,6 +3467,11 @@
         extreme: 36
       };
 
+      const LEVEL_PRODUCT_LIMITS = {
+        easy: 81,
+        medium: 100
+      };
+
       const I18N = {
         es: {
           docTitle: "Vietaa — Ecuaciones x² + ax + b = 0 por Vieta",
@@ -3493,12 +3480,11 @@
           historyBtn: "Historial",
           settingsAria: "Ajustes",
           levelNames: {
-            easy: "Básico (|r| ≤ 9)",
-            medium: "Medio (|r| ≤ 15)",
+            easy: "Básico (|r| ≤ 9; |b| ≤ 81)",
+            medium: "Medio (|r| ≤ 15; |b| ≤ 100)",
             hard: "Difícil (|r| ≤ 24)",
             extreme: "Extremo (|r| ≤ 36)"
           },
-          targetFormula: "x₁ + x₂ = −a  ·  x₁·x₂ = b",
           hint: "Pista",
           skip: "Omitir",
           reveal: "Mostrar",
@@ -3617,12 +3603,11 @@
           historyBtn: "History",
           settingsAria: "Settings",
           levelNames: {
-            easy: "Basic (|r| ≤ 9)",
-            medium: "Medium (|r| ≤ 15)",
+            easy: "Basic (|r| ≤ 9; |b| ≤ 81)",
+            medium: "Medium (|r| ≤ 15; |b| ≤ 100)",
             hard: "Hard (|r| ≤ 24)",
             extreme: "Extreme (|r| ≤ 36)"
           },
-          targetFormula: "x₁ + x₂ = −a  ·  x₁·x₂ = b",
           hint: "Hint",
           skip: "Skip",
           reveal: "Reveal",
@@ -3976,7 +3961,6 @@
         fxLayer: document.getElementById("fx-layer"),
         fxRing: document.getElementById("fx-ring"),
         eqDisplay: document.getElementById("equation-display"),
-        eqTarget: document.getElementById("equation-target"),
         eqIndex: document.getElementById("eq-index"),
         timerPill: document.getElementById("timer-pill"),
         timerMain: document.getElementById("timer-main"),
@@ -4161,6 +4145,7 @@
       function generateEquation() {
         const level = state.settings.level;
         const maxAbs = LEVEL_LIMITS[level] || 15;
+        const maxProduct = LEVEL_PRODUCT_LIMITS[level];
         const allowZero = state.settings.includeZero;
         const allowDouble = state.settings.includeDouble;
         const allowDiff = state.settings.includeDiffSquares;
@@ -4191,6 +4176,7 @@
           if (!allowZero && (r1 === 0 || r2 === 0)) continue;
           if (!allowDouble && r1 === r2) continue;
           if (!allowDiff && r1 === -r2 && r1 !== 0) continue;
+          if (maxProduct !== undefined && Math.abs(r1 * r2) > maxProduct) continue;
 
           if (r1 > r2) [r1, r2] = [r2, r1];
           const pairKey = `${r1},${r2}`;
@@ -4289,7 +4275,6 @@
         el.lblStreakPrefix.textContent = L.streak;
         el.lblHistoryBtn.textContent = L.historyBtn;
         el.btnSettings.setAttribute("aria-label", L.settingsAria);
-        el.eqTarget.textContent = L.targetFormula;
         el.lblHint.textContent = L.hint;
         el.lblSkip.textContent = L.skip;
         el.lblReveal.textContent = L.reveal;
