@@ -1,0 +1,14 @@
+Vietaa es un entrenador interactivo para resolver ecuaciones cuadráticas mónicas:
+
+x² + ax + b = 0
+
+Encuentra las raíces enteras usando las fórmulas de Vieta. Introduce las dos raíces y recibe información sobre su suma y su producto. Cada ejercicio se genera para que puedas seguir practicando.
+
+Características:
+- Disponible en español e inglés
+- Pistas sobre los coeficientes y los pares de factores
+- Gráfica de la parábola al resolver el ejercicio
+- Temporizador, teclado, sonido y avance automático opcionales
+- Progreso y ajustes guardados localmente en el dispositivo
+
+No necesitas crear una cuenta.

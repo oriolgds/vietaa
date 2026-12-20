@@ -16,10 +16,6 @@
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2308090d'/%3E%3Crect x='1.5' y='1.5' width='61' height='61' rx='14.5' fill='none' stroke='%23ffffff' stroke-opacity='0.14' stroke-width='1.5'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-size='33' fill='%23f4f6fb'%3Ex%C2%B2%3C/text%3E%3C/svg%3E" />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=STIX+Two+Text:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
-
   <script>
     (function () {
       try {
@@ -932,7 +928,7 @@
                   <tbody>
                     <tr>
                       <td>Internet (<code>INTERNET</code>)</td>
-                      <td>Usado por el WebView únicamente para cargar tipografías desde Google Fonts cuando no están integradas en el paquete.</td>
+                      <td>Permite abrir enlaces externos cuando el usuario los selecciona. La aplicación no carga recursos remotos ni realiza solicitudes de red automáticas.</td>
                     </tr>
                     <tr>
                       <td>Web Audio API</td>
@@ -956,12 +952,10 @@
               nav: "Terceros",
               title: "Servicios de terceros",
               html: `
-                <p>Vietaa no integra SDKs de publicidad ni de analítica. Existen únicamente dos servicios externos que pueden intervenir por razones técnicas de tipografía o distribución:</p>
+                <p>Vietaa no integra SDKs de publicidad, analítica ni servicios de Google Play. En Android usa tipografías del sistema y no realiza solicitudes de red automáticas. Google Play Store o F-Droid pueden gestionar la distribución y las actualizaciones de sus respectivas versiones; Android puede recopilar diagnósticos según la configuración del dispositivo.</p>
                 <ul class="clean-list">
-                  <li><strong>Google Fonts</strong> (<code>fonts.googleapis.com</code>, <code>fonts.gstatic.com</code>): sirve las fuentes <em>Inter</em>, <em>STIX Two Text</em> y <em>JetBrains Mono</em>. Al solicitarlas, Google LLC puede procesar transitoriamente la dirección IP y las cabeceras HTTP estándar.</li>
-                  <li><strong>Google Play Store / Android</strong>: gestiona la instalación, actualizaciones y posibles diagnósticos de fallos (según tu configuración de Android) conforme a la <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Política de privacidad de Google</a>.</li>
+                  <li>Los enlaces externos solo se abren cuando el usuario los selecciona. El alojamiento web en Cloudflare Pages (<code>vietaa.pages.dev</code>) puede procesar metadatos técnicos básicos de conexión para entregar la versión web.</li>
                 </ul>
-                <p>En la versión web, el alojamiento en Cloudflare Pages (<code>vietaa.pages.dev</code>) puede procesar metadatos técnicos básicos de conexión para garantizar la entrega por HTTPS y la protección frente a abusos.</p>
               `
             },
             {
@@ -971,7 +965,7 @@
               title: "Seguridad de datos en Google Play",
               html: `
                 <div class="note-rule">Declaración alineada con el formulario <strong>Data Safety</strong> de Google Play: Vietaa no recopila ni comparte datos personales con el desarrollador ni con terceros.</div>
-                <p>Cualquier petición de red externa (Google Fonts o acceso web) viaja cifrada mediante HTTPS/TLS. En Android (Capacitor), los datos locales permanecen aislados dentro del <em>sandbox</em> propio de la aplicación.</p>
+                <p>La aplicación Android no realiza solicitudes de red automáticas. Los datos locales permanecen aislados dentro del <em>sandbox</em> propio de la aplicación.</p>
               `
             },
             {
@@ -1160,7 +1154,7 @@
                   <tbody>
                     <tr>
                       <td>Internet (<code>INTERNET</code>)</td>
-                      <td>Used solely by the WebView to load fonts from Google Fonts when not bundled locally.</td>
+                      <td>Allows external links to open when selected by the user. The app does not load remote resources or make automatic network requests.</td>
                     </tr>
                     <tr>
                       <td>Web Audio API</td>
@@ -1184,12 +1178,10 @@
               nav: "Third parties",
               title: "Third-party services",
               html: `
-                <p>Vietaa includes zero ad or analytics SDKs. Only two external services may be involved for typography or distribution:</p>
+                <p>Vietaa includes no ad, analytics, or Google Play services SDKs. On Android it uses system fonts and makes no automatic network requests. Google Play Store or F-Droid may manage distribution and updates for their respective versions; Android may collect diagnostics depending on device settings.</p>
                 <ul class="clean-list">
-                  <li><strong>Google Fonts</strong> (<code>fonts.googleapis.com</code>, <code>fonts.gstatic.com</code>): serves <em>Inter</em>, <em>STIX Two Text</em>, and <em>JetBrains Mono</em>. Standard IP and HTTP request headers may be processed transiently by Google LLC.</li>
-                  <li><strong>Google Play Store / Android</strong>: handles installation, updates, and optional crash diagnostics (based on your Android settings) under the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a>.</li>
+                  <li>External links open only when selected by the user. The web version is hosted on Cloudflare Pages (<code>vietaa.pages.dev</code>), which may process routine connection metadata to deliver it.</li>
                 </ul>
-                <p>On the web, hosting via Cloudflare Pages (<code>vietaa.pages.dev</code>) may process routine connection metadata for HTTPS delivery and abuse protection.</p>
               `
             },
             {
@@ -1199,7 +1191,7 @@
               title: "Google Play Data Safety",
               html: `
                 <div class="note-rule">Aligned with Google Play's <strong>Data Safety</strong> form: Vietaa collects and shares no personal data with the developer or third parties.</div>
-                <p>Any external network request (Google Fonts or web hosting) is encrypted over HTTPS/TLS. On Android (Capacitor), local storage is isolated inside the Android app <em>sandbox</em>.</p>
+                <p>The Android app makes no automatic network requests. Local data is isolated inside the Android app <em>sandbox</em>.</p>
               `
             },
             {

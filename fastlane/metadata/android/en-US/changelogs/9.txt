@@ -1,0 +1,1 @@
+Vietaa 1.2: practice monic quadratic equations with Vieta's formulas, hints, graphing, and locally saved progress.

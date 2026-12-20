@@ -235,6 +235,7 @@ npx cap sync
 - **iOS** &mdash; Run `npx cap open ios` (or open `ios/App/App.xcodeproj` in Xcode) on macOS to build and sign the app.
 
 If you update branding assets, run `node scripts/sync-icons.js` to keep platform icon assets aligned.
+For F-Droid preparation and submission, see the [publishing guide](docs/f-droid.md).
 
 ---
 

@@ -9,6 +9,7 @@
     "android:run": "cap run android",
     "android:devices": "cap run android --list",
     "android:build": "cap build android",
+    "android:build:sync": "npm run sync && npm run android:sync && npm run ios:sync && npm run android:build",
     "ios:sync": "cap sync ios",
     "ios:open": "cap open ios",
     "ios:run": "cap run ios",

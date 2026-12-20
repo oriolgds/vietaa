@@ -1,0 +1,1 @@
+Vietaa 1.2: práctica ecuaciones cuadráticas mónicas con las fórmulas de Vieta, pistas, gráficas y progreso guardado localmente.

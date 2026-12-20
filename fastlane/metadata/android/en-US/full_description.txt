@@ -1,0 +1,14 @@
+Vietaa is an interactive trainer for solving monic quadratic equations:
+
+x² + ax + b = 0
+
+Find the integer roots using Vieta's formulas. Enter both roots directly and get feedback on their sum and product. Each exercise is generated for continued practice.
+
+Features:
+- Practice in Spanish or English
+- Hints that guide you through the coefficients and factor pairs
+- A graph of the quadratic after solving
+- Optional timer, keypad, sound, and automatic progression
+- Progress and settings saved locally on your device
+
+No account is required.
