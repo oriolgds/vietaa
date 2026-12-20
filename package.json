@@ -3,6 +3,7 @@
     "sync": "cap sync",
     "copy": "cap copy",
     "update": "cap update",
+    "icons:sync": "node scripts/sync-icons.js",
     "android:sync": "cap sync android",
     "android:open": "cap open android",
     "android:run": "cap run android",

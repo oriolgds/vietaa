@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+  <title>Política de privacidad — Vietaa</title>
+  <meta name="description" content="Política de privacidad de Vietaa (Android / Capacitor en Google Play y web). Sin cuentas, sin anuncios ni rastreadores; progreso almacenado en local." />
+  <meta name="robots" content="index, follow" />
+  <meta name="author" content="Vietaa" />
+  <link rel="canonical" href="https://vietaa.pages.dev/privacy.html" />
+
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#08090d" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)" />
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2308090d'/%3E%3Crect x='1.5' y='1.5' width='61' height='61' rx='14.5' fill='none' stroke='%23ffffff' stroke-opacity='0.14' stroke-width='1.5'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-size='33' fill='%23f4f6fb'%3Ex%C2%B2%3C/text%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=STIX+Two+Text:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var own = localStorage.getItem("vietaa:privacy:theme");
+        var raw = localStorage.getItem("vietaa:state:v2");
+        var data = raw ? JSON.parse(raw) : null;
+        var mode = (own === "dark" || own === "light") ? own : (data && data.settings && data.settings.theme ? data.settings.theme : "system");
+        var lang = data && data.settings && data.settings.lang === "en" ? "en" : "es";
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        var resolved = mode === "system" ? (prefersDark ? "dark" : "light") : mode;
+        document.documentElement.setAttribute("data-theme", resolved === "light" ? "light" : "dark");
+        document.documentElement.setAttribute("lang", lang);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+
+  <style>
+    :root {
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-serif: "STIX Two Text", Georgia, "Times New Roman", serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+      /* Dark — obsidian editorial paper */
+      --bg: #08090d;
+      --surface: rgba(255, 255, 255, 0.025);
+      --ink: #f0f2f5;
+      --ink-secondary: rgba(240, 242, 245, 0.68);
+      --ink-muted: rgba(240, 242, 245, 0.42);
+      --rule: rgba(255, 255, 255, 0.09);
+      --rule-strong: rgba(255, 255, 255, 0.16);
+      --accent: #7c9cff;
+      --header-bg: rgba(8, 9, 13, 0.78);
+    }
+
+    [data-theme="light"] {
+      /* Light — warm archival paper */
+      --bg: #f7f7f5;
+      --surface: rgba(15, 20, 32, 0.028);
+      --ink: #111318;
+      --ink-secondary: rgba(17, 19, 24, 0.7);
+      --ink-muted: rgba(17, 19, 24, 0.46);
+      --rule: rgba(17, 19, 24, 0.1);
+      --rule-strong: rgba(17, 19, 24, 0.2);
+      --accent: #214ee3;
+      --header-bg: rgba(247, 247, 245, 0.82);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 84px;
+      background: var(--bg);
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100dvh;
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background-color 280ms var(--ease), color 280ms var(--ease);
+    }
+
+    a {
+      color: var(--ink);
+      text-decoration: underline;
+      text-decoration-color: var(--rule-strong);
+      text-underline-offset: 4px;
+      text-decoration-thickness: 1px;
+      transition: color 180ms ease, text-decoration-color 180ms ease;
+    }
+
+    a:hover {
+      color: var(--accent);
+      text-decoration-color: var(--accent);
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.82em;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      padding: 0.1em 0.42em;
+      border-radius: 4px;
+      word-break: break-word;
+    }
+
+    /* ============================================================
+       MINIMAL HAIRLINE TOPBAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--header-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      height: 58px;
+      padding: 0 max(20px, env(safe-area-inset-left)) 0 max(20px, env(safe-area-inset-right));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 500;
+      font-size: 0.92rem;
+      letter-spacing: -0.015em;
+    }
+
+    .brand:hover {
+      color: var(--ink);
+    }
+
+    .brand-mark {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.25rem;
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+
+    .brand-sep {
+      color: var(--ink-muted);
+      font-weight: 400;
+    }
+
+    .brand-doc {
+      color: var(--ink-muted);
+      font-weight: 400;
+    }
+
+    .nav-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+    }
+
+    .lang-btn {
+      padding: 4px 6px;
+      color: var(--ink-muted);
+      transition: color 180ms ease;
+    }
+
+    .lang-btn.active {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .lang-slash {
+      color: var(--rule-strong);
+      user-select: none;
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      color: var(--ink-secondary);
+      border: 1px solid var(--rule);
+      transition: color 180ms ease, border-color 180ms ease;
+    }
+
+    .icon-btn:hover {
+      color: var(--ink);
+      border-color: var(--rule-strong);
+    }
+
+    .back-link {
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+      text-decoration: none;
+      transition: color 180ms ease;
+    }
+
+    .back-link:hover {
+      color: var(--ink);
+    }
+
+    /* ============================================================
+       EDITORIAL PAGE GRID
+       ============================================================ */
+    .shell {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 64px max(20px, env(safe-area-inset-left)) 96px max(20px, env(safe-area-inset-right));
+    }
+
+    /* Document Header */
+    .doc-header {
+      padding-bottom: 44px;
+      border-bottom: 1px solid var(--rule);
+      margin-bottom: 48px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: 40px;
+      align-items: end;
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--ink-muted);
+      margin-bottom: 16px;
+    }
+
+    .doc-title {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(2.4rem, 5.2vw, 3.85rem);
+      line-height: 1.04;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    .doc-summary {
+      font-size: 0.98rem;
+      line-height: 1.66;
+      color: var(--ink-secondary);
+      max-width: 44ch;
+    }
+
+    /* Metadata ledger */
+    .meta-strip {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 24px;
+      padding-top: 28px;
+      border-top: 1px solid var(--rule);
+    }
+
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .meta-label {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--ink-muted);
+    }
+
+    .meta-value {
+      font-size: 0.86rem;
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    /* Body Grid: Sticky index + Single serene prose column */
+    .doc-grid {
+      display: grid;
+      grid-template-columns: 210px minmax(0, 1fr);
+      gap: 56px;
+      align-items: start;
+    }
+
+    .toc {
+      position: sticky;
+      top: 88px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .toc-title {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--ink-muted);
+    }
+
+    .toc-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toc-link {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      font-size: 0.8rem;
+      line-height: 1.4;
+      color: var(--ink-muted);
+      text-decoration: none;
+      transition: color 180ms ease;
+    }
+
+    .toc-link:hover,
+    .toc-link.active {
+      color: var(--ink);
+    }
+
+    .toc-num {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .toc-link.active .toc-num {
+      color: var(--accent);
+    }
+
+    .print-btn {
+      align-self: flex-start;
+      margin-top: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      padding-bottom: 2px;
+      border-bottom: 1px solid var(--rule);
+      transition: color 180ms ease, border-color 180ms ease;
+    }
+
+    .print-btn:hover {
+      color: var(--ink);
+      border-color: var(--ink);
+    }
+
+    /* Prose Column — zero card clutter */
+    .article {
+      max-width: 68ch;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .section {
+      padding: 36px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .section:first-child {
+      padding-top: 0;
+    }
+
+    .section:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .sec-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+    }
+
+    .sec-title {
+      font-family: var(--font-serif);
+      font-weight: 500;
+      font-size: 1.62rem;
+      line-height: 1.22;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      margin-bottom: 16px;
+    }
+
+    .section p {
+      font-size: 0.94rem;
+      color: var(--ink-secondary);
+      margin-bottom: 14px;
+    }
+
+    .section p:last-child {
+      margin-bottom: 0;
+    }
+
+    .section strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .clean-list {
+      list-style: none;
+      margin: 14px 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .clean-list li {
+      position: relative;
+      padding-left: 18px;
+      font-size: 0.92rem;
+      color: var(--ink-secondary);
+      line-height: 1.6;
+    }
+
+    .clean-list li::before {
+      content: "—";
+      position: absolute;
+      left: 0;
+      color: var(--ink-muted);
+    }
+
+    /* Editorial hairline table */
+    .ledger {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 18px 0 10px;
+      font-size: 0.85rem;
+    }
+
+    .ledger th {
+      text-align: left;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--ink-muted);
+      padding: 0 16px 10px 0;
+      border-bottom: 1px solid var(--rule-strong);
+    }
+
+    .ledger td {
+      padding: 13px 16px 13px 0;
+      border-bottom: 1px solid var(--rule);
+      color: var(--ink-secondary);
+      vertical-align: top;
+      line-height: 1.54;
+    }
+
+    .ledger tr:last-child td {
+      border-bottom: none;
+    }
+
+    .ledger td:first-child {
+      color: var(--ink);
+      font-weight: 500;
+      width: 34%;
+    }
+
+    .ledger td:last-child,
+    .ledger th:last-child {
+      padding-right: 0;
+    }
+
+    /* Two-column editorial note */
+    .split-notes {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 28px;
+      margin-top: 16px;
+    }
+
+    .split-col h3 {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--ink);
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--rule-strong);
+    }
+
+    .split-col .clean-list {
+      margin: 0;
+    }
+
+    /* Quiet typographic callout (left rule only) */
+    .note-rule {
+      margin: 18px 0;
+      padding: 4px 0 4px 18px;
+      border-left: 2px solid var(--accent);
+      font-size: 0.92rem;
+      color: var(--ink);
+      line-height: 1.62;
+    }
+
+    /* Deletion steps ledger */
+    .steps {
+      margin: 16px 0;
+      border-top: 1px solid var(--rule);
+    }
+
+    .step-row {
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      gap: 16px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--rule);
+      align-items: baseline;
+    }
+
+    .step-tag {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.06em;
+    }
+
+    .step-body {
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
+      line-height: 1.56;
+    }
+
+    /* Contact row */
+    .contact-row {
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .contact-email {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      color: var(--ink);
+    }
+
+    .contact-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .text-action {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.03em;
+      color: var(--ink-secondary);
+      padding-bottom: 2px;
+      border-bottom: 1px solid var(--rule-strong);
+      transition: color 180ms ease, border-color 180ms ease;
+    }
+
+    .text-action:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* Minimal Footer */
+    .footer {
+      margin-top: 72px;
+      padding-top: 24px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .footer-links {
+      display: inline-flex;
+      gap: 20px;
+    }
+
+    .footer-links a {
+      color: var(--ink-muted);
+      text-decoration: none;
+    }
+
+    .footer-links a:hover {
+      color: var(--ink);
+    }
+
+    /* Subtle Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(24px, env(safe-area-inset-bottom));
+      transform: translate3d(-50%, 10px, 0);
+      opacity: 0;
+      pointer-events: none;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--bg);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      transition: opacity 200ms ease, transform 240ms var(--ease);
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0);
+    }
+
+    /* Responsive */
+    @media (max-width: 860px) {
+      .doc-header {
+        grid-template-columns: 1fr;
+        gap: 22px;
+        margin-bottom: 36px;
+        padding-bottom: 32px;
+      }
+
+      .meta-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .doc-grid {
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+
+      .toc {
+        position: static;
+        padding-bottom: 24px;
+        border-bottom: 1px solid var(--rule);
+      }
+
+      .toc-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 8px 18px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .shell {
+        padding-top: 36px;
+      }
+
+      .brand-sep,
+      .brand-doc,
+      .back-link {
+        display: none;
+      }
+
+      .split-notes {
+        grid-template-columns: 1fr;
+      }
+
+      .step-row {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+
+      .ledger {
+        display: block;
+        overflow-x: auto;
+      }
+    }
+
+    @media print {
+      .topbar, .toc, .contact-actions, .toast { display: none !important; }
+      body { background: #fff !important; color: #111 !important; }
+      .shell { padding: 0; max-width: 100%; }
+      .doc-grid { grid-template-columns: 1fr; }
+      .section { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">x²</span>
+        <span>Vietaa</span>
+        <span class="brand-sep">/</span>
+        <span class="brand-doc" id="nav-doc">Privacidad</span>
+      </a>
+
+      <div class="nav-actions">
+        <a class="back-link" href="index.html" id="nav-back">Volver a la app</a>
+        <div class="lang-toggle" role="group" aria-label="Idioma">
+          <button class="lang-btn active" type="button" data-lang="es">ES</button>
+          <span class="lang-slash">/</span>
+          <button class="lang-btn" type="button" data-lang="en">EN</button>
+        </div>
+        <button class="icon-btn" id="btn-theme" type="button" aria-label="Cambiar tema">
+          <svg id="icon-theme" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <header class="doc-header">
+      <div>
+        <div class="eyebrow" id="hdr-eyebrow">Documento legal · v1.0</div>
+        <h1 class="doc-title" id="hdr-title">Política de privacidad</h1>
+      </div>
+      <p class="doc-summary" id="hdr-summary"></p>
+      <div class="meta-strip" id="meta-strip"></div>
+    </header>
+
+    <div class="doc-grid">
+      <aside class="toc" aria-label="Índice">
+        <div class="toc-title" id="toc-title">Índice</div>
+        <ul class="toc-list" id="toc-list"></ul>
+        <button class="print-btn" id="btn-print" type="button"></button>
+      </aside>
+
+      <article class="article" id="article"></article>
+    </div>
+
+    <footer class="footer">
+      <span id="ftr-left">© 2026 Vietaa</span>
+      <div class="footer-links">
+        <a href="index.html" id="ftr-app">Vietaa</a>
+        <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" id="ftr-google">Google Privacy</a>
+        <a href="#contacto" id="ftr-contact">Contacto</a>
+      </div>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* Sustituye estos valores por los datos reales de tu cuenta de Google Play Console */
+      const CONFIG = {
+        developer: "Vieta",
+        email: "appgasofa@gmail.com",
+        siteUrl: "https://vietaa.pages.dev/",
+        policyUrl: "https://vietaa.pages.dev/policy.html",
+        dateEs: "20 de diciembre de 2026",
+        dateEn: "December 20, 2026"
+      };
+
+      const STORAGE_KEY = "vietaa:state:v2";
+      const THEME_KEY = "vietaa:privacy:theme";
+
+      const I18N = {
+        es: {
+          title: "Política de privacidad — Vietaa",
+          navDoc: "Privacidad",
+          navBack: "Volver a la app",
+          eyebrow: "Documento legal · v1.0",
+          hdrTitle: "Política de privacidad",
+          hdrSummary: "Vietaa es un entrenador interactivo de ecuaciones cuadráticas mónicas (x² + ax + b = 0) distribuido en Google Play (Capacitor) y en la web. No existen cuentas, anuncios ni seguimiento: tu progreso permanece únicamente en tu dispositivo.",
+          meta: [
+            ["Aplicación", "Vietaa (Android · Web)"],
+            ["Última actualización", CONFIG.dateEs],
+            ["Recopilación de datos", "Ninguna"],
+            ["Almacenamiento", "Local (en dispositivo)"]
+          ],
+          tocTitle: "Secciones",
+          printLbl: "Imprimir / PDF",
+          ftrLeft: "© 2026 Vietaa · vietaa.pages.dev",
+          ftrApp: "Entrenador",
+          ftrGoogle: "Privacidad de Google",
+          ftrContact: "Contacto",
+          copied: "Correo copiado",
+          copyErr: "No se pudo copiar",
+          copyBtn: "Copiar dirección",
+          mailBtn: "Escribir correo",
+          sections: [
+            {
+              id: "alcance",
+              num: "01",
+              nav: "Alcance",
+              title: "Alcance y responsable",
+              html: `
+                <p>Esta política describe el tratamiento de información en la aplicación educativa <strong>${CONFIG.developer}</strong>, disponible en versión web (<a href="${CONFIG.siteUrl}" target="_blank" rel="noopener noreferrer">vietaa.pages.dev</a>) y como aplicación Android empaquetada con <strong>Capacitor</strong> y publicada en <strong>Google Play Store</strong>.</p>
+                <p>No operamos servidores propios para cuentas de usuario, bases de datos remotas ni telemetría. El generador de ecuaciones, la corrección mediante relaciones de Vieta, el cronómetro, la gráfica SVG y las estadísticas se ejecutan íntegramente en el dispositivo.</p>
+              `
+            },
+            {
+              id: "datos",
+              num: "02",
+              nav: "Datos",
+              title: "Qué datos se guardan y cuáles no",
+              html: `
+                <p>Vietaa <strong>no recopila, vende ni comparte datos personales</strong>. Los únicos registros que existen son funcionales y se escriben exclusivamente en el almacenamiento local del dispositivo para conservar tu progreso entre sesiones.</p>
+                <div class="split-notes">
+                  <div class="split-col">
+                    <h3>No recopilados nunca</h3>
+                    <ul class="clean-list">
+                      <li>Nombre, correo, teléfono o credenciales.</li>
+                      <li>Ubicación precisa o aproximada.</li>
+                      <li>Contactos, fotos, archivos o micrófono.</li>
+                      <li>Identificador publicitario (AAID) o cookies de rastreo.</li>
+                      <li>Analítica conductual o datos de pago.</li>
+                    </ul>
+                  </div>
+                  <div class="split-col">
+                    <h3>Solo en tu dispositivo</h3>
+                    <ul class="clean-list">
+                      <li>Historial de ecuaciones (<em>a, b</em>, raíces, nivel, patrón, intentos, pista, tiempo y fecha).</li>
+                      <li>Estadísticas acumuladas y actividad diaria.</li>
+                      <li>Preferencias de interfaz, generador, tema e idioma.</li>
+                      <li>Borrador de la ecuación activa sin comprobar.</li>
+                    </ul>
+                  </div>
+                </div>
+              `
+            },
+            {
+              id: "almacenamiento",
+              num: "03",
+              nav: "Almacenamiento",
+              title: "Almacenamiento local",
+              html: `
+                <p>Todo el estado de la aplicación se guarda en <code>localStorage</code> bajo la clave <code>vietaa:state:v2</code> (con migración de lectura única desde <code>vieta_infinite_state_v2</code> si existiera una versión previa).</p>
+                <table class="ledger">
+                  <thead>
+                    <tr>
+                      <th>Mecanismo</th>
+                      <th>Función</th>
+                      <th>Destino</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><code>localStorage</code></td>
+                      <td>Persistencia de ajustes, historial completo y ecuación en curso.</td>
+                      <td>Solo dispositivo</td>
+                    </tr>
+                    <tr>
+                      <td><code>storage.persist()</code></td>
+                      <td>Evita que el navegador limpie los datos automáticamente si falta espacio.</td>
+                      <td>Solo dispositivo</td>
+                    </tr>
+                    <tr>
+                      <td>Evento <code>storage</code></td>
+                      <td>Sincroniza cambios entre pestañas abiertas del mismo origen web.</td>
+                      <td>Solo dispositivo</td>
+                    </tr>
+                  </tbody>
+                </table>
+              `
+            },
+            {
+              id: "copias",
+              num: "04",
+              nav: "Copias JSON",
+              title: "Exportación e importación JSON",
+              html: `
+                <p>Desde <strong>Estadísticas → Exportar JSON / Importar</strong> puedes crear o restaurar copias de seguridad locales.</p>
+                <p>La exportación genera un archivo <code>vietaa-backup-AAAA-MM-DD.json</code> en memoria local (<code>Blob</code>) sin enviarlo a ningún servidor. La importación lee únicamente el archivo que selecciones mediante el selector del sistema (<code>FileReader</code>). Si decides subir ese archivo a un servicio externo (correo o nube), quedará sujeto a la política de dicho servicio.</p>
+              `
+            },
+            {
+              id: "permisos",
+              num: "05",
+              nav: "Permisos",
+              title: "Permisos y APIs del dispositivo",
+              html: `
+                <table class="ledger">
+                  <thead>
+                    <tr>
+                      <th>Permiso / API</th>
+                      <th>Uso</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Internet (<code>INTERNET</code>)</td>
+                      <td>Usado por el WebView únicamente para cargar tipografías desde Google Fonts cuando no están integradas en el paquete.</td>
+                    </tr>
+                    <tr>
+                      <td>Web Audio API</td>
+                      <td>Genera tonos breves en local si activas «Sonido táctil». No accede al micrófono ni graba audio.</td>
+                    </tr>
+                    <tr>
+                      <td>Selector de archivos</td>
+                      <td>Se invoca exclusivamente al pulsar «Importar» para elegir un respaldo JSON.</td>
+                    </tr>
+                    <tr>
+                      <td>Resto de permisos</td>
+                      <td>Cámara, ubicación, contactos, notificaciones y AAID no se solicitan ni utilizan.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              `
+            },
+            {
+              id: "terceros",
+              num: "06",
+              nav: "Terceros",
+              title: "Servicios de terceros",
+              html: `
+                <p>Vietaa no integra SDKs de publicidad ni de analítica. Existen únicamente dos servicios externos que pueden intervenir por razones técnicas de tipografía o distribución:</p>
+                <ul class="clean-list">
+                  <li><strong>Google Fonts</strong> (<code>fonts.googleapis.com</code>, <code>fonts.gstatic.com</code>): sirve las fuentes <em>Inter</em>, <em>STIX Two Text</em> y <em>JetBrains Mono</em>. Al solicitarlas, Google LLC puede procesar transitoriamente la dirección IP y las cabeceras HTTP estándar.</li>
+                  <li><strong>Google Play Store / Android</strong>: gestiona la instalación, actualizaciones y posibles diagnósticos de fallos (según tu configuración de Android) conforme a la <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Política de privacidad de Google</a>.</li>
+                </ul>
+                <p>En la versión web, el alojamiento en Cloudflare Pages (<code>vietaa.pages.dev</code>) puede procesar metadatos técnicos básicos de conexión para garantizar la entrega por HTTPS y la protección frente a abusos.</p>
+              `
+            },
+            {
+              id: "seguridad",
+              num: "07",
+              nav: "Play Data Safety",
+              title: "Seguridad de datos en Google Play",
+              html: `
+                <div class="note-rule">Declaración alineada con el formulario <strong>Data Safety</strong> de Google Play: Vietaa no recopila ni comparte datos personales con el desarrollador ni con terceros.</div>
+                <p>Cualquier petición de red externa (Google Fonts o acceso web) viaja cifrada mediante HTTPS/TLS. En Android (Capacitor), los datos locales permanecen aislados dentro del <em>sandbox</em> propio de la aplicación.</p>
+              `
+            },
+            {
+              id: "derechos",
+              num: "08",
+              nav: "Borrado y derechos",
+              title: "Derechos y eliminación de datos",
+              html: `
+                <p>Tu progreso se conserva en el dispositivo de forma indefinida hasta que decidas eliminarlo. Conforme al <strong>RGPD</strong> y normativas equivalentes, puedes ejercer acceso, portabilidad (Exportar JSON) y supresión directamente sin contactar con soporte:</p>
+                <div class="steps">
+                  <div class="step-row">
+                    <span class="step-tag">OPCIÓN 1</span>
+                    <span class="step-body">Dentro de la app: <strong>Estadísticas → Borrar → Confirmar</strong>.</span>
+                  </div>
+                  <div class="step-row">
+                    <span class="step-tag">OPCIÓN 2</span>
+                    <span class="step-body">En Android: <strong>Ajustes → Aplicaciones → Vietaa → Almacenamiento → Borrar datos</strong>.</span>
+                  </div>
+                  <div class="step-row">
+                    <span class="step-tag">OPCIÓN 3</span>
+                    <span class="step-body">Desinstalar Vietaa elimina automáticamente su <code>localStorage</code>.</span>
+                  </div>
+                </div>
+                <p>Si resides en el Espacio Económico Europeo (por ejemplo, España), también puedes dirigir una reclamación ante tu autoridad de control, como la <a href="https://www.aepd.es/" target="_blank" rel="noopener noreferrer">Agencia Española de Protección de Datos (AEPD)</a>.</p>
+              `
+            },
+            {
+              id: "menores",
+              num: "09",
+              nav: "Menores",
+              title: "Privacidad de menores",
+              html: `
+                <p>Vietaa es una herramienta educativa de álgebra apta para todas las edades. No recopila intencionadamente datos personales de menores (COPPA / RGPD) ni incluye perfiles públicos, chats ni anuncios personalizados.</p>
+              `
+            },
+            {
+              id: "cambios",
+              num: "10",
+              nav: "Cambios",
+              title: "Actualizaciones de esta política",
+              html: `
+                <p>Si futuras versiones incorporan cambios relevantes (por ejemplo, tipografías integradas sin red o sincronización opcional), esta página se actualizará en <a href="${CONFIG.policyUrl}">${CONFIG.policyUrl}</a> indicando la nueva fecha de vigencia.</p>
+              `
+            },
+            {
+              id: "contacto",
+              num: "11",
+              nav: "Contacto",
+              title: "Contacto",
+              html: `
+                <p>Para cualquier consulta sobre esta política de privacidad o sobre correos de soporte enviados previamente:</p>
+                <div class="contact-row">
+                  <span class="contact-email">${CONFIG.email}</span>
+                  <div class="contact-actions">
+                    <button class="text-action" type="button" id="btn-copy">Copiar dirección</button>
+                    <a class="text-action" href="mailto:${CONFIG.email}?subject=Privacidad%20-%20Vietaa">Escribir correo</a>
+                  </div>
+                </div>
+              `
+            }
+          ]
+        },
+
+        en: {
+          title: "Privacy Policy — Vietaa",
+          navDoc: "Privacy",
+          navBack: "Back to app",
+          eyebrow: "Legal document · v1.0",
+          hdrTitle: "Privacy Policy",
+          hdrSummary: "Vietaa is an interactive trainer for monic quadratic equations (x² + ax + b = 0) distributed on Google Play (Capacitor) and the web. There are no accounts, ads, or trackers — your progress remains strictly on your device.",
+          meta: [
+            ["Application", "Vietaa (Android · Web)"],
+            ["Last updated", CONFIG.dateEn],
+            ["Data collected", "None"],
+            ["Storage", "Local (on-device)"]
+          ],
+          tocTitle: "Sections",
+          printLbl: "Print / PDF",
+          ftrLeft: "© 2026 Vietaa · vietaa.pages.dev",
+          ftrApp: "Trainer",
+          ftrGoogle: "Google Privacy",
+          ftrContact: "Contact",
+          copied: "Email copied",
+          copyErr: "Could not copy",
+          copyBtn: "Copy address",
+          mailBtn: "Send email",
+          sections: [
+            {
+              id: "alcance",
+              num: "01",
+              nav: "Scope",
+              title: "Scope & developer",
+              html: `
+                <p>This policy explains how information is handled in the educational app <strong>${CONFIG.developer}</strong>, available on the web (<a href="${CONFIG.siteUrl}" target="_blank" rel="noopener noreferrer">vietaa.pages.dev</a>) and as an Android app packaged with <strong>Capacitor</strong> and published on the <strong>Google Play Store</strong>.</p>
+                <p>We do not operate backend servers for user accounts, remote databases, or telemetry. Equation generation, Vieta root verification, the timer, the SVG parabola graph, and statistics all run locally on your device.</p>
+              `
+            },
+            {
+              id: "datos",
+              num: "02",
+              nav: "Data",
+              title: "What is (and isn't) stored",
+              html: `
+                <p>Vietaa <strong>does not collect, sell, or share personal data</strong>. The only records that exist are functional entries written strictly to local device storage to preserve your progress between sessions.</p>
+                <div class="split-notes">
+                  <div class="split-col">
+                    <h3>Never collected</h3>
+                    <ul class="clean-list">
+                      <li>Name, email, phone number, or credentials.</li>
+                      <li>Precise or approximate location.</li>
+                      <li>Contacts, photos, files, or microphone audio.</li>
+                      <li>Advertising ID (AAID) or tracking cookies.</li>
+                      <li>Behavioral analytics or payment data.</li>
+                    </ul>
+                  </div>
+                  <div class="split-col">
+                    <h3>On-device only</h3>
+                    <ul class="clean-list">
+                      <li>Practice history (<em>a, b</em>, roots, level, pattern, attempts, hint, time, and timestamp).</li>
+                      <li>Aggregate statistics and daily activity.</li>
+                      <li>UI, generator, theme, and language preferences.</li>
+                      <li>Active unsubmitted equation draft.</li>
+                    </ul>
+                  </div>
+                </div>
+              `
+            },
+            {
+              id: "almacenamiento",
+              num: "03",
+              nav: "Storage",
+              title: "Local storage",
+              html: `
+                <p>All application state is kept in <code>localStorage</code> under the key <code>vietaa:state:v2</code> (with one-time read migration from <code>vieta_infinite_state_v2</code> if legacy data is present).</p>
+                <table class="ledger">
+                  <thead>
+                    <tr>
+                      <th>Mechanism</th>
+                      <th>Purpose</th>
+                      <th>Destination</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><code>localStorage</code></td>
+                      <td>Persists settings, full practice history, and the active equation.</td>
+                      <td>Device only</td>
+                    </tr>
+                    <tr>
+                      <td><code>storage.persist()</code></td>
+                      <td>Asks the browser not to evict local data automatically when space is low.</td>
+                      <td>Device only</td>
+                    </tr>
+                    <tr>
+                      <td><code>storage</code> event</td>
+                      <td>Syncs changes across open tabs of the same web origin.</td>
+                      <td>Device only</td>
+                    </tr>
+                  </tbody>
+                </table>
+              `
+            },
+            {
+              id: "copias",
+              num: "04",
+              nav: "JSON Backups",
+              title: "Export & import JSON",
+              html: `
+                <p>From <strong>Stats → Export JSON / Import</strong> you can create or restore local backups.</p>
+                <p>Exporting generates a <code>vietaa-backup-YYYY-MM-DD.json</code> file in local memory (<code>Blob</code>) without uploading anything to a server. Importing reads only the file you pick via the system file chooser (<code>FileReader</code>). Any external copy you upload to email or cloud storage is governed by that service's policy.</p>
+              `
+            },
+            {
+              id: "permisos",
+              num: "05",
+              nav: "Permissions",
+              title: "Device permissions & APIs",
+              html: `
+                <table class="ledger">
+                  <thead>
+                    <tr>
+                      <th>Permission / API</th>
+                      <th>Usage</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Internet (<code>INTERNET</code>)</td>
+                      <td>Used solely by the WebView to load fonts from Google Fonts when not bundled locally.</td>
+                    </tr>
+                    <tr>
+                      <td>Web Audio API</td>
+                      <td>Synthesizes subtle local tones when "Tactile sound" is enabled. Never accesses the microphone.</td>
+                    </tr>
+                    <tr>
+                      <td>System file picker</td>
+                      <td>Invoked only when you tap "Import" to choose a JSON backup file.</td>
+                    </tr>
+                    <tr>
+                      <td>Other permissions</td>
+                      <td>Camera, location, contacts, notifications, and AAID are not requested or used.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              `
+            },
+            {
+              id: "terceros",
+              num: "06",
+              nav: "Third parties",
+              title: "Third-party services",
+              html: `
+                <p>Vietaa includes zero ad or analytics SDKs. Only two external services may be involved for typography or distribution:</p>
+                <ul class="clean-list">
+                  <li><strong>Google Fonts</strong> (<code>fonts.googleapis.com</code>, <code>fonts.gstatic.com</code>): serves <em>Inter</em>, <em>STIX Two Text</em>, and <em>JetBrains Mono</em>. Standard IP and HTTP request headers may be processed transiently by Google LLC.</li>
+                  <li><strong>Google Play Store / Android</strong>: handles installation, updates, and optional crash diagnostics (based on your Android settings) under the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a>.</li>
+                </ul>
+                <p>On the web, hosting via Cloudflare Pages (<code>vietaa.pages.dev</code>) may process routine connection metadata for HTTPS delivery and abuse protection.</p>
+              `
+            },
+            {
+              id: "seguridad",
+              num: "07",
+              nav: "Play Data Safety",
+              title: "Google Play Data Safety",
+              html: `
+                <div class="note-rule">Aligned with Google Play's <strong>Data Safety</strong> form: Vietaa collects and shares no personal data with the developer or third parties.</div>
+                <p>Any external network request (Google Fonts or web hosting) is encrypted over HTTPS/TLS. On Android (Capacitor), local storage is isolated inside the Android app <em>sandbox</em>.</p>
+              `
+            },
+            {
+              id: "derechos",
+              num: "08",
+              nav: "Deletion & rights",
+              title: "Your rights & data deletion",
+              html: `
+                <p>Your progress stays on your device indefinitely until you remove it. Under the <strong>GDPR</strong> and similar laws, you can exercise access, portability (Export JSON), and erasure directly without contacting support:</p>
+                <div class="steps">
+                  <div class="step-row">
+                    <span class="step-tag">OPTION 1</span>
+                    <span class="step-body">Inside the app: <strong>Stats → Clear → Delete</strong>.</span>
+                  </div>
+                  <div class="step-row">
+                    <span class="step-tag">OPTION 2</span>
+                    <span class="step-body">On Android: <strong>Settings → Apps → Vietaa → Storage → Clear storage</strong>.</span>
+                  </div>
+                  <div class="step-row">
+                    <span class="step-tag">OPTION 3</span>
+                    <span class="step-body">Uninstalling Vietaa automatically deletes its <code>localStorage</code>.</span>
+                  </div>
+                </div>
+                <p>If you reside in the EEA, you also have the right to lodge a complaint with your local data protection authority (such as Spain's <a href="https://www.aepd.es/" target="_blank" rel="noopener noreferrer">AEPD</a>).</p>
+              `
+            },
+            {
+              id: "menores",
+              num: "09",
+              nav: "Children",
+              title: "Children's privacy",
+              html: `
+                <p>Vietaa is an educational algebra tool suitable for learners of all ages. It does not knowingly collect personal information from children (COPPA / GDPR) and includes no public profiles, chat, or personalized ads.</p>
+              `
+            },
+            {
+              id: "cambios",
+              num: "10",
+              nav: "Updates",
+              title: "Updates to this policy",
+              html: `
+                <p>If future releases introduce material changes (such as bundled offline fonts or optional cloud sync), this page will be updated at <a href="${CONFIG.policyUrl}">${CONFIG.policyUrl}</a> with a revised effective date.</p>
+              `
+            },
+            {
+              id: "contacto",
+              num: "11",
+              nav: "Contact",
+              title: "Contact",
+              html: `
+                <p>For any questions regarding this privacy policy or previous support emails:</p>
+                <div class="contact-row">
+                  <span class="contact-email">${CONFIG.email}</span>
+                  <div class="contact-actions">
+                    <button class="text-action" type="button" id="btn-copy">Copy address</button>
+                    <a class="text-action" href="mailto:${CONFIG.email}?subject=Privacy%20-%20Vietaa">Send email</a>
+                  </div>
+                </div>
+              `
+            }
+          ]
+        }
+      };
+
+      let lang = document.documentElement.getAttribute("lang") === "en" ? "en" : "es";
+      let observer = null;
+      let toastTimer = null;
+
+      function toast(msg) {
+        const t = document.getElementById("toast");
+        if (toastTimer) clearTimeout(toastTimer);
+        t.textContent = msg;
+        t.classList.add("show");
+        toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
+      }
+
+      function copy(text) {
+        const L = I18N[lang];
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand("copy");
+          ta.remove();
+          toast(ok ? L.copied : L.copyErr);
+        } catch (e) {
+          toast(L.copyErr);
+        }
+      }
+
+      function updateThemeIcon() {
+        const isDark = document.documentElement.getAttribute("data-theme") !== "light";
+        document.getElementById("icon-theme").innerHTML = isDark
+          ? `<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>`
+          : `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>`;
+      }
+
+      function setupObserver() {
+        if (observer) observer.disconnect();
+        if (!("IntersectionObserver" in window)) return;
+        const links = Array.from(document.querySelectorAll(".toc-link"));
+        observer = new IntersectionObserver((entries) => {
+          const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+          if (!visible.length) return;
+          const id = visible[0].target.id;
+          links.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === `#${id}`));
+        }, { rootMargin: "-15% 0px -70% 0px" });
+        document.querySelectorAll(".section").forEach((s) => observer.observe(s));
+      }
+
+      function render(nextLang) {
+        lang = nextLang === "en" ? "en" : "es";
+        const L = I18N[lang];
+        document.documentElement.setAttribute("lang", lang);
+        document.title = L.title;
+
+        document.getElementById("nav-doc").textContent = L.navDoc;
+        document.getElementById("nav-back").textContent = L.navBack;
+        document.getElementById("hdr-eyebrow").textContent = L.eyebrow;
+        document.getElementById("hdr-title").textContent = L.hdrTitle;
+        document.getElementById("hdr-summary").textContent = L.hdrSummary;
+        document.getElementById("toc-title").textContent = L.tocTitle;
+        document.getElementById("btn-print").textContent = L.printLbl;
+        document.getElementById("ftr-left").textContent = L.ftrLeft;
+        document.getElementById("ftr-app").textContent = L.ftrApp;
+        document.getElementById("ftr-google").textContent = L.ftrGoogle;
+        document.getElementById("ftr-contact").textContent = L.ftrContact;
+
+        document.getElementById("meta-strip").innerHTML = L.meta.map(([k, v]) => `
+          <div class="meta-item">
+            <span class="meta-label">${k}</span>
+            <span class="meta-value">${v}</span>
+          </div>
+        `).join("");
+
+        document.getElementById("toc-list").innerHTML = L.sections.map((s, i) => `
+          <li><a class="toc-link ${i === 0 ? "active" : ""}" href="#${s.id}"><span class="toc-num">${s.num}</span><span>${s.nav}</span></a></li>
+        `).join("");
+
+        document.getElementById("article").innerHTML = L.sections.map((s) => `
+          <section class="section" id="${s.id}">
+            <div class="sec-eyebrow">${s.num}</div>
+            <h2 class="sec-title">${s.title}</h2>
+            ${s.html}
+          </section>
+        `).join("");
+
+        document.querySelectorAll(".lang-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.lang === lang);
+        });
+
+        const copyBtn = document.getElementById("btn-copy");
+        if (copyBtn) {
+          copyBtn.textContent = L.copyBtn;
+          copyBtn.addEventListener("click", () => copy(CONFIG.email));
+        }
+
+        updateThemeIcon();
+        setupObserver();
+      }
+
+      document.querySelectorAll(".lang-btn").forEach((b) => {
+        b.addEventListener("click", () => render(b.dataset.lang));
+      });
+
+      document.getElementById("btn-theme").addEventListener("click", () => {
+        const curr = document.documentElement.getAttribute("data-theme");
+        const next = curr === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+        updateThemeIcon();
+      });
+
+      document.getElementById("btn-print").addEventListener("click", () => window.print());
+
+      render(lang);
+    })();
+  </script>
+</body>
+</html>
