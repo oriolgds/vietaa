@@ -1,5 +1,9 @@
 {
   "appId": "dev.pages.vietaa",
   "appName": "Vieta",
-  "webDir": "www"
+  "webDir": "www",
+  "server": {
+    "url": "https://vietaa.pages.dev/",
+    "cleartext": false
+  }
 }
