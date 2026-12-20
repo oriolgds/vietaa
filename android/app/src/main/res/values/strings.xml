@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Vieta</string>
+    <string name="app_name">Vietaa</string>
     <string name="title_activity_main">Vieta</string>
     <string name="package_name">dev.pages.vietaa</string>
     <string name="custom_url_scheme">dev.pages.vietaa</string>
