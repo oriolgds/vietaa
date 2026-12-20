@@ -110,10 +110,11 @@
   }
   </script>
 
-  <!-- Fonts: Inter, STIX Two Text (math italic), JetBrains Mono (tabular numerals) -->
+  <!-- Fonts: non-blocking load so first paint is instant on mobile WebViews -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400;1,500;1,600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400;1,500;1,600&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400;1,500;1,600&display=swap" rel="stylesheet" /></noscript>
 
   <!-- Early theme & language bootstrap (prevents FOUC) -->
   <script>
@@ -423,6 +424,9 @@
     @media (hover: none) and (pointer: coarse) {
       .ambient-orb {
         animation: none;
+      }
+      .grain-overlay {
+        display: none;
       }
       .stage-card,
       .keypad-dock,
@@ -3542,7 +3546,21 @@
         return createDefaultState();
       }
 
+      let saveDebounceId = null;
+
+      function scheduleSaveState() {
+        if (saveDebounceId) clearTimeout(saveDebounceId);
+        saveDebounceId = setTimeout(() => {
+          saveDebounceId = null;
+          saveState();
+        }, 250);
+      }
+
       function saveState() {
+        if (saveDebounceId) {
+          clearTimeout(saveDebounceId);
+          saveDebounceId = null;
+        }
         try {
           if (current && status === "active") {
             state.active = {
@@ -4003,8 +4021,11 @@
         document.getElementById("footer-note").textContent = L.footerNote;
 
         updatePrimaryButton();
-        renderClearControls();
-        renderHistory();
+        el.historyBadge.textContent = String(state.history.length);
+        if (activeDrawerId === "history-drawer") {
+          renderClearControls();
+          renderHistory();
+        }
         if (current) {
           if (status === "active" && current.hintStep > 0) renderHintFeedback();
           if (state.settings.showGraph) renderParabola(status !== "active", status === "correct");
@@ -4573,7 +4594,8 @@
 
       function pushHistory(entry) {
         state.history.unshift(entry);
-        renderHistory();
+        el.historyBadge.textContent = String(state.history.length);
+        if (activeDrawerId === "history-drawer") renderHistory();
       }
 
       function checkAnswer() {
@@ -4811,7 +4833,7 @@
         if (key === "back") {
           inp.value = inp.value.slice(0, -1);
           clearValidationState();
-          saveState();
+          scheduleSaveState();
           return;
         }
         if (/^[0-9]$/.test(key)) {
@@ -4819,7 +4841,7 @@
           if (nextVal !== inp.value) {
             inp.value = nextVal;
             clearValidationState();
-            saveState();
+            scheduleSaveState();
           }
         }
       }
@@ -5300,8 +5322,20 @@
         saveState();
       });
 
-      // Built-in Keypad
+      // Built-in Keypad (instant pointerdown response on touch/mobile)
+      let keypadHandledPointer = false;
+      el.keypadDock.addEventListener("pointerdown", (e) => {
+        const keyBtn = e.target.closest(".kp-key");
+        if (!keyBtn) return;
+        e.preventDefault();
+        keypadHandledPointer = true;
+        handleKeypad(keyBtn.dataset.kp);
+      });
       el.keypadDock.addEventListener("click", (e) => {
+        if (keypadHandledPointer) {
+          keypadHandledPointer = false;
+          return;
+        }
         const keyBtn = e.target.closest(".kp-key");
         if (!keyBtn) return;
         handleKeypad(keyBtn.dataset.kp);
