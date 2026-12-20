@@ -469,16 +469,18 @@
 
     /* Staggered Load Entrance */
     .reveal-load {
-      opacity: 0;
-      transform: translate3d(0, 12px, 0) scale(0.985);
-      filter: blur(4px);
-      animation: settle-in 680ms var(--ease-out) forwards;
+      animation: settle-in 680ms var(--ease-out) backwards;
     }
     .delay-1 { animation-delay: 60ms; }
     .delay-2 { animation-delay: 140ms; }
     .delay-3 { animation-delay: 220ms; }
 
     @keyframes settle-in {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 12px, 0) scale(0.985);
+        filter: blur(4px);
+      }
       to {
         opacity: 1;
         transform: translate3d(0, 0, 0) scale(1);
@@ -3567,6 +3569,7 @@
       let timerRunStart = 0;
       let timerRAF = null;
       let autoTimerId = null;
+      let swapTimerId = null;
       let autoPaused = false;
       let autoRemainingMs = 0;
       let autoStartedAt = 0;
@@ -4501,6 +4504,10 @@
          ============================================================ */
       function loadEquation(eqObj, animateSwap = true, initialDraft1 = "", initialDraft2 = "", initialElapsed = 0) {
         cancelAutoAdvance();
+        if (swapTimerId) {
+          clearTimeout(swapTimerId);
+          swapTimerId = null;
+        }
         current = eqObj;
         status = "active";
 
@@ -4525,18 +4532,20 @@
         };
 
         if (animateSwap) {
+          el.eqDisplay.classList.remove("enter-prep");
           el.eqDisplay.classList.add("exit");
-          setTimeout(() => {
+          swapTimerId = setTimeout(() => {
+            swapTimerId = null;
             el.eqDisplay.classList.remove("exit");
             el.eqDisplay.classList.add("enter-prep");
             applyContent();
-            requestAnimationFrame(() => {
-              requestAnimationFrame(() => {
-                el.eqDisplay.classList.remove("enter-prep");
-              });
-            });
+            void el.eqDisplay.offsetWidth;
+            const reveal = () => el.eqDisplay.classList.remove("enter-prep");
+            requestAnimationFrame(() => requestAnimationFrame(reveal));
+            setTimeout(reveal, 60);
           }, 150);
         } else {
+          el.eqDisplay.classList.remove("exit", "enter-prep");
           applyContent();
         }
       }
@@ -4624,6 +4633,7 @@
           updatePrimaryButton();
 
           // Reveal clean equation without hint tint
+          el.eqDisplay.classList.remove("exit", "enter-prep");
           el.eqDisplay.innerHTML = formatEquationHTML(current.a, current.b, false, false);
 
           // Animated factored identity
