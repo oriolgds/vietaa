@@ -475,6 +475,7 @@
     .app-viewport {
       position: relative;
       z-index: 1;
+      height: 100dvh;
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
@@ -716,10 +717,11 @@
        ============================================================ */
     .stage-main {
       flex: 1;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-start;
       width: 100%;
       max-width: 640px;
       margin: 0 auto;
@@ -729,6 +731,10 @@
 
     .stage-card {
       position: relative;
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      min-height: 0;
       width: 100%;
       border-radius: var(--radius-xl);
       background: var(--glass-bg);
@@ -811,7 +817,10 @@
       position: relative;
       z-index: 1;
       display: flex;
+      flex: 1;
       flex-direction: column;
+      justify-content: space-between;
+      min-height: 0;
       gap: 18px;
     }
 
@@ -1598,6 +1607,7 @@
       justify-content: center;
       gap: 16px;
       flex-wrap: wrap;
+      flex-shrink: 0;
       font-size: 0.72rem;
       color: var(--ink-tertiary);
     }
@@ -1628,8 +1638,9 @@
       backdrop-filter: blur(30px) saturate(150%);
       -webkit-backdrop-filter: blur(30px) saturate(150%);
       grid-template-columns: repeat(3, 1fr) 1.06fr;
-      grid-template-rows: repeat(4, 52px);
+      grid-template-rows: repeat(4, clamp(38px, 6dvh, 52px));
       gap: 7px;
+      flex-shrink: 0;
       user-select: none;
     }
 
@@ -1705,6 +1716,7 @@
       display: none;
       width: 100%;
       max-width: 440px;
+      flex-shrink: 0;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
@@ -2525,7 +2537,6 @@
       }
 
       .stage-main {
-        justify-content: flex-start;
         padding-top: 6px;
         gap: 10px;
       }
@@ -2559,6 +2570,161 @@
 
       .metrics-grid {
         grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-height: 800px) {
+      .stage-main {
+        gap: 8px;
+        padding-bottom: 6px;
+      }
+
+      .stage-card {
+        padding: 12px 16px;
+      }
+
+      .stage-inner {
+        gap: 8px;
+      }
+
+      .equation-zone {
+        min-height: 76px;
+        padding: 4px 2px 2px;
+      }
+
+      .equation-target {
+        margin-top: 4px;
+      }
+
+      .parabola-box {
+        height: 88px;
+      }
+
+      .roots-row {
+        gap: 8px;
+      }
+
+      .root-well {
+        height: 50px;
+      }
+
+      .feedback-strip {
+        padding: 8px 10px;
+        font-size: 0.76rem;
+      }
+
+      .keypad-dock {
+        padding: 8px;
+        grid-template-rows: repeat(4, clamp(36px, 6dvh, 46px));
+        gap: 6px;
+      }
+    }
+
+    @media (max-height: 600px) {
+      .stage-card {
+        padding: 8px 12px;
+      }
+
+      .stage-inner {
+        gap: 4px;
+      }
+
+      .equation-zone {
+        min-height: 58px;
+        padding: 2px;
+      }
+
+      .equation-display {
+        font-size: clamp(1.7rem, 8vw, 2.8rem);
+      }
+
+      body.keypad-active .parabola-collapse {
+        display: none;
+      }
+
+      .root-well {
+        height: 44px;
+      }
+
+      .feedback-strip {
+        padding: 6px 8px;
+        font-size: 0.72rem;
+      }
+    }
+
+    @media (max-width: 540px) and (max-height: 800px) {
+      body.keypad-active .stage-card {
+        padding: 8px 12px;
+      }
+
+      body.keypad-active .stage-inner {
+        gap: 4px;
+      }
+
+      body.keypad-active .equation-zone {
+        min-height: 64px;
+        padding: 2px;
+      }
+
+      body.keypad-active .equation-target,
+      body.keypad-active .factor-collapse,
+      body.keypad-active .parabola-collapse {
+        display: none;
+      }
+
+      body.keypad-active .root-well {
+        height: 44px;
+      }
+    }
+
+    @media (max-width: 540px) and (min-height: 801px) {
+      body.keypad-active .stage-card {
+        padding: 12px 16px 14px;
+      }
+
+      body.keypad-active .stage-inner {
+        gap: 6px;
+      }
+
+      body.keypad-active .equation-zone {
+        min-height: 70px;
+        padding: 4px 2px 2px;
+      }
+
+      body.keypad-active .parabola-box {
+        height: 80px;
+      }
+
+      body.keypad-active .root-well {
+        height: 48px;
+      }
+
+      body.keypad-active .feedback-strip {
+        padding: 6px 8px;
+        font-size: 0.74rem;
+      }
+    }
+
+    @media (max-width: 540px) and (max-height: 600px) {
+      body.keypad-active .stage-card {
+        padding: 4px 10px;
+      }
+
+      body.keypad-active .stage-inner {
+        gap: 2px;
+      }
+
+      body.keypad-active .equation-zone {
+        min-height: 50px;
+      }
+
+      body.keypad-active .root-well {
+        height: 42px;
+      }
+
+      body.keypad-active .feedback-strip {
+        padding: 4px 6px;
+        font-size: 0.68rem;
       }
     }
 
