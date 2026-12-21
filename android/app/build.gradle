@@ -6,6 +6,7 @@ def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
 def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
+def appVersion = new groovy.json.JsonSlurper().parse(rootProject.file("../www/version.json"))
 
 android {
     namespace = "dev.pages.vietaa"
@@ -13,8 +14,8 @@ android {
     defaultConfig {
         applicationId "dev.pages.vietaa"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 12
-        versionName "1.5"
+        versionCode appVersion.versionCode
+        versionName appVersion.version
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

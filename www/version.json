@@ -1,5 +1,6 @@
 {
-  "version": "1.5",
+  "version": "1.6",
+  "versionCode": 13,
   "htmlUrl": "https://vietaa.pages.dev/index.html",
-  "note": "Bump this version whenever you publish a new web build to vietaa.pages.dev. The app compares this against the cached version and shows an update button when it differs."
+  "note": "Source of truth for app releases. Android reads version and versionCode from here; the web app reads version for update and changelog checks."
 }

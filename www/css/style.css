@@ -1866,6 +1866,17 @@
       gap: 14px;
     }
 
+    .app-promo-never {
+      width: fit-content;
+      height: 26px;
+      margin: 0;
+      gap: 8px;
+    }
+
+    #app-promo-never-lbl {
+      white-space: nowrap;
+    }
+
     .drawer-section-title {
       font-size: 0.68rem;
       font-weight: 600;

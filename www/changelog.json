@@ -1,6 +1,13 @@
 {
-  "currentVersion": "1.5",
   "versions": [
+    {
+      "version": "1.6",
+      "date": "2026-12-21",
+      "bugFixes": [
+        "Fixed the 'No volver a mostrar' toggle layout in the Android app promo modal"
+      ],
+      "improvements": []
+    },
     {
       "version": "1.5",
       "date": "2026-12-21",

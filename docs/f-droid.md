@@ -74,9 +74,10 @@ successful build on a developer machine is not sufficient.
 
 ### 3. Check release versions and build the APK
 
-For each release, increment `versionCode` (it must always increase) and set
-the matching `versionName` in `android/app/build.gradle`. Commit the source,
-then create a public Git tag for that exact release commit, such as `v1.2`.
+For each release, update `version` and increment `versionCode` in
+`www/version.json`. The Android Gradle build reads both values from that file.
+Commit the source, then create a public Git tag for that exact release commit,
+such as `v1.2`.
 F-Droid metadata should point to the immutable commit hash, not a moving
 branch.
 
