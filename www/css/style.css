@@ -1867,14 +1867,19 @@
     }
 
     .app-promo-never {
-      width: fit-content;
-      height: 26px;
       margin: 0;
-      gap: 8px;
     }
 
-    #app-promo-never-lbl {
-      white-space: nowrap;
+    .app-promo-cta {
+      background: var(--success-soft);
+      border-color: var(--success-border);
+      color: var(--success);
+    }
+
+    .app-promo-cta:hover {
+      background: var(--success-border);
+      border-color: var(--success);
+      color: var(--success);
     }
 
     .drawer-section-title {
