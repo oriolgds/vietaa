@@ -480,20 +480,20 @@
     }
 
     .streak-pill.hot {
-      border-color: rgba(45, 212, 154, 0.34);
+      border-color: rgba(239, 68, 68, 0.34);
     }
 
-    .streak-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--ink-faint);
-      transition: background 280ms ease, box-shadow 280ms ease;
+    .streak-flame {
+      width: 16px;
+      height: 16px;
+      color: var(--ink-faint);
+      transition: color 280ms ease, filter 280ms ease;
+      flex-shrink: 0;
     }
 
-    .streak-pill.hot .streak-dot {
-      background: var(--success);
-      box-shadow: 0 0 8px var(--success);
+    .streak-pill.hot .streak-flame {
+      color: #ef4444;
+      filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.5));
     }
 
     .odometer {

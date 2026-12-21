@@ -188,6 +188,22 @@
         return `${y}-${m}-${day}`;
       }
 
+      function calculateDayStreak() {
+        const daily = state.stats.dailyActivity || {};
+        let streak = 0;
+        // Start from today; if no activity today, start from yesterday
+        let offset = 0;
+        if (!daily[todayKey(0)]) offset = 1;
+        for (let i = offset; i < 3650; i++) {
+          if (daily[todayKey(-i)]) {
+            streak++;
+          } else {
+            break;
+          }
+        }
+        return streak;
+      }
+
       function clamp(val, min, max, fallback) {
         const n = Number(val);
         if (!Number.isFinite(n)) return fallback;
@@ -1349,7 +1365,7 @@
          STREAK ODOMETER ROLL
          ============================================================ */
       function updateStreakOdometer(nextVal) {
-        el.streakPill.classList.toggle("hot", nextVal >= 3);
+        el.streakPill.classList.toggle("hot", nextVal > 0);
         if (nextVal === lastRenderedStreak) return;
         const oldText = String(lastRenderedStreak);
         lastRenderedStreak = nextVal;
@@ -1530,6 +1546,10 @@
       function recordDailyActivity() {
         const key = todayKey(0);
         state.stats.dailyActivity[key] = (state.stats.dailyActivity[key] || 0) + 1;
+        const newStreak = calculateDayStreak();
+        state.stats.streak = newStreak;
+        if (newStreak > state.stats.bestStreak) state.stats.bestStreak = newStreak;
+        updateStreakOdometer(newStreak);
       }
 
       function pushHistory(entry) {
@@ -1587,8 +1607,6 @@
 
           state.stats.solved += 1;
           if (current.attempts === 1) state.stats.firstTry += 1;
-          state.stats.streak += 1;
-          if (state.stats.streak > state.stats.bestStreak) state.stats.bestStreak = state.stats.streak;
           state.stats.totalTimeMs += elapsedMs;
           const lv = state.stats.perLevel[current.level] || (state.stats.perLevel[current.level] = { solved: 0, timeMs: 0 });
           lv.solved += 1;
@@ -1615,7 +1633,6 @@
           const msg = current.attempts === 1 ? L.exact(sec) : L.solvedTries(current.attempts, sec);
           showFeedback("correct", `<div class="feedback-head"><span>${msg}</span><span>(${fmtNum(current.r1)}, ${fmtNum(current.r2)})</span></div>`);
 
-          updateStreakOdometer(state.stats.streak);
           renderParabola(true, true);
           triggerSuccessFX();
           playSound("success");
@@ -1640,9 +1657,6 @@
           saveState();
           scheduleAutoAdvance();
         } else {
-          state.stats.streak = 0;
-          updateStreakOdometer(0);
-
           el.stageCard.classList.add("state-wrong");
           el.well1.classList.add("wrong");
           el.well2.classList.add("wrong");
@@ -1692,9 +1706,6 @@
         const elapsedMs = Math.max(0, Math.round(getElapsedMs()));
         status = kind;
         stopTimer();
-
-        state.stats.streak = 0;
-        updateStreakOdometer(0);
 
         el.input1.value = fmtNum(current.r1);
         el.input2.value = fmtNum(current.r2);
@@ -1962,6 +1973,7 @@
             state.stats = createDefaultState().stats;
             state.eqCounter = 0;
             recentPairs = [];
+            state.stats.streak = 0;
             updateStreakOdometer(0);
             renderHistory();
             renderClearControls();
@@ -2391,9 +2403,11 @@
           state.history = incoming.history;
           state.stats = incoming.stats;
           state.settings = incoming.settings;
-          lastRenderedStreak = state.stats.streak;
-          el.streakOdo.innerHTML = `<span class="odometer-slot">${state.stats.streak}</span>`;
-          el.streakPill.classList.toggle("hot", state.stats.streak >= 3);
+          const dayStreak = calculateDayStreak();
+          state.stats.streak = dayStreak;
+          lastRenderedStreak = dayStreak;
+          el.streakOdo.innerHTML = `<span class="odometer-slot">${dayStreak}</span>`;
+          el.streakPill.classList.toggle("hot", dayStreak > 0);
           applyTheme();
           applyKeypadMode();
           syncSettingsControls();
@@ -2431,9 +2445,11 @@
         applyTheme();
         applyKeypadMode();
         syncSettingsControls();
-        lastRenderedStreak = state.stats.streak;
-        el.streakOdo.innerHTML = `<span class="odometer-slot">${state.stats.streak}</span>`;
-        el.streakPill.classList.toggle("hot", state.stats.streak >= 3);
+        const dayStreak = calculateDayStreak();
+        state.stats.streak = dayStreak;
+        lastRenderedStreak = dayStreak;
+        el.streakOdo.innerHTML = `<span class="odometer-slot">${dayStreak}</span>`;
+        el.streakPill.classList.toggle("hot", dayStreak > 0);
 
         if (state.active) {
           if (state.eqCounter === 0) state.eqCounter = 1;

@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "version": "1.7",
+      "date": "2026-12-22",
+      "bugFixes": [],
+      "improvements": [
+        "Added streak functionality so that as Duolingo, you can keep track on how many days in streak have you solved at least one equation."
+      ]
+    },
+    {
       "version": "1.6",
       "date": "2026-12-21",
       "bugFixes": [
@@ -21,7 +29,7 @@
     },
     {
       "version": "1.4",
-      "date": "2026-12-21",
+      "date": "2026-12-20",
       "bugFixes": [
         "Fixed built-in math keypad appearing on desktop with small windows; keypad now only shows on touch devices in Auto mode",
         "Suppressed WebView tap highlights on interactive elements for smoother mobile interaction"
@@ -33,7 +41,7 @@
     },
     {
       "version": "1.3",
-      "date": "2026-12-21",
+      "date": "2026-12-20",
       "bugFixes": [],
       "improvements": [
         "Fragmented translations into separate English (en.js) and Spanish (es.js) language files"
@@ -41,7 +49,7 @@
     },
     {
       "version": "1.2",
-      "date": "2026-12-21",
+      "date": "2026-12-20",
       "bugFixes": [],
       "improvements": [
         "Integrated Capacitor Filesystem plugin for Android and iOS",
@@ -51,7 +59,7 @@
     },
     {
       "version": "1.1",
-      "date": "2026-12-21",
+      "date": "2026-12-19",
       "bugFixes": [],
       "improvements": [
         "Added changelog screen shown after app updates",
@@ -60,7 +68,7 @@
     },
     {
       "version": "1.0",
-      "date": "2026-12-21",
+      "date": "2026-12-19",
       "bugFixes": [
         "Fixed keypad bug appearing on desktop"
       ],
