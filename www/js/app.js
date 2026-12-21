@@ -857,8 +857,6 @@
          CHANGELOG SYSTEM
          ============================================================ */
       const CHANGELOG_KEY = "vietaa:lastSeenVersion";
-      const APP_VERSION = "1.5";
-      let changelogData = null;
 
       async function loadChangelog() {
         try {
@@ -867,6 +865,21 @@
           return await res.json();
         } catch (err) {
           console.warn("[vietaa] changelog load failed:", err);
+          return null;
+        }
+      }
+
+      async function loadAppVersion() {
+        try {
+          const res = await fetch("version.json", { cache: "no-cache" });
+          if (!res.ok) return null;
+          const data = await res.json();
+          if (typeof data.version !== "string" || !data.version) {
+            throw new Error("Invalid version.json: missing version");
+          }
+          return data.version;
+        } catch (err) {
+          console.warn("[vietaa] app version load failed:", err);
           return null;
         }
       }
@@ -922,13 +935,16 @@
       }
 
       async function checkChangelog() {
-        changelogData = await loadChangelog();
-        if (!changelogData) return;
+        const [appVersion, changelogData] = await Promise.all([
+          loadAppVersion(),
+          loadChangelog()
+        ]);
+        if (!appVersion || !changelogData) return;
 
         const lastSeen = localStorage.getItem(CHANGELOG_KEY);
         if (!lastSeen) {
           // First visit — record current version but don't show the changelog
-          localStorage.setItem(CHANGELOG_KEY, APP_VERSION);
+          localStorage.setItem(CHANGELOG_KEY, appVersion);
           return;
         }
         const newVersions = getNewVersions(lastSeen, changelogData.versions);
@@ -947,7 +963,7 @@
           }
         }
 
-        localStorage.setItem(CHANGELOG_KEY, APP_VERSION);
+        localStorage.setItem(CHANGELOG_KEY, appVersion);
       }
 
       function hideChangelog() {
