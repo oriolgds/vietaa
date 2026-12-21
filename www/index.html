@@ -695,6 +695,25 @@
   </aside>
 
 
+  <!-- Load translations for the user's language before app.js -->
+  <script>
+    window.__langReady = new Promise((resolve) => {
+      (function () {
+        var stored = localStorage.getItem("vietaa:state:v2");
+        var lang = "es";
+        try {
+          var state = stored ? JSON.parse(stored) : null;
+          if (state && state.settings && state.settings.lang) lang = state.settings.lang;
+        } catch (e) {}
+        document.documentElement.setAttribute("lang", lang);
+        var s = document.createElement("script");
+        s.src = "js/lang/" + lang + ".js";
+        s.onload = resolve;
+        s.onerror = resolve;
+        document.head.appendChild(s);
+      })();
+    });
+  </script>
   <script src="js/app.js" defer></script>
 </body>
 </html>
