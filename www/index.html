@@ -695,6 +695,52 @@
   </aside>
 
 
+  <!-- App Promo Modal (Android only) -->
+  <aside class="drawer" id="app-promo-modal" role="dialog" aria-modal="true" aria-labelledby="app-promo-title" tabindex="-1">
+    <div class="drawer-grab-area" data-drag-drawer="app-promo-modal" aria-hidden="true"><span class="drawer-grabber"></span></div>
+    <div class="drawer-header">
+      <div>
+        <h2 class="drawer-title" id="app-promo-title">Consigue la app oficial</h2>
+      </div>
+      <button class="glass-btn square" id="btn-close-app-promo" type="button" aria-label="Cerrar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+      </button>
+    </div>
+    <div class="drawer-body">
+      <p class="drawer-sub" id="app-promo-body">Disfruta de Vietaa en tu dispositivo Android. Descárgala desde Google Play:</p>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <a href="https://play.google.com/store/apps/details?id=dev.pages.vietaa" target="_blank" rel="noopener noreferrer" class="glass-btn" id="btn-app-promo-cta">Abrir Google Play</a>
+        <label class="switch" style="margin:0;display:inline-flex;align-items:center;gap:8px;">
+          <input class="switch-input" id="app-promo-never" type="checkbox" role="switch" />
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+          <span id="app-promo-never-lbl">No volver a mostrar</span>
+        </label>
+      </div>
+    </div>
+    <div class="drawer-footer">
+      <button class="glass-btn" id="btn-app-promo-close">Quizá después</button>
+    </div>
+  </aside>
+
+  <!-- Changelog Modal -->
+  <aside class="drawer" id="changelog-modal" role="dialog" aria-modal="true" aria-labelledby="changelog-title" tabindex="-1">
+    <div class="drawer-grab-area" data-drag-drawer="changelog-modal" aria-hidden="true"><span class="drawer-grabber"></span></div>
+    <div class="drawer-header">
+      <div>
+        <h2 class="drawer-title" id="changelog-title">Novedades</h2>
+      </div>
+      <button class="glass-btn square" id="btn-close-changelog" type="button" aria-label="Cerrar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="changelog-body">
+      <!-- Changelog content injected here -->
+    </div>
+    <div class="drawer-footer">
+      <button class="glass-btn" id="btn-changelog-close">Continuar</button>
+    </div>
+  </aside>
+
   <!-- Load translations for the user's language before app.js -->
   <script>
     window.__langReady = new Promise((resolve) => {

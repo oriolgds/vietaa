@@ -128,5 +128,18 @@ window.__I18N_EN = {
     checking: "Checking for updates...",
     upToDate: "You already have the latest version",
     failed: "Failed to check for updates. Try again later."
+  },
+  appPromo: {
+    title: "Get the official app",
+    body: "Enjoy Vietaa on your Android device. Download it from Google Play:",
+    cta: "Open Google Play",
+    never: "Never show again",
+    close: "Maybe later"
+  },
+  changelog: {
+    title: "What's new",
+    bugFixes: "Bug fixes",
+    improvements: "Improvements",
+    close: "Continue"
   }
 };

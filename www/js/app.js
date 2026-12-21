@@ -457,7 +457,20 @@
         btnUpdateClose: document.getElementById("btn-update-close"),
         btnUpdateUpgrade: document.getElementById("btn-update-upgrade"),
         updateTitle: document.getElementById("update-title"),
-        updateBody: document.getElementById("update-body")
+        updateBody: document.getElementById("update-body"),
+        appPromoModal: document.getElementById("app-promo-modal"),
+        appPromoTitle: document.getElementById("app-promo-title"),
+        appPromoBody: document.getElementById("app-promo-body"),
+        btnCloseAppPromo: document.getElementById("btn-close-app-promo"),
+        btnAppPromoCta: document.getElementById("btn-app-promo-cta"),
+        appPromoNever: document.getElementById("app-promo-never"),
+        appPromoNeverLbl: document.getElementById("app-promo-never-lbl"),
+        btnAppPromoClose: document.getElementById("btn-app-promo-close"),
+        changelogModal: document.getElementById("changelog-modal"),
+        changelogTitle: document.getElementById("changelog-title"),
+        btnCloseChangelog: document.getElementById("btn-close-changelog"),
+        changelogBody: document.getElementById("changelog-body"),
+        btnChangelogClose: document.getElementById("btn-changelog-close")
       };
 
       const t = () => I18N[state.settings.lang] || I18N.es;
@@ -792,6 +805,152 @@
         }
         syncSegmented(el.langSeg, state.settings.lang, "langVal");
         requestAnimationFrame(updateAllIndicators);
+      }
+
+      /* ============================================================
+         APP PROMO MODAL (Android only)
+         ============================================================ */
+      const APP_PROMO_KEY = "vietaa:appPromo:never";
+      const APP_PROMO_URL = "https://play.google.com/store/apps/details?id=dev.pages.vietaa";
+
+      function isAndroidNative() {
+        return !!(window.Capacitor || (window.androidBridge && window.androidBridge.isAndroid)) ||
+          /Android/.test(navigator.userAgent);
+      }
+
+      function showAppPromo() {
+        if (!el.appPromoModal) return;
+        if (localStorage.getItem(APP_PROMO_KEY) === "true") return;
+        if (!isAndroidNative()) return;
+
+        const L = t().appPromo || {};
+        if (el.appPromoTitle) el.appPromoTitle.textContent = L.title || "Get the official app";
+        if (el.appPromoBody) el.appPromoBody.textContent = L.body || "Enjoy Vietaa on your Android device.";
+        if (el.btnAppPromoCta) {
+          el.btnAppPromoCta.href = APP_PROMO_URL;
+          el.btnAppPromoCta.textContent = L.cta || "Open Google Play";
+        }
+        if (el.appPromoNeverLbl) el.appPromoNeverLbl.textContent = L.never || "Never show again";
+        if (el.btnAppPromoClose) el.btnAppPromoClose.textContent = L.close || "Maybe later";
+        el.appPromoNever.checked = false;
+
+        el.appPromoModal.classList.add("open");
+        el.backdrop.classList.add("open");
+        el.body.classList.add("scroll-locked");
+        activeDrawerId = "app-promo-modal";
+        pauseAutoAdvance();
+      }
+
+      function hideAppPromo() {
+        if (!el.appPromoModal) return;
+        el.appPromoModal.classList.remove("open");
+        el.backdrop.classList.remove("open");
+        el.body.classList.remove("scroll-locked");
+        if (el.btnAppPromoClose) el.btnAppPromoClose.setAttribute("aria-expanded", "false");
+        activeDrawerId = null;
+        resumeAutoAdvance();
+      }
+
+      /* ============================================================
+         CHANGELOG SYSTEM
+         ============================================================ */
+      const CHANGELOG_KEY = "vietaa:lastSeenVersion";
+      const APP_VERSION = "2.7";
+      let changelogData = null;
+
+      async function loadChangelog() {
+        try {
+          const res = await fetch("changelog.json", { cache: "no-cache" });
+          if (!res.ok) return null;
+          return await res.json();
+        } catch (err) {
+          console.warn("[vietaa] changelog load failed:", err);
+          return null;
+        }
+      }
+
+      function parseVersion(v) {
+        return String(v || "0").split(".").map(Number);
+      }
+
+      function versionGreater(a, b) {
+        const pa = parseVersion(a);
+        const pb = parseVersion(b);
+        const len = Math.max(pa.length, pb.length);
+        for (let i = 0; i < len; i++) {
+          const x = pa[i] || 0;
+          const y = pb[i] || 0;
+          if (x > y) return true;
+          if (x < y) return false;
+        }
+        return false;
+      }
+
+      function getNewVersions(sinceVersion, versions) {
+        if (!versions || !versions.length) return [];
+        return versions.filter((v) => versionGreater(v.version, sinceVersion));
+      }
+
+      function renderChangelog(newVersions) {
+        const L = t().changelog || {};
+        if (!el.changelogBody) return;
+        if (!newVersions || newVersions.length === 0) {
+          el.changelogBody.innerHTML = `<p style="color:var(--ink-secondary);font-size:0.88rem;">No hay novedades disponibles.</p>`;
+          return;
+        }
+
+        const sorted = [...newVersions].sort((a, b) => versionGreater(b.version, a.version) ? 1 : -1);
+
+        const html = sorted.map((ver) => {
+          const fixes = (ver.bugFixes || []).map((f) => `<li>${f}</li>`).join("");
+          const impr = (ver.improvements || []).map((i) => `<li>${i}</li>`).join("");
+          return `
+            <section class="changelog-version" style="margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--glass-border);">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;">
+                <span style="font-weight:600;font-size:0.9rem;color:var(--ink);">v${ver.version}</span>
+                <span style="font-size:0.72rem;color:var(--ink-tertiary);">${ver.date || ""}</span>
+              </div>
+              ${fixes ? `<div style="margin-bottom:8px;"><span style="display:block;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink-tertiary);margin-bottom:4px;">${L.bugFixes || "Bug fixes"}</span><ul style="margin:0;padding-left:16px;color:var(--ink-secondary);font-size:0.85rem;line-height:1.5;">${fixes}</ul></div>` : ""}
+              ${impr ? `<div style="margin-bottom:8px;"><span style="display:block;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink-tertiary);margin-bottom:4px;">${L.improvements || "Improvements"}</span><ul style="margin:0;padding-left:16px;color:var(--ink-secondary);font-size:0.85rem;line-height:1.5;">${impr}</ul></div>` : ""}
+            </section>
+          `;
+        }).join("");
+
+        el.changelogBody.innerHTML = html;
+      }
+
+      async function checkChangelog() {
+        changelogData = await loadChangelog();
+        if (!changelogData) return;
+
+        const lastSeen = localStorage.getItem(CHANGELOG_KEY);
+        const newVersions = getNewVersions(lastSeen || "0", changelogData.versions);
+
+        if (newVersions.length > 0) {
+          renderChangelog(newVersions);
+          if (el.changelogModal) {
+            const L = t().changelog || {};
+            if (el.changelogTitle) el.changelogTitle.textContent = L.title || "What's new";
+            if (el.btnChangelogClose) el.btnChangelogClose.textContent = L.close || "Continue";
+            el.changelogModal.classList.add("open");
+            el.backdrop.classList.add("open");
+            el.body.classList.add("scroll-locked");
+            activeDrawerId = "changelog-modal";
+            pauseAutoAdvance();
+          }
+        }
+
+        localStorage.setItem(CHANGELOG_KEY, APP_VERSION);
+      }
+
+      function hideChangelog() {
+        if (!el.changelogModal) return;
+        el.changelogModal.classList.remove("open");
+        el.backdrop.classList.remove("open");
+        el.body.classList.remove("scroll-locked");
+        if (el.btnChangelogClose) el.btnChangelogClose.setAttribute("aria-expanded", "false");
+        activeDrawerId = null;
+        resumeAutoAdvance();
       }
 
       /* ============================================================
@@ -1832,7 +1991,7 @@
       }
 
       function closeAllDrawers() {
-        [el.historyDrawer, el.settingsDrawer, el.updateModal].forEach((d) => {
+        [el.historyDrawer, el.settingsDrawer, el.updateModal, el.appPromoModal, el.changelogModal].forEach((d) => {
           if (d) d.classList.remove("open");
           if (d) d.style.transform = "";
         });
@@ -2164,6 +2323,27 @@
           await applyUpdate();
         });
       }
+
+      // --- App Promo modal ---
+      if (el.btnCloseAppPromo) el.btnCloseAppPromo.addEventListener("click", hideAppPromo);
+      if (el.btnAppPromoClose) el.btnAppPromoClose.addEventListener("click", () => {
+        hideAppPromo();
+        if (el.appPromoNever && el.appPromoNever.checked) {
+          localStorage.setItem(APP_PROMO_KEY, "true");
+        }
+      });
+      if (el.appPromoNever) {
+        el.appPromoNever.addEventListener("change", () => {
+          if (el.appPromoNever.checked) {
+            localStorage.setItem(APP_PROMO_KEY, "true");
+          }
+        });
+      }
+
+      // --- Changelog modal ---
+      if (el.btnCloseChangelog) el.btnCloseChangelog.addEventListener("click", hideChangelog);
+      if (el.btnChangelogClose) el.btnChangelogClose.addEventListener("click", hideChangelog);
+
       // Close update modal on Escape via the global keydown handler (activeDrawerId check)
 
       // Custom Animated FAQ Accordion
@@ -2268,6 +2448,12 @@
 
         // Check for a newer web version on vietaa.pages.dev (non-blocking)
         checkForUpdate();
+
+        // Show changelog for versions newer than last seen
+        checkChangelog();
+
+        // Show Android app promo modal if applicable
+        showAppPromo();
 
         // Ensure floating segmented pill positions settle cleanly after fonts load
         if (document.fonts && document.fonts.ready) {

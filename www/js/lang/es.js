@@ -128,5 +128,18 @@ window.__I18N_ES = {
     checking: "Buscando actualizaciones...",
     upToDate: "Ya tienes la última versión",
     failed: "No se pudo buscar actualizaciones. Inténtalo de nuevo más tarde."
+  },
+  appPromo: {
+    title: "Consigue la app oficial",
+    body: "Disfruta de Vietaa en tu dispositivo Android. Descárgala desde Google Play:",
+    cta: "Abrir Google Play",
+    never: "No volver a mostrar",
+    close: "Quizá después"
+  },
+  changelog: {
+    title: "Novedades",
+    bugFixes: "Correcciones",
+    improvements: "Mejoras",
+    close: "Continuar"
   }
 };

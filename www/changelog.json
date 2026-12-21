@@ -1,0 +1,41 @@
+{
+  "currentVersion": "2.7",
+  "versions": [
+    {
+      "version": "2.7",
+      "date": "2026-12-21",
+      "bugFixes": [
+        "Fixed built-in math keypad appearing on desktop with small windows; keypad now only shows on touch devices in Auto mode",
+        "Fixed drawer swipe gesture blocking on desktop viewports"
+      ],
+      "improvements": [
+        "Added changelog screen shown after app updates",
+        "Added prompt to install the official Android app from Google Play"
+      ]
+    },
+    {
+      "version": "2.6",
+      "date": "2026-12-15",
+      "bugFixes": [
+        "Fixed history export JSON failing on private browsing mode",
+        "Fixed parabola graph not rendering on dark theme switch"
+      ],
+      "improvements": [
+        "Added auto-advance delay setting (0.8s to 3.0s)",
+        "Improved virtual keyboard responsiveness on mobile"
+      ]
+    },
+    {
+      "version": "2.5",
+      "date": "2026-12-01",
+      "bugFixes": [
+        "Fixed streak counter not persisting across sessions",
+        "Fixed equation replay after app restart"
+      ],
+      "improvements": [
+        "Added dark/light/system theme support",
+        "Added keyboard shortcuts (H, S, R, Space, Tab, Enter)"
+      ]
+    }
+  ]
+}
