@@ -19,7 +19,7 @@ window.__I18N_ES = {
     shareFallback: "No se puede compartir directamente desde este navegador. Guarda la imagen para compartirla.",
     shareError: "No se pudo compartir. Puedes guardar la imagen en su lugar.",
     imageError: "No se pudo generar la imagen. Inténtalo de nuevo.",
-    message: (n) => `Llevo ${n} ${n === 1 ? "día" : "días"} seguidos resolviendo ecuaciones en Vietaa. ¿Puedes superarme?`
+    message: (n) => `Llevo ${n} ${n === 1 ? "día" : "días"} seguidos resolviendo ecuaciones en Vietaa. ¿Puedes superarme? vietaa.pages.dev`
   },
   historyBtn: "Historial",
   settingsAria: "Ajustes",

@@ -19,7 +19,7 @@ window.__I18N_EN = {
     shareFallback: "This browser can't share directly. Save the image to share it.",
     shareError: "Couldn't share. You can save the image instead.",
     imageError: "Couldn't generate the image. Please try again.",
-    message: (n) => `I'm on a ${n}-day streak solving equations in Vietaa. Can you beat me?`
+    message: (n) => `I'm on a ${n}-day streak solving equations in Vietaa. Can you beat me? vietaa.pages.dev`
   },
   historyBtn: "History",
   settingsAria: "Settings",
