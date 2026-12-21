@@ -179,7 +179,7 @@
       background: var(--scrollbar-thumb-hover);
     }
 
-    button, input {
+    button, input, label, select, textarea, [role="button"], [role="switch"], [role="checkbox"], [role="tab"], [role="menuitem"] {
       font-family: inherit;
       color: inherit;
       background: none;
@@ -190,6 +190,19 @@
 
     button {
       cursor: pointer;
+    }
+
+    /* Prevent WebView tap highlight / blue selection box on Android for all interactive elements */
+    * {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+    }
+
+    button, input, label, select, textarea, [role="button"], [role="switch"], [role="checkbox"], [role="tab"], [role="menuitem"], .seg-btn, .switch, .kp-key, .glass-btn, .btn-subtle, .btn-primary, .btn-mini, .accordion-trigger {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
     button:focus-visible,
