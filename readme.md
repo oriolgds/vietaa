@@ -142,7 +142,7 @@ Opening **Stats** (or tapping the live telemetry bar under the trainer card) rev
 
 | Mode | Behavior |
 | :--- | :--- |
-| `Auto` *(default)* | Uses the frosted built-in keypad on coarse-pointer devices or viewports $\le 768\text{ px}$, native input otherwise. |
+| `Auto` *(default)* | Uses the frosted built-in keypad on coarse-pointer (touch) devices only; native keyboard input on desktop/fine-pointer devices. |
 | `Built-in` | Always renders the custom mathematical keypad with virtual caret. |
 | `Native` | Uses standard keyboard input with per-well `±` sign toggles. |
 

@@ -666,7 +666,7 @@
         if (mode === "on") return true;
         if (mode === "off") return false;
         const coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
-        return coarse || window.innerWidth <= 768;
+        return coarse;
       }
 
       function applyKeypadMode() {
