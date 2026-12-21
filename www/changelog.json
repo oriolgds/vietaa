@@ -1,6 +1,17 @@
 {
-  "currentVersion": "1.4",
+  "currentVersion": "1.5",
   "versions": [
+    {
+      "version": "1.5",
+      "date": "2026-12-21",
+      "bugFixes": [
+        "Removed update button from web (vietta.pages.dev) — it only applies to native builds",
+        "Changelog no longer shown on first visit; it only appears when a new version is released after your last visit"
+      ],
+      "improvements": [
+        "Updated version to 1.5 across web, Android, and iOS builds"
+      ]
+    },
     {
       "version": "1.4",
       "date": "2026-12-21",

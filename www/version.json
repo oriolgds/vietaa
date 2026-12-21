@@ -1,5 +1,5 @@
 {
-  "version": "1.4",
+  "version": "1.5",
   "htmlUrl": "https://vietaa.pages.dev/index.html",
   "note": "Bump this version whenever you publish a new web build to vietaa.pages.dev. The app compares this against the cached version and shows an update button when it differs."
 }

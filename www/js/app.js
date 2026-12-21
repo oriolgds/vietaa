@@ -108,6 +108,8 @@
       }
 
       async function checkForUpdate() {
+        // Update button/modal only make sense on native builds; skip on web
+        if (!window.Capacitor) return;
         if (updateChecking) return;
         updateChecking = true;
 
@@ -855,7 +857,7 @@
          CHANGELOG SYSTEM
          ============================================================ */
       const CHANGELOG_KEY = "vietaa:lastSeenVersion";
-      const APP_VERSION = "2.7";
+      const APP_VERSION = "1.5";
       let changelogData = null;
 
       async function loadChangelog() {
@@ -924,7 +926,12 @@
         if (!changelogData) return;
 
         const lastSeen = localStorage.getItem(CHANGELOG_KEY);
-        const newVersions = getNewVersions(lastSeen || "0", changelogData.versions);
+        if (!lastSeen) {
+          // First visit — record current version but don't show the changelog
+          localStorage.setItem(CHANGELOG_KEY, APP_VERSION);
+          return;
+        }
+        const newVersions = getNewVersions(lastSeen, changelogData.versions);
 
         if (newVersions.length > 0) {
           renderChangelog(newVersions);
