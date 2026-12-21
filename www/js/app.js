@@ -422,6 +422,7 @@
         autoFill: document.getElementById("auto-progress-fill"),
         streakPill: document.getElementById("streak-pill"),
         streakOdo: document.getElementById("streak-odometer"),
+        streakFlame: document.getElementById("streak-flame"),
         lblStreakPrefix: document.getElementById("lbl-streak-prefix"),
         btnHistory: document.getElementById("btn-history"),
         lblHistoryBtn: document.getElementById("lbl-history-btn"),
@@ -1543,13 +1544,96 @@
         loadEquation(generateEquation(), true, "", "", 0);
       }
 
+      function triggerFlameIgnite() {
+        if (!el.streakFlame || !el.streakPill) return;
+        const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (reduce) return;
+
+        // Flame animation
+        el.streakFlame.classList.remove("ignite");
+        void el.streakFlame.offsetWidth;
+        el.streakFlame.classList.add("ignite");
+
+        // Pill glow
+        el.streakPill.classList.remove("igniting");
+        void el.streakPill.offsetWidth;
+        el.streakPill.classList.add("igniting");
+
+        // Get flame position relative to viewport
+        const flameRect = el.streakFlame.getBoundingClientRect();
+        const centerX = flameRect.left + flameRect.width / 2;
+        const centerY = flameRect.top + flameRect.height / 2;
+
+        // Create shockwave rings
+        for (let i = 0; i < 2; i++) {
+          const ring = document.createElement("div");
+          ring.className = "flame-shockwave";
+          const size = 20 + i * 10;
+          ring.style.cssText = `
+            left: ${centerX - size / 2}px;
+            top: ${centerY - size / 2}px;
+            width: ${size}px;
+            height: ${size}px;
+            animation: shockwave-expand ${800 + i * 200}ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            animation-delay: ${i * 150}ms;
+          `;
+          document.body.appendChild(ring);
+          setTimeout(() => ring.remove(), 1200 + i * 200);
+        }
+
+        // Create ember particles
+        const emberCount = 12;
+        for (let i = 0; i < emberCount; i++) {
+          const ember = document.createElement("div");
+          ember.className = "flame-ember";
+          const angle = (Math.PI * 2 * i) / emberCount + (Math.random() - 0.5) * 0.5;
+          const dist = 30 + Math.random() * 50;
+          const dx = Math.cos(angle) * dist;
+          const dy = Math.sin(angle) * dist - 20 - Math.random() * 30;
+          const size = 2 + Math.random() * 3;
+          
+          ember.style.cssText = `
+            left: ${centerX - size / 2}px;
+            top: ${centerY - size / 2}px;
+            width: ${size}px;
+            height: ${size}px;
+          `;
+          document.body.appendChild(ember);
+          
+          ember.animate(
+            [
+              { transform: "translate3d(0, 0, 0) scale(1)", opacity: 1 },
+              { transform: `translate3d(${dx * 0.5}px, ${dy * 0.5}px, 0) scale(0.8)`, opacity: 0.8, offset: 0.5 },
+              { transform: `translate3d(${dx}px, ${dy}px, 0) scale(0.2)`, opacity: 0 }
+            ],
+            {
+              duration: 600 + Math.random() * 400,
+              easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+              fill: "forwards"
+            }
+          ).onfinish = () => ember.remove();
+        }
+
+        // Cleanup classes
+        setTimeout(() => {
+          el.streakFlame.classList.remove("ignite");
+          el.streakPill.classList.remove("igniting");
+        }, 1400);
+      }
+
       function recordDailyActivity() {
         const key = todayKey(0);
+        const isFirstOfDay = !state.stats.dailyActivity[key] || state.stats.dailyActivity[key] === 0;
         state.stats.dailyActivity[key] = (state.stats.dailyActivity[key] || 0) + 1;
         const newStreak = calculateDayStreak();
         state.stats.streak = newStreak;
         if (newStreak > state.stats.bestStreak) state.stats.bestStreak = newStreak;
         updateStreakOdometer(newStreak);
+        
+        // Trigger spectacular flame ignite animation on first solve of the day
+        if (isFirstOfDay) {
+          triggerFlameIgnite();
+        }
       }
 
       function pushHistory(entry) {
@@ -2490,6 +2574,9 @@
         }
         setTimeout(updateAllIndicators, 220);
       }
+
+      // Debug: expose flame ignite trigger globally for testing
+      window.triggerFlameIgnite = triggerFlameIgnite;
 
       init();
     })();

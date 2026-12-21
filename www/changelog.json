@@ -5,7 +5,9 @@
       "date": "2026-12-22",
       "bugFixes": [],
       "improvements": [
-        "Added streak functionality so that as Duolingo, you can keep track on how many days in streak have you solved at least one equation."
+        "Added streak functionality so that as Duolingo, you can keep track on how many days in streak have you solved at least one equation.",
+        "Added cool animations to the flame",
+        "Added a modal to share your streak with friends"
       ]
     },
     {
