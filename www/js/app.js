@@ -465,8 +465,7 @@
         appPromoBody: document.getElementById("app-promo-body"),
         btnCloseAppPromo: document.getElementById("btn-close-app-promo"),
         btnAppPromoCta: document.getElementById("btn-app-promo-cta"),
-        appPromoNever: document.getElementById("app-promo-never"),
-        appPromoNeverLbl: document.getElementById("app-promo-never-lbl"),
+        btnAppPromoNever: document.getElementById("btn-app-promo-never"),
         btnAppPromoClose: document.getElementById("btn-app-promo-close"),
         changelogModal: document.getElementById("changelog-modal"),
         changelogTitle: document.getElementById("changelog-title"),
@@ -832,9 +831,8 @@
           el.btnAppPromoCta.href = APP_PROMO_URL;
           el.btnAppPromoCta.textContent = L.cta || "Open Google Play";
         }
-        if (el.appPromoNeverLbl) el.appPromoNeverLbl.textContent = L.never || "Never show again";
+        if (el.btnAppPromoNever) el.btnAppPromoNever.textContent = L.never || "Never show again";
         if (el.btnAppPromoClose) el.btnAppPromoClose.textContent = L.close || "Maybe later";
-        el.appPromoNever.checked = false;
 
         el.appPromoModal.classList.add("open");
         el.backdrop.classList.add("open");
@@ -2349,19 +2347,11 @@
 
       // --- App Promo modal ---
       if (el.btnCloseAppPromo) el.btnCloseAppPromo.addEventListener("click", hideAppPromo);
-      if (el.btnAppPromoClose) el.btnAppPromoClose.addEventListener("click", () => {
+      if (el.btnAppPromoNever) el.btnAppPromoNever.addEventListener("click", () => {
+        localStorage.setItem(APP_PROMO_KEY, "true");
         hideAppPromo();
-        if (el.appPromoNever && el.appPromoNever.checked) {
-          localStorage.setItem(APP_PROMO_KEY, "true");
-        }
       });
-      if (el.appPromoNever) {
-        el.appPromoNever.addEventListener("change", () => {
-          if (el.appPromoNever.checked) {
-            localStorage.setItem(APP_PROMO_KEY, "true");
-          }
-        });
-      }
+      if (el.btnAppPromoClose) el.btnAppPromoClose.addEventListener("click", hideAppPromo);
 
       // --- Changelog modal ---
       if (el.btnCloseChangelog) el.btnCloseChangelog.addEventListener("click", hideChangelog);
