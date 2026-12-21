@@ -14,6 +14,7 @@
       const UPDATE_STORAGE_KEY = "vietaa:update:cachedVersion";
       const UPDATE_HTML_KEY = "vietaa:update:cachedHtml";
       const UPDATE_MANIFEST_URL = "https://vietaa.pages.dev/version.json";
+      const APP_SHARE_URL = document.querySelector('link[rel="canonical"]')?.href || window.location.href;
 
       const LEVEL_LIMITS = {
         easy: 9,
@@ -375,6 +376,8 @@
       let autoStartedAt = 0;
       let audioCtx = null;
       let lastRenderedStreak = state.stats.streak;
+      let streakShareCardBlob = null;
+      let streakShareCardCount = 0;
       let activeDrawerId = null;
       let isKeypadActive = false;
 
@@ -423,6 +426,16 @@
         streakPill: document.getElementById("streak-pill"),
         streakOdo: document.getElementById("streak-odometer"),
         streakFlame: document.getElementById("streak-flame"),
+        streakShareModal: document.getElementById("streak-share-modal"),
+        streakShareTitle: document.getElementById("streak-share-title"),
+        streakShareDescription: document.getElementById("streak-share-description"),
+        streakSharePreview: document.getElementById("streak-share-preview"),
+        streakShareStatus: document.getElementById("streak-share-status"),
+        btnCloseStreakShare: document.getElementById("btn-close-streak-share"),
+        btnShareStreak: document.getElementById("btn-share-streak"),
+        lblShareStreak: document.getElementById("lbl-share-streak"),
+        btnDownloadStreak: document.getElementById("btn-download-streak"),
+        lblDownloadStreak: document.getElementById("lbl-download-streak"),
         lblStreakPrefix: document.getElementById("lbl-streak-prefix"),
         btnHistory: document.getElementById("btn-history"),
         lblHistoryBtn: document.getElementById("lbl-history-btn"),
@@ -725,6 +738,13 @@
         if (descMeta) descMeta.setAttribute("content", L.docDesc);
 
         el.lblStreakPrefix.textContent = L.streak;
+        const share = L.streakShare;
+        el.streakShareTitle.textContent = share.title;
+        el.streakShareDescription.textContent = share.description;
+        el.btnCloseStreakShare.setAttribute("aria-label", share.close);
+        el.streakSharePreview.alt = share.alt(state.stats.streak);
+        el.btnShareStreak.querySelector("span").textContent = share.share;
+        el.btnDownloadStreak.querySelector("span").textContent = share.download;
         el.lblHistoryBtn.textContent = L.historyBtn;
         el.btnSettings.setAttribute("aria-label", L.settingsAria);
         el.lblHint.textContent = L.hint;
@@ -2107,8 +2127,198 @@
         pauseAutoAdvance();
       }
 
+      function fillRoundedRect(context, x, y, width, height, radius) {
+        traceRoundedRect(context, x, y, width, height, radius);
+        context.fill();
+      }
+
+      function traceRoundedRect(context, x, y, width, height, radius) {
+        context.beginPath();
+        context.moveTo(x + radius, y);
+        context.lineTo(x + width - radius, y);
+        context.quadraticCurveTo(x + width, y, x + width, y + radius);
+        context.lineTo(x + width, y + height - radius);
+        context.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+        context.lineTo(x + radius, y + height);
+        context.quadraticCurveTo(x, y + height, x, y + height - radius);
+        context.lineTo(x, y + radius);
+        context.quadraticCurveTo(x, y, x + radius, y);
+        context.closePath();
+      }
+
+      function createStreakShareCanvas(streak) {
+        const canvas = document.createElement("canvas");
+        canvas.width = 1080;
+        canvas.height = 1350;
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error("Canvas 2D context is unavailable");
+
+        const background = context.createLinearGradient(0, 0, 1080, 1350);
+        background.addColorStop(0, "#111522");
+        background.addColorStop(0.55, "#090b12");
+        background.addColorStop(1, "#17101a");
+        context.fillStyle = background;
+        context.fillRect(0, 0, canvas.width, canvas.height);
+
+        const halo = context.createRadialGradient(540, 500, 20, 540, 500, 520);
+        halo.addColorStop(0, "rgba(249, 115, 22, 0.18)");
+        halo.addColorStop(0.48, "rgba(239, 68, 68, 0.08)");
+        halo.addColorStop(1, "rgba(239, 68, 68, 0)");
+        context.fillStyle = halo;
+        context.fillRect(0, 0, canvas.width, canvas.height);
+
+        context.strokeStyle = "rgba(255, 255, 255, 0.08)";
+        context.lineWidth = 2;
+        traceRoundedRect(context, 34, 34, 1012, 1282, 42);
+        context.stroke();
+
+        const markSize = 112;
+        const brandGap = 26;
+        context.font = "600 68px Inter, Arial, sans-serif";
+        const brandNameWidth = context.measureText("Vietaa").width;
+        const brandLeft = (canvas.width - markSize - brandGap - brandNameWidth) / 2;
+        context.fillStyle = "rgba(255, 255, 255, 0.08)";
+        fillRoundedRect(context, brandLeft, 72, markSize, markSize, 30);
+        context.fillStyle = "#f4f6fb";
+        context.font = "italic 600 64px Georgia, serif";
+        context.textAlign = "center";
+        context.fillText("x²", brandLeft + markSize / 2, 148);
+        context.textAlign = "left";
+        context.font = "600 68px Inter, Arial, sans-serif";
+        context.fillText("Vietaa", brandLeft + markSize + brandGap, 148);
+
+        const L = t().streakShare;
+        context.textAlign = "center";
+        context.fillStyle = "rgba(255, 255, 255, 0.66)";
+        context.font = "600 27px Inter, Arial, sans-serif";
+        context.fillText(L.eyebrow, 540, 252);
+
+        const outerFlame = new Path2D("M12 2C12 2 8 6 8 10C8 10 6 8 6 10C6 10 4 14 4 17C4 20.5 7.5 22 12 22C16.5 22 20 20.5 20 17C20 14 18 10 18 10C18 10 16 12 16 12C16 12 14 8 14 6C14 6 12 2 12 2Z");
+        const innerFlame = new Path2D("M12 8C12 8 10 10 10 12C10 12 9 11 9 12C9 12 8 14 8 16C8 18 9.5 19 12 19C14.5 19 16 18 16 16C16 14 15 12 15 12C15 12 14 13 14 13C14 13 13 11 13 10C13 10 12 8 12 8Z");
+        const flameGradient = context.createRadialGradient(540, 485, 6, 540, 490, 190);
+        flameGradient.addColorStop(0, "#f97316");
+        flameGradient.addColorStop(0.58, "#f97316");
+        flameGradient.addColorStop(1, "#ef4444");
+
+        context.save();
+        context.translate(540, 490);
+        context.scale(16, 16);
+        context.translate(-12, -12);
+        context.shadowColor = "rgba(249, 115, 22, 0.6)";
+        context.shadowBlur = 70;
+        context.fillStyle = flameGradient;
+        context.fill(outerFlame);
+        context.shadowBlur = 0;
+        const coreGradient = context.createRadialGradient(12, 13, 0, 12, 13, 7);
+        coreGradient.addColorStop(0, "#fff1a8");
+        coreGradient.addColorStop(0.55, "#fbbf24");
+        coreGradient.addColorStop(1, "#f97316");
+        context.fillStyle = coreGradient;
+        context.fill(innerFlame);
+        context.restore();
+
+        context.fillStyle = "#fbbf24";
+        [[508, 315, 5], [566, 350, 4], [548, 292, 3]].forEach(([x, y, radius]) => {
+          context.beginPath();
+          context.arc(x, y, radius, 0, Math.PI * 2);
+          context.fill();
+        });
+
+        const numberGradient = context.createLinearGradient(350, 750, 730, 925);
+        numberGradient.addColorStop(0, "#fff1a8");
+        numberGradient.addColorStop(0.55, "#fbbf24");
+        numberGradient.addColorStop(1, "#f97316");
+        context.fillStyle = numberGradient;
+        context.font = "700 250px Inter, Arial, sans-serif";
+        context.textAlign = "center";
+        context.fillText(new Intl.NumberFormat(state.settings.lang).format(streak), 540, 900, 800);
+        context.fillStyle = "rgba(255, 255, 255, 0.78)";
+        context.font = "500 40px Inter, Arial, sans-serif";
+        context.fillText(L.days(streak), 540, 966);
+
+        context.fillStyle = "#f4f6fb";
+        context.font = "500 38px Inter, Arial, sans-serif";
+        context.fillText(L.tagline, 540, 1130);
+        context.fillStyle = "rgba(255, 255, 255, 0.46)";
+        context.font = "500 26px Inter, Arial, sans-serif";
+        context.fillText("vietaa.pages.dev", 540, 1255);
+        return canvas;
+      }
+
+      async function prepareStreakShareCard() {
+        const L = t().streakShare;
+        el.btnShareStreak.disabled = true;
+        el.btnDownloadStreak.disabled = true;
+        el.streakShareStatus.textContent = L.preparing;
+        streakShareCardBlob = null;
+        streakShareCardCount = Math.max(0, Math.floor(Number(state.stats.streak) || 0));
+        el.streakSharePreview.alt = L.alt(streakShareCardCount);
+
+        try {
+          const canvas = createStreakShareCanvas(streakShareCardCount);
+          el.streakSharePreview.src = canvas.toDataURL("image/png");
+          streakShareCardBlob = await new Promise((resolve, reject) => {
+            canvas.toBlob((blob) => {
+              if (blob) resolve(blob);
+              else reject(new Error("Canvas could not create a PNG blob"));
+            }, "image/png");
+          });
+          el.btnShareStreak.disabled = false;
+          el.btnDownloadStreak.disabled = false;
+          el.streakShareStatus.textContent = L.ready;
+        } catch (err) {
+          console.error("[vietaa] streak card generation failed:", err);
+          el.streakShareStatus.textContent = L.imageError;
+        }
+      }
+
+      function downloadStreakShareCard() {
+        if (!streakShareCardBlob) return;
+        try {
+          const url = URL.createObjectURL(streakShareCardBlob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = `vietaa-streak-${streakShareCardCount}.png`;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          el.streakShareStatus.textContent = t().streakShare.downloaded;
+        } catch (err) {
+          console.error("[vietaa] streak card download failed:", err);
+          el.streakShareStatus.textContent = t().streakShare.imageError;
+        }
+      }
+
+      async function shareStreakCard() {
+        if (!streakShareCardBlob) return;
+        const L = t().streakShare;
+        const shareText = L.message(streakShareCardCount);
+
+        if (!navigator.share) {
+          el.streakShareStatus.textContent = L.shareFallback;
+          return;
+        }
+
+        try {
+          const file = typeof File === "function"
+            ? new File([streakShareCardBlob], `vietaa-streak-${streakShareCardCount}.png`, { type: "image/png" })
+            : null;
+          if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: L.title, text: shareText });
+          } else {
+            await navigator.share({ title: L.title, text: shareText, url: APP_SHARE_URL });
+          }
+          el.streakShareStatus.textContent = L.shared;
+        } catch (err) {
+          if (err.name === "AbortError") return;
+          console.error("[vietaa] streak share failed:", err);
+          el.streakShareStatus.textContent = L.shareError;
+        }
+      }
+
       function closeAllDrawers() {
-        [el.historyDrawer, el.settingsDrawer, el.updateModal, el.appPromoModal, el.changelogModal].forEach((d) => {
+        [el.historyDrawer, el.settingsDrawer, el.streakShareModal, el.updateModal, el.appPromoModal, el.changelogModal].forEach((d) => {
           if (d) d.classList.remove("open");
           if (d) d.style.transform = "";
         });
@@ -2116,6 +2326,7 @@
         el.body.classList.remove("scroll-locked");
         el.btnHistory.setAttribute("aria-expanded", "false");
         el.btnSettings.setAttribute("aria-expanded", "false");
+        el.streakPill.setAttribute("aria-expanded", "false");
         if (el.btnUpdate) el.btnUpdate.setAttribute("aria-expanded", "false");
         activeDrawerId = null;
         if (confirmingClear) {
@@ -2405,6 +2616,10 @@
       });
 
       // Drawers
+      el.streakPill.addEventListener("click", () => {
+        openDrawer(el.streakShareModal, el.streakPill);
+        prepareStreakShareCard();
+      });
       el.btnHistory.addEventListener("click", () => {
         renderHistory();
         renderClearControls();
@@ -2416,6 +2631,9 @@
       });
       el.btnCloseHistory.addEventListener("click", closeAllDrawers);
       el.btnCloseSettings.addEventListener("click", closeAllDrawers);
+      el.btnCloseStreakShare.addEventListener("click", closeAllDrawers);
+      el.btnShareStreak.addEventListener("click", shareStreakCard);
+      el.btnDownloadStreak.addEventListener("click", downloadStreakShareCard);
       el.backdrop.addEventListener("click", closeAllDrawers);
       el.btnExport.addEventListener("click", exportHistoryJSON);
 
