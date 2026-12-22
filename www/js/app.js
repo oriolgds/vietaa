@@ -2529,6 +2529,20 @@
         if (permission !== "granted") throw new Error(t().reminders.permissionDenied);
 
         const registration = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
+        // register() resolves while the worker may still be installing;
+        // pushManager.subscribe() requires an active service worker.
+        if (!registration.active) {
+          const worker = registration.installing || registration.waiting;
+          if (!worker) throw new Error(t().reminders.syncFailed);
+          await new Promise((resolve, reject) => {
+            const onStateChange = () => {
+              if (worker.state === "activated") resolve();
+              else if (worker.state === "redundant") reject(new Error(t().reminders.syncFailed));
+            };
+            worker.addEventListener("statechange", onStateChange);
+            onStateChange();
+          });
+        }
         let subscription = await registration.pushManager.getSubscription();
         if (!subscription) {
           subscription = await registration.pushManager.subscribe({
