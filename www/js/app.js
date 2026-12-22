@@ -8,6 +8,8 @@
          ============================================================ */
       const STORAGE_KEY = "vietaa:state:v2";
       const LEGACY_KEY = "vieta_infinite_state_v2";
+      const REMINDER_SUBSCRIPTION_KEY = "vietaa:reminders:subscriptionId";
+      const REMINDER_API_BASE = "/api/reminders";
       const MINUS = "\u2212";
 
       /* --- Update system constants --- */
@@ -67,7 +69,9 @@
             sound: false,
             customKeypad: "auto",
             theme: "system",
-            lang: "es"
+            lang: "es",
+            remindersEnabled: false,
+            reminderPromptDismissed: false
           },
           active: null,
           eqCounter: 0
@@ -232,7 +236,9 @@
           sound: typeof rs.sound === "boolean" ? rs.sound : def.settings.sound,
           customKeypad: validKp.includes(rs.customKeypad) ? rs.customKeypad : def.settings.customKeypad,
           theme: validThemes.includes(rs.theme) ? rs.theme : def.settings.theme,
-          lang: rs.lang === "en" ? "en" : "es"
+          lang: rs.lang === "en" ? "en" : "es",
+          remindersEnabled: typeof rs.remindersEnabled === "boolean" ? rs.remindersEnabled : false,
+          reminderPromptDismissed: typeof rs.reminderPromptDismissed === "boolean" ? rs.reminderPromptDismissed : false
         };
 
         const st = raw.stats && typeof raw.stats === "object" ? raw.stats : {};
@@ -380,6 +386,10 @@
       let streakShareCardCount = 0;
       let activeDrawerId = null;
       let isKeypadActive = false;
+      let reminderPublicKey = null;
+      let reminderStatusMessage = "";
+      let reminderCountdownInterval = null;
+      let lastReminderFunctionSignature = "";
 
       /* Seed recentPairs from stored history */
       for (const h of state.history.slice(0, 20)) {
@@ -446,6 +456,19 @@
         settingsDrawer: document.getElementById("settings-drawer"),
         btnCloseHistory: document.getElementById("btn-close-history"),
         btnCloseSettings: document.getElementById("btn-close-settings"),
+        reminderModal: document.getElementById("reminder-modal"),
+        reminderArt: document.querySelector(".reminder-art"),
+        reminderCountdown: document.getElementById("reminder-countdown"),
+        btnCloseReminder: document.getElementById("btn-close-reminder"),
+        btnReminderSettings: document.getElementById("btn-reminder-settings"),
+        btnReminderEnable: document.getElementById("btn-reminder-enable"),
+        btnReminderLater: document.getElementById("btn-reminder-later"),
+        reminderTitle: document.getElementById("reminder-title"),
+        reminderDescription: document.getElementById("reminder-description"),
+        reminderBody: document.getElementById("reminder-body"),
+        reminderPermissionNote: document.getElementById("reminder-permission-note"),
+        reminderSettingsStatus: document.getElementById("reminder-settings-status"),
+        reminderModalStatus: document.getElementById("reminder-modal-status"),
         mSolved: document.getElementById("m-solved"),
         mFirst: document.getElementById("m-first"),
         mBest: document.getElementById("m-best"),
@@ -814,6 +837,17 @@
         document.getElementById("kp-auto").textContent = L.kpAuto;
         document.getElementById("kp-on").textContent = L.kpOn;
         document.getElementById("kp-off").textContent = L.kpOff;
+        const reminders = L.reminders;
+        document.getElementById("sec-reminders").textContent = reminders.section;
+        document.getElementById("lbl-reminder-setting").textContent = reminders.label;
+        document.getElementById("desc-reminder-setting").textContent = reminders.description;
+        el.reminderTitle.textContent = reminders.title;
+        el.reminderDescription.textContent = reminders.subtitle;
+        el.reminderBody.textContent = reminders.body;
+        el.reminderPermissionNote.textContent = reminders.permissionNote;
+        el.btnCloseReminder.setAttribute("aria-label", reminders.close);
+        el.btnReminderLater.textContent = reminders.later;
+        updateReminderControls();
 
         // Reference & FAQ
         document.getElementById("ref-eyebrow").textContent = L.refEyebrow;
@@ -1759,6 +1793,12 @@
           });
 
           saveState();
+          if (state.settings.remindersEnabled) {
+            syncReminderState().catch((err) => {
+              console.error("[vietaa] daily reminder sync failed:", err);
+              setReminderStatus(err.message || t().reminders.syncFailed);
+            });
+          }
           scheduleAutoAdvance();
         } else {
           el.stageCard.classList.add("state-wrong");
@@ -2318,7 +2358,16 @@
       }
 
       function closeAllDrawers() {
-        [el.historyDrawer, el.settingsDrawer, el.streakShareModal, el.updateModal, el.appPromoModal, el.changelogModal].forEach((d) => {
+        const closingReminderPrompt = activeDrawerId === "reminder-modal" && !state.settings.remindersEnabled;
+        if (activeDrawerId === "reminder-modal" && reminderCountdownInterval !== null) {
+          clearInterval(reminderCountdownInterval);
+          reminderCountdownInterval = null;
+        }
+        if (closingReminderPrompt) {
+          state.settings.reminderPromptDismissed = true;
+          saveState();
+        }
+        [el.historyDrawer, el.settingsDrawer, el.reminderModal, el.streakShareModal, el.updateModal, el.appPromoModal, el.changelogModal].forEach((d) => {
           if (d) d.classList.remove("open");
           if (d) d.style.transform = "";
         });
@@ -2332,6 +2381,9 @@
         if (confirmingClear) {
           confirmingClear = false;
           renderClearControls();
+        }
+        if (!state.settings.reminderPromptDismissed && !state.settings.remindersEnabled) {
+          setTimeout(maybePromptForReminders, 0);
         }
       }
 
@@ -2388,6 +2440,358 @@
         syncSegmented(el.langSeg, s.lang, "langVal");
         syncSegmented(el.keypadSeg, s.customKeypad, "kpMode");
         syncSegmented(el.filterSeg, historyFilter, "filter");
+        updateReminderControls();
+      }
+
+      function updateReminderControls() {
+        const L = t().reminders;
+        el.btnReminderSettings.textContent = state.settings.remindersEnabled ? L.disable : L.enable;
+        el.btnReminderEnable.textContent = L.enable;
+        const status = reminderStatusMessage || (state.settings.remindersEnabled ? L.enabled : L.disabled);
+        el.reminderSettingsStatus.textContent = status;
+        el.reminderModalStatus.textContent = reminderStatusMessage;
+      }
+
+      function setReminderStatus(message) {
+        reminderStatusMessage = message;
+        updateReminderControls();
+      }
+
+      function isNativeApp() {
+        return Boolean(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+      }
+
+      function isWebPushSupported() {
+        return Boolean(window.isSecureContext && "Notification" in window && "serviceWorker" in navigator && "PushManager" in window);
+      }
+
+      function reminderTodaySolved() {
+        return Number(state.stats.dailyActivity[todayKey()]) > 0;
+      }
+
+      async function reminderApiRequest(path, method = "GET", body = null) {
+        const response = await fetch(`${REMINDER_API_BASE}/${path}`, {
+          method,
+          headers: body ? { "Content-Type": "application/json" } : undefined,
+          body: body ? JSON.stringify(body) : undefined
+        });
+        if (!response.ok && [403, 404, 503].includes(response.status)) {
+          throw new Error(t().reminders.webUnavailable);
+        }
+        const responseText = await response.text();
+        let payload = null;
+        if (responseText) {
+          try {
+            payload = JSON.parse(responseText);
+          } catch {
+            throw new Error("The reminder service returned an invalid response.");
+          }
+        }
+        if (!response.ok) {
+          throw new Error(payload && payload.error ? payload.error : `${t().reminders.syncFailed} (${response.status})`);
+        }
+        return payload;
+      }
+
+      async function loadReminderConfig() {
+        if (reminderPublicKey) return;
+        if (isNativeApp() || !isWebPushSupported()) return;
+        try {
+          const config = await reminderApiRequest("config");
+          if (!config || typeof config.publicKey !== "string" || !config.publicKey) {
+            throw new Error(t().reminders.webUnavailable);
+          }
+          reminderPublicKey = config.publicKey;
+        } catch (err) {
+          console.warn("[vietaa] web reminder config unavailable:", err);
+        }
+      }
+
+      function base64UrlToBytes(value) {
+        const padding = "=".repeat((4 - (value.length % 4)) % 4);
+        const normalized = (value + padding).replace(/-/g, "+").replace(/_/g, "/");
+        const binary = atob(normalized);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        return bytes;
+      }
+
+      async function saveWebPushSubscription(requestPermission) {
+        if (!window.isSecureContext || !("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+          throw new Error(t().reminders.unsupported);
+        }
+        if (!reminderPublicKey) throw new Error(t().reminders.webUnavailable);
+
+        let permission = Notification.permission;
+        if (permission === "default" && requestPermission) {
+          permission = await Notification.requestPermission();
+        }
+        if (permission !== "granted") throw new Error(t().reminders.permissionDenied);
+
+        const registration = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
+        let subscription = await registration.pushManager.getSubscription();
+        if (!subscription) {
+          subscription = await registration.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: base64UrlToBytes(reminderPublicKey)
+          });
+        }
+
+        const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+        const result = await reminderApiRequest("subscribe", "POST", {
+          subscription: subscription.toJSON(),
+          timezone,
+          language: state.settings.lang,
+          solvedToday: reminderTodaySolved()
+        });
+        if (!result || typeof result.id !== "string" || !result.id) {
+          throw new Error(t().reminders.syncFailed);
+        }
+        localStorage.setItem(REMINDER_SUBSCRIPTION_KEY, result.id);
+        return { registration, subscription, id: result.id };
+      }
+
+      function getNativeLocalNotifications() {
+        if (!isNativeApp() || typeof window.Capacitor.registerPlugin !== "function") return null;
+        return window.Capacitor.registerPlugin("LocalNotifications");
+      }
+
+      async function scheduleNativeReminder(enable, requestPermission = false) {
+        const plugin = getNativeLocalNotifications();
+        if (!plugin) throw new Error(t().reminders.unsupported);
+
+        if (!enable) {
+          await plugin.cancel({ notifications: [{ id: 2100 }] });
+          return;
+        }
+
+        let permissions = await plugin.checkPermissions();
+        if (permissions.display !== "granted" && requestPermission) {
+          permissions = await plugin.requestPermissions();
+        }
+        if (permissions.display !== "granted") throw new Error(t().reminders.permissionDenied);
+
+        if (window.Capacitor.getPlatform() === "android") {
+          await plugin.createChannel({
+            id: "daily-reminders",
+            name: t().reminders.channel,
+            description: t().reminders.description,
+            importance: 5,
+            visibility: 1,
+            vibration: true,
+            lights: true,
+            lightColor: "#ef4444"
+          });
+        }
+
+        await plugin.cancel({ notifications: [{ id: 2100 }] });
+        const at = new Date();
+        at.setHours(21, 0, 0, 0);
+        if (reminderTodaySolved() || at.getTime() <= Date.now()) at.setDate(at.getDate() + 1);
+        await plugin.schedule({
+          notifications: [{
+            id: 2100,
+            title: t().reminders.notificationTitle,
+            body: t().reminders.notificationBody,
+            schedule: { at, repeats: true },
+            isExactNotification: false,
+            channelId: "daily-reminders",
+            iconColor: "#ef4444",
+            extra: { url: "/" }
+          }]
+        });
+      }
+
+      async function removeWebReminderSubscription() {
+        const id = localStorage.getItem(REMINDER_SUBSCRIPTION_KEY);
+        if (!id) return;
+        await reminderApiRequest("subscription", "DELETE", { id });
+        localStorage.removeItem(REMINDER_SUBSCRIPTION_KEY);
+        if ("serviceWorker" in navigator) {
+          const registration = await navigator.serviceWorker.getRegistration("/");
+          const subscription = registration && await registration.pushManager.getSubscription();
+          if (subscription) await subscription.unsubscribe();
+        }
+      }
+
+      async function syncReminderState() {
+        if (isNativeApp()) {
+          await scheduleNativeReminder(state.settings.remindersEnabled);
+          setReminderStatus(state.settings.remindersEnabled ? t().reminders.enabled : t().reminders.disabled);
+          return;
+        }
+        if (!state.settings.remindersEnabled) {
+          await removeWebReminderSubscription();
+          setReminderStatus(t().reminders.disabled);
+          return;
+        }
+        if (!("Notification" in window)) throw new Error(t().reminders.unsupported);
+        if (Notification.permission !== "granted") throw new Error(t().reminders.permissionDenied);
+        const { id } = await saveWebPushSubscription(false);
+        await reminderApiRequest("activity", "POST", { id, solvedToday: reminderTodaySolved() });
+        setReminderStatus(t().reminders.enabled);
+      }
+
+      async function enableReminders() {
+        el.btnReminderEnable.disabled = true;
+        try {
+          if (isNativeApp()) {
+            await scheduleNativeReminder(true, true);
+          } else {
+            await saveWebPushSubscription(true);
+          }
+          state.settings.remindersEnabled = true;
+          state.settings.reminderPromptDismissed = true;
+          saveState();
+          setReminderStatus(t().reminders.enabled);
+          closeAllDrawers();
+        } catch (err) {
+          state.settings.reminderPromptDismissed = true;
+          saveState();
+          console.error("[vietaa] enabling reminders failed:", err);
+          setReminderStatus(err.message || t().reminders.syncFailed);
+        } finally {
+          el.btnReminderEnable.disabled = false;
+        }
+      }
+
+      async function disableReminders() {
+        state.settings.remindersEnabled = false;
+        saveState();
+        try {
+          await syncReminderState();
+        } catch (err) {
+          console.error("[vietaa] disabling reminders failed:", err);
+          setReminderStatus(err.message || t().reminders.syncFailed);
+        }
+      }
+
+      function randomizeReminderGraph() {
+        if (!el.reminderArt) return;
+        const curves = Array.from(el.reminderArt.querySelectorAll(".reminder-curve"));
+        const functionTypes = [
+          "sin", "cos", "tan", "tanh", "arctan", "reciprocal",
+          "square", "cube", "sqrt", "log", "exp", "inverse",
+          "bell", "abs", "cbrt", "asinh", "sigmoid", "cosh"
+        ];
+        const shuffled = functionTypes.slice();
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+
+        const selected = shuffled.slice(0, curves.length);
+        const signature = selected.slice().sort().join(",");
+        if (signature === lastReminderFunctionSignature) {
+          selected[0] = functionTypes.find((name) => !selected.includes(name));
+        }
+        lastReminderFunctionSignature = selected.slice().sort().join(",");
+
+        const randomBetween = (min, max) => min + Math.random() * (max - min);
+        const xMin = -4;
+        const xMax = 4;
+        const yLimit = 2.8;
+        const samples = 240;
+
+        curves.forEach((curve, index) => {
+          const functionName = selected[index];
+          const frequency = randomBetween(0.7, 1.35);
+          const phase = randomBetween(-Math.PI, Math.PI);
+          const amplitude = randomBetween(0.9, 1.65);
+          const offset = randomBetween(-0.4, 0.4);
+          const evaluate = (x) => {
+            const value = x * frequency + phase;
+            switch (functionName) {
+              case "sin": return Math.sin(value) * amplitude + offset;
+              case "cos": return Math.cos(value) * amplitude + offset;
+              case "tan": return Math.tan(value) * amplitude * 0.55 + offset;
+              case "tanh": return Math.tanh(value) * amplitude + offset;
+              case "arctan": return Math.atan(value) * amplitude + offset;
+              case "reciprocal": return amplitude / (1 - (x * frequency) ** 2) + offset;
+              case "square": return 0.065 * value ** 2 * amplitude - 0.6 + offset;
+              case "cube": return 0.009 * value ** 3 * amplitude + offset;
+              case "sqrt": return Math.sqrt(value) * amplitude + offset;
+              case "log": return Math.log(value) * 0.75 * amplitude + offset;
+              case "exp": return Math.exp(value * 0.55) * 0.13 * amplitude - 0.3 + offset;
+              case "inverse": return amplitude / value + offset;
+              case "bell": return amplitude / (1 + value ** 2) - 0.35 + offset;
+              case "abs": return (Math.abs(value) - 2) * amplitude * 0.55 + offset;
+              case "cbrt": return Math.cbrt(value) * amplitude * 0.85 + offset;
+              case "asinh": return Math.asinh(value) * amplitude * 0.8 + offset;
+              case "sigmoid": return 2 / (1 + Math.exp(-value)) - 1 + offset;
+              case "cosh": return Math.cosh(value * 0.5) * 0.2 * amplitude - 0.4 + offset;
+              default: return 0;
+            }
+          };
+
+          let pathData = "";
+          let previousPoint = null;
+          for (let i = 0; i <= samples; i++) {
+            const x = xMin + (i / samples) * (xMax - xMin);
+            const y = evaluate(x);
+            if (!Number.isFinite(y) || Math.abs(y) > yLimit) {
+              previousPoint = null;
+              continue;
+            }
+
+            const point = {
+              x: ((x - xMin) / (xMax - xMin)) * 360,
+              y: 80 - y * 24
+            };
+            const command = previousPoint && Math.abs(point.y - previousPoint.y) < 28 ? "L" : "M";
+            pathData += `${command}${point.x.toFixed(2)} ${point.y.toFixed(2)} `;
+            previousPoint = point;
+          }
+
+          curve.setAttribute("d", pathData.trim());
+          curve.setAttribute("data-function", functionName);
+        });
+      }
+
+      function updateReminderCountdown() {
+        if (!el.reminderCountdown) return;
+        const now = new Date();
+        const hours = String(now.getHours()).padStart(2, "0");
+        const minutes = String(now.getMinutes()).padStart(2, "0");
+        const seconds = String(now.getSeconds()).padStart(2, "0");
+        el.reminderCountdown.textContent = `${hours}:${minutes}:${seconds}`;
+      }
+
+      function showReminderModal() {
+        if (!el.reminderModal) return;
+        setReminderStatus("");
+        randomizeReminderGraph();
+        updateReminderCountdown();
+        if (reminderCountdownInterval !== null) clearInterval(reminderCountdownInterval);
+        reminderCountdownInterval = setInterval(updateReminderCountdown, 1000);
+        openDrawer(el.reminderModal);
+        if (!isNativeApp()) {
+          if (!isWebPushSupported()) {
+            el.btnReminderEnable.disabled = true;
+            setReminderStatus(t().reminders.unsupported);
+            return;
+          }
+          el.btnReminderEnable.disabled = true;
+          loadReminderConfig().then(() => {
+            el.btnReminderEnable.disabled = !reminderPublicKey;
+            if (!reminderPublicKey) setReminderStatus(t().reminders.webUnavailable);
+          });
+        }
+      }
+
+      function reminderPromptEligible() {
+        const activeDays = Object.entries(state.stats.dailyActivity)
+          .filter(([day, count]) => /^\d{4}-\d{2}-\d{2}$/.test(day) && Number(count) > 0)
+          .length;
+        return state.stats.solved >= 3 &&
+          activeDays >= 2 &&
+          !reminderTodaySolved() &&
+          !state.settings.remindersEnabled &&
+          !state.settings.reminderPromptDismissed;
+      }
+
+      function maybePromptForReminders() {
+        if (!activeDrawerId && reminderPromptEligible()) showReminderModal();
       }
 
       /* ============================================================
@@ -2443,6 +2847,12 @@
         state.settings.lang = btn.dataset.langVal;
         applyLang();
         saveState();
+        if (state.settings.remindersEnabled) {
+          syncReminderState().catch((err) => {
+            console.error("[vietaa] reminder language sync failed:", err);
+            setReminderStatus(err.message || t().reminders.syncFailed);
+          });
+        }
       });
 
       // Segmented: Keypad mode
@@ -2629,6 +3039,13 @@
         syncSettingsControls();
         openDrawer(el.settingsDrawer, el.btnSettings);
       });
+      el.btnReminderSettings.addEventListener("click", () => {
+        if (state.settings.remindersEnabled) disableReminders();
+        else showReminderModal();
+      });
+      el.btnReminderEnable.addEventListener("click", enableReminders);
+      el.btnReminderLater.addEventListener("click", closeAllDrawers);
+      el.btnCloseReminder.addEventListener("click", closeAllDrawers);
       el.btnCloseHistory.addEventListener("click", closeAllDrawers);
       el.btnCloseSettings.addEventListener("click", closeAllDrawers);
       el.btnCloseStreakShare.addEventListener("click", closeAllDrawers);
@@ -2714,6 +3131,10 @@
           applyKeypadMode();
           syncSettingsControls();
           applyLang();
+          syncReminderState().catch((err) => {
+            console.error("[vietaa] cross-tab reminder sync failed:", err);
+            setReminderStatus(err.message || t().reminders.syncFailed);
+          });
         } catch (err) {
           // Ignore malformed cross-tab update
         }
@@ -2797,4 +3218,17 @@
       window.triggerFlameIgnite = triggerFlameIgnite;
 
       init();
+      const syncStartupReminders = () => {
+        syncReminderState().catch((err) => {
+          console.error("[vietaa] startup reminder sync failed:", err);
+          setReminderStatus(err.message || t().reminders.syncFailed);
+        });
+      };
+      if (isNativeApp()) {
+        syncStartupReminders();
+      } else if (state.settings.remindersEnabled || localStorage.getItem(REMINDER_SUBSCRIPTION_KEY)) {
+        if (state.settings.remindersEnabled) loadReminderConfig().then(syncStartupReminders);
+        else syncStartupReminders();
+      }
+      setTimeout(maybePromptForReminders, 1200);
     })();

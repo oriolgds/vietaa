@@ -1849,6 +1849,14 @@
       line-height: 1.35;
     }
 
+    .reminder-settings-status {
+      min-height: 1em;
+      margin: 0;
+      color: var(--ink-tertiary);
+      font-size: 0.72rem;
+      line-height: 1.4;
+    }
+
     .switch {
       position: relative;
       display: inline-flex;
@@ -2086,6 +2094,131 @@
       background: var(--success-border);
       border-color: var(--success);
       color: var(--success);
+    }
+
+    .reminder-modal .drawer-body {
+      gap: 12px;
+    }
+
+    .reminder-art {
+      align-self: center;
+      width: min(100%, 360px);
+      height: 160px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 20px;
+      background: #090c14;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.3), 0 0 34px rgba(240, 96, 110, 0.09);
+    }
+
+    .reminder-art svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .reminder-grid path {
+      fill: none;
+      stroke: rgba(210, 220, 245, 0.08);
+      stroke-width: 0.7;
+    }
+
+    .reminder-core-aura {
+      animation: reminder-aura-breathe 4s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    .reminder-curve {
+      stroke-width: 1.8;
+      stroke-dasharray: 8 8;
+      animation: reminder-curve-flow 12s linear infinite;
+      filter: drop-shadow(0 0 4px rgba(116, 130, 255, 0.45));
+    }
+
+    .reminder-curve-two {
+      animation-direction: reverse;
+      animation-duration: 15s;
+      opacity: 0.58;
+    }
+
+    .reminder-curve-three {
+      animation-duration: 18s;
+      opacity: 0.38;
+    }
+
+    .reminder-orbit-track {
+      stroke: rgba(240, 96, 110, 0.22);
+      stroke-width: 1;
+      stroke-dasharray: 2 7;
+    }
+
+    .reminder-orbit-pulse {
+      stroke: url("#reminder-pulse");
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-dasharray: 54 400;
+      animation: reminder-orbit-sweep 4.2s linear infinite;
+      filter: drop-shadow(0 0 5px rgba(240, 96, 110, 0.8));
+    }
+
+    .reminder-core-card {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: reminder-card-float 5s ease-in-out infinite;
+    }
+
+    .reminder-equation {
+      fill: #f5f6fb;
+      font: italic 35px Georgia, serif;
+    }
+
+    .reminder-time {
+      fill: #ff7882;
+      font: 600 10px var(--font-mono);
+      letter-spacing: 1px;
+    }
+
+    @keyframes reminder-aura-breathe {
+      0%, 100% { opacity: 0.62; transform: scale(0.94); }
+      50% { opacity: 1; transform: scale(1.06); }
+    }
+
+    @keyframes reminder-curve-flow {
+      to { stroke-dashoffset: -128; }
+    }
+
+    @keyframes reminder-orbit-sweep {
+      to { stroke-dashoffset: -454; }
+    }
+
+    @keyframes reminder-card-float {
+      0%, 100% { transform: translateY(1px); }
+      50% { transform: translateY(-3px); }
+    }
+
+    .reminder-copy,
+    .reminder-permission-note {
+      margin: 0;
+      color: var(--ink-secondary);
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+
+    .reminder-permission-note {
+      color: var(--ink-tertiary);
+      font-size: 0.72rem;
+    }
+
+    .reminder-primary {
+      border-color: transparent;
+      background: linear-gradient(120deg, #ef4444, #f97316);
+      color: #ffffff;
+    }
+
+    .reminder-primary:hover {
+      border-color: transparent;
+      background: linear-gradient(120deg, #e83c3c, #ed680b);
+      color: #ffffff;
     }
 
     .drawer-section-title {
