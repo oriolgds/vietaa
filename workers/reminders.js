@@ -4,6 +4,20 @@ const API_PREFIX = "/api/reminders";
 const SITE_ORIGIN = "https://vietaa.pages.dev";
 const SUBSCRIPTION_TTL_SECONDS = 90 * 24 * 60 * 60;
 
+function isAllowedOrigin(origin, allowedOrigin) {
+  if (!origin || !allowedOrigin) return false;
+  try {
+    const o = new URL(origin);
+    const a = new URL(allowedOrigin);
+    // Match on scheme + host (ignore port), and allow the workers.dev preview domain too
+    const sameSite = o.protocol === a.protocol && o.hostname === a.hostname;
+    const isWorkersDev = o.hostname.endsWith(".workers.dev");
+    return sameSite || isWorkersDev;
+  } catch {
+    return origin === allowedOrigin;
+  }
+}
+
 function jsonResponse(body, status = 200, origin = SITE_ORIGIN) {
   return new Response(JSON.stringify(body), {
     status,
@@ -223,7 +237,7 @@ async function sendDailyReminders(env, now) {
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin");
-    if (origin !== (env.ALLOWED_ORIGIN || SITE_ORIGIN)) {
+    if (!isAllowedOrigin(origin, env.ALLOWED_ORIGIN || SITE_ORIGIN)) {
       return jsonResponse({ error: "Origin not allowed." }, 403, SITE_ORIGIN);
     }
     if (!new URL(request.url).pathname.startsWith(`${API_PREFIX}/`)) {
