@@ -1,6 +1,15 @@
 {
   "versions": [
     {
+      "version": "2.0",
+      "date": "2026-12-22",
+      "bugFixes": [],
+      "improvements": [
+        "Set an optional daily reminder to help keep your streak going. Available on Android and iOS.",
+        "See a fresh animated math graphic and your local time when setting up reminders."
+      ]
+    },
+    {
       "version": "1.7",
       "date": "2026-12-22",
       "bugFixes": [],
