@@ -2529,6 +2529,24 @@
         if (permission !== "granted") throw new Error(t().reminders.permissionDenied);
 
         const registration = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
+        // Wait until the service worker is active before subscribing to push,
+        // otherwise subscribe() can throw "no active Service Worker".
+        await new Promise((resolve) => {
+          if (registration.active) return resolve();
+          const handler = () => {
+            if (registration.active) {
+              registration.removeEventListener("updatefound", handler);
+              resolve();
+            }
+          };
+          registration.addEventListener("updatefound", handler);
+          // Also resolve if the worker becomes active via controller change
+          const controllerHandler = () => {
+            if (navigator.serviceWorker.controller) resolve();
+          };
+          navigator.serviceWorker.addEventListener("controllerchange", controllerHandler, { once: true });
+          setTimeout(resolve, 5000);
+        });
         let subscription = await registration.pushManager.getSubscription();
         if (!subscription) {
           subscription = await registration.pushManager.subscribe({
