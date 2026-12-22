@@ -114,6 +114,28 @@ window.__I18N_EN = {
   descAuto: "Move on automatically after solve",
   lblDelay: "Advance delay",
   lblKeypad: "Math keypad",
+  reminders: {
+    section: "Daily reminders",
+    label: "Equation of the day",
+    description: "At 9:00 PM, only if you haven't solved an equation today.",
+    enable: "Enable reminders",
+    disable: "Turn reminders off",
+    title: "Keep your streak alive",
+    subtitle: "A gentle nudge, only when you need it.",
+    body: "Vietaa can remind you at 9:00 PM if you haven't solved an equation today. We won't ask for notification permission until you choose to enable reminders.",
+    permissionNote: "You can turn reminders off at any time in Settings.",
+    later: "Not now",
+    close: "Close reminder settings",
+    enabled: "Daily reminders are on for 9:00 PM.",
+    disabled: "Daily reminders are off.",
+    permissionDenied: "Notifications are blocked. Allow them in your device or browser settings, then try again.",
+    unsupported: "Notifications aren't supported in this browser or app.",
+    webUnavailable: "Web reminders aren't configured on this site yet.",
+    syncFailed: "Couldn't set up reminders. Check your connection and try again.",
+    channel: "Daily equation reminder",
+    notificationTitle: "Your Vietaa streak is at risk",
+    notificationBody: "3 hours left to save your streak. Solve today's equation!"
+  },
   kpAuto: "Auto",
   kpOn: "Built-in",
   kpOff: "Native",
@@ -134,9 +156,9 @@ window.__I18N_EN = {
   faqs: [
     ["How do the roots relate to a and b?", "Expanding (x − x₁)(x − x₂) yields x² − (x₁ + x₂)x + x₁x₂. Matching coefficients gives x₁ + x₂ = −a and x₁·x₂ = b."],
     ["How can you deduce the signs before factoring?", "If b > 0, both roots share the sign of −a. If b < 0, signs are opposite and the larger magnitude matches −a. If b = 0, one root is 0 and the other is −a."],
-    ["Where are history and settings stored?", "Saved permanently in this browser's local storage with no expiration or entry limit. It keeps your full history, statistics, best streak, 7-day activity, preferences, and the active equation with drafts."]
+    ["Where are history and settings stored?", "Your practice history, statistics, and progress stay in local storage. If you enable web reminders, Cloudflare stores a push subscription and a daily solved flag; your equation history and roots are never sent."]
   ],
-  footerNote: "No server. Local storage only.",
+  footerNote: "Local progress · optional web reminders.",
   daysShort: ["S", "M", "T", "W", "T", "F", "S"],
   triesShort: (n) => `${n} tries`,
   update: {

@@ -19,6 +19,7 @@
   <a href="#mathematics">Mathematics</a> &nbsp;&middot;&nbsp;
   <a href="#telemetry">Telemetry</a> &nbsp;&middot;&nbsp;
   <a href="#controls">Controls</a> &nbsp;&middot;&nbsp;
+  <a href="#notifications">Notifications</a> &nbsp;&middot;&nbsp;
   <a href="#structure">Structure</a> &nbsp;&middot;&nbsp;
   <a href="#setup">Setup</a> &nbsp;&middot;&nbsp;
   <a href="#persistence">Persistence</a>
@@ -38,9 +39,9 @@ $$x^2 + ax + b = (x - x_1)(x - x_2) \quad\Longrightarrow\quad x_1 + x_2 = -a, \q
 
 ## Overview
 
-**Vietaa** is a distraction-free, zero-backend trainer for solving monic quadratics ($x^2 + ax + b = 0$) over the integers using Vieta's formulas. There is no multiple choice: you supply both roots directly, receive exact sum-and-product diagnostics on every miss, and advance through an infinite stream of equations with permanent browser-side analytics.
+**Vietaa** is a distraction-free, local-first trainer for solving monic quadratics ($x^2 + ax + b = 0$) over the integers using Vieta's formulas. There is no multiple choice: you supply both roots directly, receive exact sum-and-product diagnostics on every miss, and advance through an infinite stream of equations with permanent browser-side analytics.
 
-The entire web application ships in a single self-contained HTML file with no runtime JavaScript dependencies and no build step, wrapped with **Capacitor** for Android and iOS. Spanish (`es`) is the default language with instant runtime switching to English (`en`).
+The browser app is vanilla JavaScript served as static files, with no frontend build step, wrapped with **Capacitor** for Android and iOS. Optional daily reminders use on-device local notifications in the native apps and Web Push on the web. Spanish (`es`) is the default language with instant runtime switching to English (`en`).
 
 ---
 
@@ -57,6 +58,7 @@ The entire web application ships in a single self-contained HTML file with no ru
 | **Tactile feedback** | Rim-sweep glow, expanding ring, radial spark burst (respects `prefers-reduced-motion`), sliding-pill segmented controls, and synthesized Web Audio cues with zero external audio files. |
 | **Auto-advance** | Optional post-solve progression (`0.8 s` to `3.0 s`, default `1.2 s`) with a bottom progress bar that pauses on hover or open drawers. |
 | **Full i18n & theming** | Runtime `ES` / `EN` switching and `System` / `Dark` / `Light` modes with an anti-FOUC inline `<head>` bootstrap script. |
+| **Daily reminders** | Optional 9 PM streak reminder, with delayed permission education and a Web Push Worker for closed-browser delivery. |
 
 ---
 
@@ -239,9 +241,52 @@ For F-Droid preparation and submission, see the [publishing guide](docs/f-droid.
 
 ---
 
+## Notifications
+
+Reminders are opt-in and use the device's local time zone. The app does not show a permission prompt on first launch. It offers the explanation only after the user has shown repeat practice and has not solved an equation today; the eligibility threshold stays out of the user-facing prompt. Choosing **Not now** dismisses the automatic prompt; reminders can still be enabled later in **Settings**. The operating-system/browser permission is requested only after the user taps **Enable reminders**.
+
+The reminder is scheduled for 9 PM and is sent only if no equation has been solved that day. Native Android and iOS builds use Capacitor local notifications, so reminder scheduling and solve status stay on-device.
+
+Web Push runs through a Cloudflare Worker. When enabled on the web, the Worker stores the push endpoint and encryption keys, time zone, language, and a yes/no flag for whether an equation has been solved today. It does not receive equation history or roots. Subscription records expire after 90 days without activity and are removed immediately when reminders are disabled. The browser requires HTTPS; iOS web push requires the site to be installed on the Home Screen (iOS 16.4+).
+
+### Cloudflare setup
+
+The Pages project must deploy this repository with `www/` as its static output directory and keep the root `functions/` directory available for Pages Functions.
+
+1. Create a KV namespace and copy its returned ID into `workers/wrangler.toml`:
+
+   ```bash
+   npx wrangler kv namespace create VIETAA_REMINDERS
+   ```
+
+2. Generate VAPID keys and add them as Worker secrets:
+
+   ```bash
+   npm exec --yes --package=web-push -- web-push generate-vapid-keys
+   npx wrangler secret put VAPID_PUBLIC_KEY
+   npx wrangler secret put VAPID_PRIVATE_KEY
+   ```
+
+3. Deploy the reminder Worker:
+
+   ```bash
+   npx wrangler deploy --config workers/wrangler.toml
+   ```
+
+4. In the Cloudflare Pages project, set `REMINDER_WORKER_URL` to the deployed Worker URL (for example, `https://vietaa-reminders.<account>.workers.dev`) and redeploy Pages. If the site uses a different origin, update `ALLOWED_ORIGIN` in `workers/wrangler.toml`.
+
+Native projects must be synced after installing dependencies so Capacitor adds the Local Notifications plugin:
+
+```bash
+npm install
+npx cap sync
+```
+
+---
+
 ## Persistence
 
-All data lives locally inside the browser &mdash; **zero servers, zero accounts, zero telemetry requests**.
+Practice history, roots, statistics, and active equation data remain local. Web reminders are the only opt-in feature that stores data remotely: a push subscription and minimal reminder state in Cloudflare KV.
 
 | Detail | Specification |
 | :--- | :--- |
@@ -252,6 +297,7 @@ All data lives locally inside the browser &mdash; **zero servers, zero accounts,
 | **Cross-tab sync** | Listens to the `storage` event to keep multiple open tabs consistent |
 | **Backup format** | Export/import `vietaa-backup-YYYY-MM-DD.json` from the drawer footer |
 | **Import merge** | Deduplicates by entry `id` (fallback `a:b:ts`), preserves maximum counters, and backfills extended statistics |
+| **Web Push** | Stores only the subscription, time zone, language, and solved-today flag; removable in Settings |
 
 ---
 
@@ -274,7 +320,7 @@ If $b > 0$, both roots share the sign of $-a$. If $b < 0$, the roots have opposi
 <details>
 <summary><strong>Where are history, stats, and preferences stored?</strong></summary>
 
-Permanently in your browser via `localStorage` (`vietaa:state:v2`) with no entry limit and no data sent to any server. That covers your full history, daily activity map, statistics, settings, and the active equation along with in-progress drafts.
+Permanently in your browser via `localStorage` (`vietaa:state:v2`) with no entry limit. Your full history, daily activity map, statistics, settings, and active equation with drafts stay on-device. If you enable web reminders, the separate push subscription and solved-today status are stored in Cloudflare KV and can be removed from **Settings**.
 
 </details>
 
@@ -289,6 +335,6 @@ Yes. Open **Stats** &rarr; **Export JSON** to download a timestamped backup, the
 
 <div align="center">
 
-<sub>Vietaa &middot; <a href="https://vietaa.pages.dev/">vietaa.pages.dev</a> &middot; No server. Progress saved permanently.</sub>
+<sub>Vietaa &middot; <a href="https://vietaa.pages.dev/">vietaa.pages.dev</a> &middot; Local-first progress, optional reminders.</sub>
 
 </div>

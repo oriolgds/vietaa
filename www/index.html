@@ -23,6 +23,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Vietaa" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="/manifest.webmanifest" />
 
   <!-- Inline SVG Favicon & Apple Touch Icon -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23171a26'/%3E%3Cstop offset='1' stop-color='%2307080d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Crect x='1.5' y='1.5' width='61' height='61' rx='14.5' fill='none' stroke='%23ffffff' stroke-opacity='0.14' stroke-width='1.5'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-size='33' fill='%23f4f6fb'%3Ex%C2%B2%3C/text%3E%3C/svg%3E" />
@@ -101,7 +102,7 @@
             "name": "¿Dónde se guardan el historial y los ajustes?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Se guardan de forma permanente en el almacenamiento local de este navegador, sin caducidad ni límite de registros. Incluye historial completo, estadísticas, racha máxima, actividad de 7 días, ajustes y la ecuación activa con sus borradores."
+              "text": "El historial, las estadísticas y el progreso se guardan en localStorage. Solo si activas avisos web, se guarda en Cloudflare una suscripción push y un indicador diario; el historial y las raíces no se envían."
             }
           }
         ]
@@ -454,14 +455,14 @@
             <span id="faq-q3">¿Dónde se guardan el historial y los ajustes?</span>
             <svg class="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
           </button>
-          <div class="accordion-panel"><div class="accordion-content"><p id="faq-a3">Se guardan de forma permanente en el almacenamiento local de este navegador, sin caducidad ni límite de registros. Incluye historial completo, estadísticas, racha máxima, actividad de 7 días, ajustes y la ecuación activa con sus borradores.</p></div></div>
+          <div class="accordion-panel"><div class="accordion-content"><p id="faq-a3">El historial, las estadísticas y el progreso se guardan en localStorage. Solo si activas avisos web, se guarda en Cloudflare una suscripción push y un indicador diario; el historial y las raíces no se envían.</p></div></div>
         </div>
       </div>
     </div>
 
     <footer class="site-footer">
       <span>Vietaa · <a href="https://vietaa.pages.dev/" rel="canonical">vietaa.pages.dev</a></span>
-      <span id="footer-note">Sin servidor. Almacenamiento local.</span>
+      <span id="footer-note">Progreso local · recordatorios web opcionales.</span>
     </footer>
   </section>
 
@@ -678,6 +679,16 @@
         <input class="range-input" id="rng-delay" type="range" min="800" max="3000" step="100" value="1200" />
       </div>
 
+      <div class="drawer-section-title" id="sec-reminders">Recordatorios</div>
+      <div class="setting-row col">
+        <div class="setting-meta">
+          <span class="setting-label" id="lbl-reminder-setting">Ecuación diaria</span>
+          <span class="setting-desc" id="desc-reminder-setting">Aviso a las 21:00 si aún no has resuelto una ecuación hoy.</span>
+        </div>
+        <button class="glass-btn" id="btn-reminder-settings" type="button">Activar recordatorios</button>
+        <p class="reminder-settings-status" id="reminder-settings-status" role="status" aria-live="polite"></p>
+      </div>
+
       <div class="setting-row col">
         <span class="setting-label" id="lbl-opt-keypad">Teclado matemático</span>
         <div class="segmented full-width" id="keypad-segmented" role="group" aria-label="Modo de teclado">
@@ -687,6 +698,74 @@
           <button class="seg-btn" type="button" data-kp-mode="off" id="kp-off">Nativo</button>
         </div>
       </div>
+    </div>
+  </aside>
+
+  <aside class="drawer reminder-modal" id="reminder-modal" role="dialog" aria-modal="true" aria-labelledby="reminder-title" tabindex="-1">
+    <div class="drawer-grab-area" data-drag-drawer="reminder-modal" aria-hidden="true"><span class="drawer-grabber"></span></div>
+    <div class="drawer-header">
+      <div>
+        <h2 class="drawer-title" id="reminder-title">Que no se apague tu racha</h2>
+        <div class="drawer-sub" id="reminder-description">Un recordatorio amable, solo cuando te haga falta.</div>
+      </div>
+      <button class="glass-btn square" id="btn-close-reminder" type="button" aria-label="Cerrar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+      </button>
+    </div>
+    <div class="drawer-body">
+      <div class="reminder-art" aria-hidden="true">
+        <svg viewBox="0 0 360 160" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="reminder-curve-a" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#8b78ff" />
+              <stop offset="1" stop-color="#55d5d0" />
+            </linearGradient>
+            <linearGradient id="reminder-curve-b" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0" stop-color="#5a7cff" />
+              <stop offset="1" stop-color="#c274ff" />
+            </linearGradient>
+            <linearGradient id="reminder-pulse" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#f0606e" stop-opacity="0" />
+              <stop offset=".48" stop-color="#ff4f67" />
+              <stop offset="1" stop-color="#f97316" />
+            </linearGradient>
+            <radialGradient id="reminder-core-glow">
+              <stop offset="0" stop-color="#f0606e" stop-opacity=".24" />
+              <stop offset="1" stop-color="#f0606e" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="reminder-core" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#202638" />
+              <stop offset="1" stop-color="#10131d" />
+            </linearGradient>
+          </defs>
+          <rect width="360" height="160" rx="20" fill="#090c14" />
+          <g class="reminder-grid">
+            <path d="M0 32H360M0 64H360M0 96H360M0 128H360M40 0V160M80 0V160M120 0V160M160 0V160M200 0V160M240 0V160M280 0V160M320 0V160" />
+          </g>
+          <ellipse class="reminder-core-aura" cx="180" cy="80" rx="128" ry="76" fill="url(#reminder-core-glow)" />
+          <path class="reminder-curve reminder-curve-one" d="M-8 140C58 140 70 40 136 40S214 140 280 140 352 40 368 40" fill="none" stroke="url(#reminder-curve-a)" />
+          <path class="reminder-curve reminder-curve-two" d="M-8 112C54 112 74 28 136 28S218 112 280 112 344 56 368 56" fill="none" stroke="url(#reminder-curve-b)" />
+          <ellipse class="reminder-orbit-track" cx="180" cy="80" rx="72" ry="58" fill="none" />
+          <ellipse class="reminder-orbit-pulse" cx="180" cy="80" rx="72" ry="58" fill="none" />
+          <circle class="reminder-root reminder-root-one" cx="91" cy="84" r="5" />
+          <circle class="reminder-root reminder-root-two" cx="91" cy="84" r="5" />
+          <g class="reminder-core-card">
+            <rect x="132" y="34" width="96" height="92" rx="25" fill="url(#reminder-core)" stroke="#ffffff" stroke-opacity=".16" />
+            <rect x="136" y="38" width="88" height="84" rx="21" fill="none" stroke="#f0606e" stroke-opacity=".42" />
+            <text class="reminder-equation" x="180" y="82" text-anchor="middle">x²</text>
+            <text class="reminder-time" x="180" y="105" text-anchor="middle">21:00</text>
+          </g>
+          <circle class="reminder-spark" cx="180" cy="16" r="2" />
+          <circle class="reminder-spark reminder-spark-two" cx="320" cy="105" r="2" />
+        </svg>
+      </div>
+      <p class="drawer-sub reminder-copy" id="reminder-body">Vietaa puede avisarte a las 21:00 si todavía no has resuelto la ecuación de hoy. No pediremos permiso hasta que pulses activar.</p>
+      <p class="reminder-permission-note" id="reminder-permission-note">Puedes desactivarlo cuando quieras desde Ajustes.</p>
+      <p class="reminder-settings-status" id="reminder-modal-status" role="status" aria-live="polite"></p>
+    </div>
+    <div class="drawer-footer reminder-footer">
+      <button class="glass-btn" id="btn-reminder-later" type="button">Ahora no</button>
+      <button class="glass-btn reminder-primary" id="btn-reminder-enable" type="button">Activar recordatorios</button>
     </div>
   </aside>
 

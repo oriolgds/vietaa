@@ -114,6 +114,28 @@ window.__I18N_ES = {
   descAuto: "Siguiente ecuación al acertar",
   lblDelay: "Pausa de avance",
   lblKeypad: "Teclado matemático",
+  reminders: {
+    section: "Recordatorios diarios",
+    label: "Ecuación del día",
+    description: "A las 21:00, solo si aún no has resuelto una ecuación hoy.",
+    enable: "Activar recordatorios",
+    disable: "Desactivar recordatorios",
+    title: "Que no se apague tu racha",
+    subtitle: "Un recordatorio amable, solo cuando te haga falta.",
+    body: "Vietaa puede avisarte a las 21:00 si todavía no has resuelto una ecuación hoy. No pediremos permiso para las notificaciones hasta que elijas activarlas.",
+    permissionNote: "Puedes desactivar los recordatorios cuando quieras desde Ajustes.",
+    later: "Ahora no",
+    close: "Cerrar recordatorios",
+    enabled: "Recordatorio diario activado para las 21:00.",
+    disabled: "Recordatorios diarios desactivados.",
+    permissionDenied: "Las notificaciones están bloqueadas. Permítelas en los ajustes del dispositivo o navegador e inténtalo de nuevo.",
+    unsupported: "Este navegador o aplicación no admite notificaciones.",
+    webUnavailable: "Los recordatorios web aún no están configurados en este sitio.",
+    syncFailed: "No se pudieron configurar los recordatorios. Comprueba la conexión e inténtalo de nuevo.",
+    channel: "Recordatorio de ecuación diaria",
+    notificationTitle: "Tu racha de Vietaa está en riesgo",
+    notificationBody: "Quedan 3 horas para salvar tu racha. ¡Resuelve la ecuación de hoy!"
+  },
   kpAuto: "Auto",
   kpOn: "Integrado",
   kpOff: "Nativo",
@@ -134,9 +156,9 @@ window.__I18N_ES = {
   faqs: [
     ["¿Qué relación guardan las raíces con a y b?", "Si x² + ax + b = (x − x₁)(x − x₂), al expandir resulta x² − (x₁ + x₂)x + x₁x₂. Por identidad de coeficientes: x₁ + x₂ = −a y x₁·x₂ = b."],
     ["¿Cómo deducir los signos antes de factorizar?", "Si b > 0, ambas raíces comparten el signo de −a. Si b < 0, tienen signos opuestos y la de mayor valor absoluto lleva el signo de −a. Si b = 0, una raíz es 0 y la otra es −a."],
-    ["¿Dónde se guardan el historial y los ajustes?", "Se guardan de forma permanente en el almacenamiento local de este navegador, sin caducidad ni límite de registros. Incluye historial completo, estadísticas, racha máxima, actividad de 7 días, ajustes y la ecuación activa con sus borradores."]
+    ["¿Dónde se guardan el historial y los ajustes?", "El historial, las estadísticas y el progreso se guardan en localStorage. Solo si activas avisos web, se guarda en Cloudflare una suscripción push y un indicador diario; el historial y las raíces no se envían."]
   ],
-  footerNote: "Sin servidor. Almacenamiento local.",
+  footerNote: "Progreso local · recordatorios web opcionales.",
   daysShort: ["D", "L", "M", "X", "J", "V", "S"],
   triesShort: (n) => `${n} int.`,
   update: {

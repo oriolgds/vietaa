@@ -809,12 +809,12 @@
           navBack: "Volver a la app",
           eyebrow: "Documento legal · v1.0",
           hdrTitle: "Política de privacidad",
-          hdrSummary: "Vietaa es un entrenador interactivo de ecuaciones cuadráticas mónicas (x² + ax + b = 0) distribuido en Google Play (Capacitor) y en la web. No existen cuentas, anuncios ni seguimiento: tu progreso permanece únicamente en tu dispositivo.",
+          hdrSummary: "Vietaa es un entrenador interactivo de ecuaciones cuadráticas mónicas (x² + ax + b = 0) distribuido en Google Play (Capacitor) y en la web. El progreso permanece en tu dispositivo; los recordatorios web son opcionales y requieren tu consentimiento.",
           meta: [
             ["Aplicación", "Vietaa (Android · Web)"],
             ["Última actualización", CONFIG.dateEs],
-            ["Recopilación de datos", "Ninguna"],
-            ["Almacenamiento", "Local (en dispositivo)"]
+            ["Recopilación de datos", "Solo los datos mínimos de recordatorios web opcionales"],
+            ["Almacenamiento", "Local; suscripción push remota solo con consentimiento"]
           ],
           tocTitle: "Secciones",
           printLbl: "Imprimir / PDF",
@@ -834,7 +834,7 @@
               title: "Alcance y responsable",
               html: `
                 <p>Esta política describe el tratamiento de información en la aplicación educativa <strong>${CONFIG.developer}</strong>, disponible en versión web (<a href="${CONFIG.siteUrl}" target="_blank" rel="noopener noreferrer">vietaa.pages.dev</a>) y como aplicación Android empaquetada con <strong>Capacitor</strong> y publicada en <strong>Google Play Store</strong>.</p>
-                <p>No operamos servidores propios para cuentas de usuario, bases de datos remotas ni telemetría. El generador de ecuaciones, la corrección mediante relaciones de Vieta, el cronómetro, la gráfica SVG y las estadísticas se ejecutan íntegramente en el dispositivo.</p>
+                <p>No existen cuentas ni telemetría. El generador de ecuaciones, la corrección mediante relaciones de Vieta, el cronómetro, la gráfica SVG, las estadísticas y el programador de avisos nativos se ejecutan en el dispositivo. Si activas los recordatorios en la versión web, Cloudflare almacena una suscripción push y datos mínimos para decidir si debe enviarse el aviso diario.</p>
               `
             },
             {
@@ -843,7 +843,7 @@
               nav: "Datos",
               title: "Qué datos se guardan y cuáles no",
               html: `
-                <p>Vietaa <strong>no recopila, vende ni comparte datos personales</strong>. Los únicos registros que existen son funcionales y se escriben exclusivamente en el almacenamiento local del dispositivo para conservar tu progreso entre sesiones.</p>
+                <p>Vietaa no vende ni utiliza tus datos de práctica para publicidad o analítica. El historial, las raíces, las estadísticas y los borradores permanecen en el dispositivo. Solo al activar voluntariamente los recordatorios web se envían a Cloudflare la suscripción push cifrada del navegador, la zona horaria, el idioma y un indicador de si ya resolviste una ecuación hoy. No se envían las ecuaciones ni sus raíces. Puedes desactivarlos desde Ajustes; la suscripción se elimina y, si no vuelves a usar la app, caduca tras 90 días.</p>
                 <div class="split-notes">
                   <div class="split-col">
                     <h3>No recopilados nunca</h3>
@@ -852,7 +852,7 @@
                       <li>Ubicación precisa o aproximada.</li>
                       <li>Contactos, fotos, archivos o micrófono.</li>
                       <li>Identificador publicitario (AAID) o cookies de rastreo.</li>
-                      <li>Analítica conductual o datos de pago.</li>
+                      <li>Historial de ecuaciones, raíces o datos de pago en servidores.</li>
                     </ul>
                   </div>
                   <div class="split-col">
@@ -862,6 +862,7 @@
                       <li>Estadísticas acumuladas y actividad diaria.</li>
                       <li>Preferencias de interfaz, generador, tema e idioma.</li>
                       <li>Borrador de la ecuación activa sin comprobar.</li>
+                      <li>Preferencia de recordatorios y si se mostró el aviso de consentimiento.</li>
                     </ul>
                   </div>
                 </div>
@@ -873,7 +874,7 @@
               nav: "Almacenamiento",
               title: "Almacenamiento local",
               html: `
-                <p>Todo el estado de la aplicación se guarda en <code>localStorage</code> bajo la clave <code>vietaa:state:v2</code> (con migración de lectura única desde <code>vieta_infinite_state_v2</code> si existiera una versión previa).</p>
+                <p>El estado de práctica y las preferencias de la aplicación se guardan en <code>localStorage</code> bajo la clave <code>vietaa:state:v2</code> (con migración de lectura única desde <code>vieta_infinite_state_v2</code> si existiera una versión previa). La suscripción de recordatorios web activada se conserva aparte en Cloudflare KV, como se indica abajo.</p>
                 <table class="ledger">
                   <thead>
                     <tr>
@@ -897,6 +898,11 @@
                       <td>Evento <code>storage</code></td>
                       <td>Sincroniza cambios entre pestañas abiertas del mismo origen web.</td>
                       <td>Solo dispositivo</td>
+                    </tr>
+                    <tr>
+                      <td>Cloudflare KV (solo web y con consentimiento)</td>
+                      <td>Suscripción push, zona horaria, idioma, indicador de resolución diaria y último aviso enviado; sin historial de práctica. Se elimina al desactivar los recordatorios y caduca a los 90 días sin actividad.</td>
+                      <td>Cloudflare</td>
                     </tr>
                   </tbody>
                 </table>
@@ -928,7 +934,7 @@
                   <tbody>
                     <tr>
                       <td>Internet (<code>INTERNET</code>)</td>
-                      <td>Permite abrir enlaces externos cuando el usuario los selecciona. La aplicación no carga recursos remotos ni realiza solicitudes de red automáticas.</td>
+                      <td>Permite abrir enlaces externos seleccionados. Los avisos nativos son locales; los recordatorios web envían datos mínimos a Cloudflare solo tras activarlos.</td>
                     </tr>
                     <tr>
                       <td>Web Audio API</td>
@@ -940,7 +946,7 @@
                     </tr>
                     <tr>
                       <td>Resto de permisos</td>
-                      <td>Cámara, ubicación, contactos, notificaciones y AAID no se solicitan ni utilizan.</td>
+                      <td>Cámara, ubicación, contactos y AAID no se solicitan ni utilizan. El permiso de notificaciones solo se pide tras pulsar «Activar recordatorios».</td>
                     </tr>
                   </tbody>
                 </table>
@@ -952,9 +958,9 @@
               nav: "Terceros",
               title: "Servicios de terceros",
               html: `
-                <p>Vietaa no integra SDKs de publicidad, analítica ni servicios de Google Play. En Android usa tipografías del sistema y no realiza solicitudes de red automáticas. Google Play Store o F-Droid pueden gestionar la distribución y las actualizaciones de sus respectivas versiones; Android puede recopilar diagnósticos según la configuración del dispositivo.</p>
+                <p>Vietaa no integra SDKs de publicidad ni analítica. En Android los avisos se programan localmente y no requieren conexión a un servidor. En la web, si activas los recordatorios, la aplicación usa Cloudflare Workers/KV y el servicio push del navegador para entregar avisos; esos servicios pueden procesar los datos técnicos necesarios para la entrega.</p>
                 <ul class="clean-list">
-                  <li>Los enlaces externos solo se abren cuando el usuario los selecciona. El alojamiento web en Cloudflare Pages (<code>vietaa.pages.dev</code>) puede procesar metadatos técnicos básicos de conexión para entregar la versión web.</li>
+                  <li>El alojamiento web en Cloudflare Pages (<code>vietaa.pages.dev</code>) puede procesar metadatos técnicos de conexión. Los recordatorios web usan además Cloudflare Workers/KV y el proveedor push del navegador, solo con consentimiento.</li>
                 </ul>
               `
             },
@@ -964,8 +970,8 @@
               nav: "Play Data Safety",
               title: "Seguridad de datos en Google Play",
               html: `
-                <div class="note-rule">Declaración alineada con el formulario <strong>Data Safety</strong> de Google Play: Vietaa no recopila ni comparte datos personales con el desarrollador ni con terceros.</div>
-                <p>La aplicación Android no realiza solicitudes de red automáticas. Los datos locales permanecen aislados dentro del <em>sandbox</em> propio de la aplicación.</p>
+                <div class="note-rule">La app Android no envía datos de práctica ni suscripciones push al desarrollador o a terceros.</div>
+                <p>Los recordatorios Android son notificaciones locales y no requieren solicitudes de red. El permiso de notificaciones se solicita únicamente si eliges activarlos.</p>
               `
             },
             {
@@ -974,7 +980,7 @@
               nav: "Borrado y derechos",
               title: "Derechos y eliminación de datos",
               html: `
-                <p>Tu progreso se conserva en el dispositivo de forma indefinida hasta que decidas eliminarlo. Conforme al <strong>RGPD</strong> y normativas equivalentes, puedes ejercer acceso, portabilidad (Exportar JSON) y supresión directamente sin contactar con soporte:</p>
+                <p>Tu progreso se conserva en el dispositivo hasta que decidas eliminarlo. Si activaste recordatorios web, desactívalos en <strong>Ajustes → Recordatorios</strong> antes de borrar los datos locales para eliminar también la suscripción remota. Conforme al <strong>RGPD</strong> y normativas equivalentes, puedes ejercer acceso, portabilidad (Exportar JSON) y supresión directamente:</p>
                 <div class="steps">
                   <div class="step-row">
                     <span class="step-tag">OPCIÓN 1</span>
@@ -998,7 +1004,7 @@
               nav: "Menores",
               title: "Privacidad de menores",
               html: `
-                <p>Vietaa es una herramienta educativa de álgebra apta para todas las edades. No recopila intencionadamente datos personales de menores (COPPA / RGPD) ni incluye perfiles públicos, chats ni anuncios personalizados.</p>
+                <p>Vietaa es una herramienta educativa de álgebra apta para todas las edades. No solicita nombre, contacto ni ubicación de menores y no incluye perfiles públicos, chats ni anuncios personalizados. Los recordatorios web son opcionales y procesan únicamente los datos técnicos descritos en esta política.</p>
               `
             },
             {
@@ -1035,12 +1041,12 @@
           navBack: "Back to app",
           eyebrow: "Legal document · v1.0",
           hdrTitle: "Privacy Policy",
-          hdrSummary: "Vietaa is an interactive trainer for monic quadratic equations (x² + ax + b = 0) distributed on Google Play (Capacitor) and the web. There are no accounts, ads, or trackers — your progress remains strictly on your device.",
+          hdrSummary: "Vietaa is an interactive trainer for monic quadratic equations (x² + ax + b = 0) distributed on Google Play (Capacitor) and the web. Progress stays on your device; optional web reminders require your consent.",
           meta: [
             ["Application", "Vietaa (Android · Web)"],
             ["Last updated", CONFIG.dateEn],
-            ["Data collected", "None"],
-            ["Storage", "Local (on-device)"]
+            ["Data collected", "Minimal data for optional web reminders only"],
+            ["Storage", "Local; remote push subscription only with consent"]
           ],
           tocTitle: "Sections",
           printLbl: "Print / PDF",
@@ -1060,7 +1066,7 @@
               title: "Scope & developer",
               html: `
                 <p>This policy explains how information is handled in the educational app <strong>${CONFIG.developer}</strong>, available on the web (<a href="${CONFIG.siteUrl}" target="_blank" rel="noopener noreferrer">vietaa.pages.dev</a>) and as an Android app packaged with <strong>Capacitor</strong> and published on the <strong>Google Play Store</strong>.</p>
-                <p>We do not operate backend servers for user accounts, remote databases, or telemetry. Equation generation, Vieta root verification, the timer, the SVG parabola graph, and statistics all run locally on your device.</p>
+                <p>There are no accounts or telemetry. Equation generation, Vieta root verification, the timer, the SVG parabola graph, statistics, and native reminder scheduling run on your device. If you enable web reminders, Cloudflare stores a push subscription and minimal information used to decide whether to send the daily reminder.</p>
               `
             },
             {
@@ -1069,7 +1075,7 @@
               nav: "Data",
               title: "What is (and isn't) stored",
               html: `
-                <p>Vietaa <strong>does not collect, sell, or share personal data</strong>. The only records that exist are functional entries written strictly to local device storage to preserve your progress between sessions.</p>
+                <p>Vietaa does not sell or use your practice data for advertising or analytics. Practice history, roots, statistics, and drafts stay on your device. Only if you voluntarily enable web reminders, the browser's push subscription and encryption keys, time zone, language, and a flag indicating whether you solved an equation today are sent to Cloudflare. Equation content and roots are not sent. You can disable reminders in Settings to delete the subscription; it expires after 90 days without app activity.</p>
                 <div class="split-notes">
                   <div class="split-col">
                     <h3>Never collected</h3>
@@ -1078,7 +1084,7 @@
                       <li>Precise or approximate location.</li>
                       <li>Contacts, photos, files, or microphone audio.</li>
                       <li>Advertising ID (AAID) or tracking cookies.</li>
-                      <li>Behavioral analytics or payment data.</li>
+                      <li>Equation history, roots, or payment data on servers.</li>
                     </ul>
                   </div>
                   <div class="split-col">
@@ -1088,6 +1094,7 @@
                       <li>Aggregate statistics and daily activity.</li>
                       <li>UI, generator, theme, and language preferences.</li>
                       <li>Active unsubmitted equation draft.</li>
+                      <li>Reminder preference and whether the consent prompt was dismissed.</li>
                     </ul>
                   </div>
                 </div>
@@ -1099,7 +1106,7 @@
               nav: "Storage",
               title: "Local storage",
               html: `
-                <p>All application state is kept in <code>localStorage</code> under the key <code>vietaa:state:v2</code> (with one-time read migration from <code>vieta_infinite_state_v2</code> if legacy data is present).</p>
+                <p>Practice state and app preferences are kept in <code>localStorage</code> under the key <code>vietaa:state:v2</code> (with one-time read migration from <code>vieta_infinite_state_v2</code> if legacy data is present). An enabled web-reminder subscription is stored separately in Cloudflare KV, as described below.</p>
                 <table class="ledger">
                   <thead>
                     <tr>
@@ -1123,6 +1130,11 @@
                       <td><code>storage</code> event</td>
                       <td>Syncs changes across open tabs of the same web origin.</td>
                       <td>Device only</td>
+                    </tr>
+                    <tr>
+                      <td>Cloudflare KV (web only, with consent)</td>
+                      <td>Push subscription, time zone, language, daily-solved flag, and last reminder sent; no practice history. Deleted when reminders are disabled and expires after 90 days without app activity.</td>
+                      <td>Cloudflare</td>
                     </tr>
                   </tbody>
                 </table>
@@ -1154,7 +1166,7 @@
                   <tbody>
                     <tr>
                       <td>Internet (<code>INTERNET</code>)</td>
-                      <td>Allows external links to open when selected by the user. The app does not load remote resources or make automatic network requests.</td>
+                      <td>Allows selected external links. Native reminders are local; web reminders send minimal data to Cloudflare only after opt-in.</td>
                     </tr>
                     <tr>
                       <td>Web Audio API</td>
@@ -1166,7 +1178,7 @@
                     </tr>
                     <tr>
                       <td>Other permissions</td>
-                      <td>Camera, location, contacts, notifications, and AAID are not requested or used.</td>
+                      <td>Camera, location, contacts, and AAID are not requested or used. Notification permission is requested only after you tap "Enable reminders."</td>
                     </tr>
                   </tbody>
                 </table>
@@ -1178,9 +1190,9 @@
               nav: "Third parties",
               title: "Third-party services",
               html: `
-                <p>Vietaa includes no ad, analytics, or Google Play services SDKs. On Android it uses system fonts and makes no automatic network requests. Google Play Store or F-Droid may manage distribution and updates for their respective versions; Android may collect diagnostics depending on device settings.</p>
+                <p>Vietaa includes no advertising or analytics SDKs. Android reminders are scheduled locally and require no server connection. On the web, if you enable reminders, Cloudflare Workers/KV and the browser's push service deliver them; those services may process the technical data required for delivery.</p>
                 <ul class="clean-list">
-                  <li>External links open only when selected by the user. The web version is hosted on Cloudflare Pages (<code>vietaa.pages.dev</code>), which may process routine connection metadata to deliver it.</li>
+                  <li>The web version is hosted on Cloudflare Pages (<code>vietaa.pages.dev</code>), which may process routine connection metadata. Web reminders additionally use Cloudflare Workers/KV and the browser's push provider, only with your consent.</li>
                 </ul>
               `
             },
@@ -1190,8 +1202,8 @@
               nav: "Play Data Safety",
               title: "Google Play Data Safety",
               html: `
-                <div class="note-rule">Aligned with Google Play's <strong>Data Safety</strong> form: Vietaa collects and shares no personal data with the developer or third parties.</div>
-                <p>The Android app makes no automatic network requests. Local data is isolated inside the Android app <em>sandbox</em>.</p>
+                <div class="note-rule">The Android app does not send practice data or push subscriptions to the developer or third parties.</div>
+                <p>Android reminders are local notifications and require no network requests. Notification permission is requested only if you choose to enable reminders.</p>
               `
             },
             {
@@ -1200,7 +1212,7 @@
               nav: "Deletion & rights",
               title: "Your rights & data deletion",
               html: `
-                <p>Your progress stays on your device indefinitely until you remove it. Under the <strong>GDPR</strong> and similar laws, you can exercise access, portability (Export JSON), and erasure directly without contacting support:</p>
+                <p>Your progress stays on your device until you remove it. If you enabled web reminders, turn them off in <strong>Settings → Reminders</strong> before clearing local data to delete the remote subscription too. Under the <strong>GDPR</strong> and similar laws, you can exercise access, portability (Export JSON), and erasure directly:</p>
                 <div class="steps">
                   <div class="step-row">
                     <span class="step-tag">OPTION 1</span>
@@ -1224,7 +1236,7 @@
               nav: "Children",
               title: "Children's privacy",
               html: `
-                <p>Vietaa is an educational algebra tool suitable for learners of all ages. It does not knowingly collect personal information from children (COPPA / GDPR) and includes no public profiles, chat, or personalized ads.</p>
+                <p>Vietaa is an educational algebra tool suitable for learners of all ages. It does not request children's names, contact details, or location, and includes no public profiles, chat, or personalized ads. Web reminders are optional and process only the technical information described in this policy.</p>
               `
             },
             {
