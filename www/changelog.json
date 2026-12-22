@@ -5,7 +5,8 @@
       "date": "2026-12-22",
       "bugFixes": [],
       "improvements": [
-        "Daily equation reminders now also supported on the web (vietaa.pages.dev)"
+        "Daily equation reminders now also supported on the web (vietaa.pages.dev)",
+        "Added some quotes when sharing your streak with friends. The are random!"
       ]
     },
     {

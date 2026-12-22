@@ -2186,7 +2186,36 @@
         context.closePath();
       }
 
-      function createStreakShareCanvas(streak) {
+      async function getRandomQuote() {
+        const response = await fetch("quotes.json");
+        if (!response.ok) throw new Error("quotes.json request failed");
+        const data = await response.json();
+        const lang = state.settings.lang === "en" ? "en" : "es";
+        const quotes = Array.isArray(data.quotes)
+          ? data.quotes.filter((quote) => quote && quote.text && typeof quote.text[lang] === "string" && quote.text[lang].trim())
+          : [];
+        if (!quotes.length) throw new Error("No quotes available for the current language");
+        return quotes[Math.floor(Math.random() * quotes.length)];
+      }
+
+      function wrapCanvasText(context, text, maxWidth) {
+        const words = String(text).trim().split(/\s+/);
+        const lines = [];
+        let line = "";
+        for (const word of words) {
+          const candidate = line ? `${line} ${word}` : word;
+          if (line && context.measureText(candidate).width > maxWidth) {
+            lines.push(line);
+            line = word;
+          } else {
+            line = candidate;
+          }
+        }
+        if (line) lines.push(line);
+        return lines;
+      }
+
+      function createStreakShareCanvas(streak, quote) {
         const canvas = document.createElement("canvas");
         canvas.width = 1080;
         canvas.height = 1350;
@@ -2276,9 +2305,26 @@
         context.font = "500 40px Inter, Arial, sans-serif";
         context.fillText(L.days(streak), 540, 966);
 
+        const lang = state.settings.lang === "en" ? "en" : "es";
+        let quoteFontSize = 38;
+        context.font = `500 ${quoteFontSize}px Inter, Arial, sans-serif`;
+        let quoteLines = wrapCanvasText(context, quote.text[lang], 900);
+        while (quoteLines.length > 4 && quoteFontSize > 28) {
+          quoteFontSize -= 2;
+          context.font = `500 ${quoteFontSize}px Inter, Arial, sans-serif`;
+          quoteLines = wrapCanvasText(context, quote.text[lang], 900);
+        }
+        const quoteLineHeight = quoteFontSize * 1.25;
+        const quoteStartY = 1100 - ((quoteLines.length - 1) * quoteLineHeight) / 2;
         context.fillStyle = "#f4f6fb";
-        context.font = "500 38px Inter, Arial, sans-serif";
-        context.fillText(L.tagline, 540, 1130);
+        quoteLines.forEach((line, index) => {
+          context.fillText(line, 540, quoteStartY + index * quoteLineHeight, 900);
+        });
+        if (quote.author) {
+          context.fillStyle = "rgba(255, 255, 255, 0.58)";
+          context.font = "500 26px Inter, Arial, sans-serif";
+          context.fillText(`— ${quote.author}`, 540, 1210, 900);
+        }
         context.fillStyle = "rgba(255, 255, 255, 0.46)";
         context.font = "500 26px Inter, Arial, sans-serif";
         context.fillText("vietaa.pages.dev", 540, 1255);
@@ -2295,7 +2341,8 @@
         el.streakSharePreview.alt = L.alt(streakShareCardCount);
 
         try {
-          const canvas = createStreakShareCanvas(streakShareCardCount);
+          const quote = await getRandomQuote();
+          const canvas = createStreakShareCanvas(streakShareCardCount, quote);
           el.streakSharePreview.src = canvas.toDataURL("image/png");
           streakShareCardBlob = await new Promise((resolve, reject) => {
             canvas.toBlob((blob) => {

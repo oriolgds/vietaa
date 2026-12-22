@@ -1,0 +1,549 @@
+{
+  "version": 1,
+  "languages": [
+    "es",
+    "en"
+  ],
+  "quotes": [
+    {
+      "id": "viete-nullum",
+      "text": {
+        "es": "No dejar ningún problema sin resolver.",
+        "en": "Leave no problem unsolved."
+      },
+      "author": "François Viète",
+      "source": "In artem analyticen isagoge (1591)",
+      "tag": "vieta",
+      "attribution": "verified",
+      "short": true
+    },
+    {
+      "id": "gauss-pauca",
+      "text": {
+        "es": "Pocas, pero maduras.",
+        "en": "Few, but ripe."
+      },
+      "author": "Carl Friedrich Gauss",
+      "source": "Lema personal (Pauca sed matura)",
+      "tag": "craft",
+      "attribution": "verified",
+      "short": true
+    },
+    {
+      "id": "hilbert-wissen",
+      "text": {
+        "es": "Debemos saber. Sabremos.",
+        "en": "We must know. We will know."
+      },
+      "author": "David Hilbert",
+      "source": "Discurso de Königsberg (1930)",
+      "tag": "curiosity",
+      "attribution": "verified",
+      "short": true
+    },
+    {
+      "id": "halmos-do-math",
+      "text": {
+        "es": "La única manera de aprender matemáticas es hacer matemáticas.",
+        "en": "The only way to learn mathematics is to do mathematics."
+      },
+      "author": "Paul Halmos",
+      "source": "I Want to Be a Mathematician (1985)",
+      "tag": "practice",
+      "attribution": "verified",
+      "short": false
+    },
+    {
+      "id": "halmos-fight-it",
+      "text": {
+        "es": "No te limites a leerlo: ¡lucha contra ello!",
+        "en": "Don't just read it; fight it!"
+      },
+      "author": "Paul Halmos",
+      "source": "I Want to Be a Mathematician (1985)",
+      "tag": "practice",
+      "attribution": "verified",
+      "short": true
+    },
+    {
+      "id": "mirzakhani-patient",
+      "text": {
+        "es": "La belleza de las matemáticas solo se muestra a los seguidores más pacientes.",
+        "en": "The beauty of mathematics only shows itself to more patient followers."
+      },
+      "author": "Maryam Mirzakhani",
+      "source": "Entrevista (Clay Mathematics Institute)",
+      "tag": "patience",
+      "attribution": "verified",
+      "short": false
+    },
+    {
+      "id": "cantor-freedom",
+      "text": {
+        "es": "La esencia de las matemáticas reside en su libertad.",
+        "en": "The essence of mathematics lies in its freedom."
+      },
+      "author": "Georg Cantor",
+      "source": "Grundlagen einer allgemeinen Mannigfaltigkeitslehre (1883)",
+      "tag": "essence",
+      "attribution": "verified",
+      "short": true
+    },
+    {
+      "id": "jacobi-invert",
+      "text": {
+        "es": "Invierte, invierte siempre.",
+        "en": "Invert, always invert."
+      },
+      "author": "Carl Gustav Jacob Jacobi",
+      "source": "Máxima clásica (man muss immer umkehren)",
+      "tag": "vieta",
+      "attribution": "verified",
+      "short": true
+    },
+    {
+      "id": "pythagoras-number",
+      "text": {
+        "es": "Todo es número.",
+        "en": "All is number."
+      },
+      "author": "Pitágoras",
+      "source": "Máxima atribuida a la escuela pitagórica",
+      "tag": "essence",
+      "attribution": "traditional",
+      "short": true
+    },
+    {
+      "id": "euclid-royal-road",
+      "text": {
+        "es": "No hay camino real hacia la geometría.",
+        "en": "There is no royal road to geometry."
+      },
+      "author": "Euclides",
+      "source": "Atribuida (recogida por Proclo)",
+      "tag": "practice",
+      "attribution": "traditional",
+      "short": true
+    },
+    {
+      "id": "archimedes-circles",
+      "text": {
+        "es": "¡No toques mis círculos!",
+        "en": "Do not disturb my circles!"
+      },
+      "author": "Arquímedes",
+      "source": "Anécdota tradicional (Valerio Máximo)",
+      "tag": "humor",
+      "attribution": "traditional",
+      "short": true
+    },
+    {
+      "id": "gauss-learning",
+      "text": {
+        "es": "No es poseer el conocimiento, sino el acto de aprender, lo que da el mayor disfrute.",
+        "en": "It is not possession, but the act of learning, that grants the greatest enjoyment."
+      },
+      "author": "Carl Friedrich Gauss",
+      "source": "Carta a Farkas Bolyai (1808)",
+      "tag": "practice",
+      "attribution": "verified",
+      "short": false
+    },
+    {
+      "id": "gauss-queen",
+      "text": {
+        "es": "Las matemáticas son la reina de las ciencias y la teoría de números, la reina de las matemáticas.",
+        "en": "Mathematics is the queen of the sciences and number theory is the queen of mathematics."
+      },
+      "author": "Carl Friedrich Gauss",
+      "source": "Recogida por Sartorius von Waltershausen",
+      "tag": "essence",
+      "attribution": "traditional",
+      "short": false
+    },
+    {
+      "id": "fermat-margin",
+      "text": {
+        "es": "Tengo una demostración maravillosa, pero este margen es demasiado estrecho para contenerla.",
+        "en": "I have a truly marvelous proof of this, which this margin is too narrow to contain."
+      },
+      "author": "Pierre de Fermat",
+      "source": "Nota al margen de la Arithmetica de Diofanto",
+      "tag": "humor",
+      "attribution": "verified",
+      "short": false
+    },
+    {
+      "id": "descartes-mind",
+      "text": {
+        "es": "No basta tener buen ingenio; lo principal es aplicarlo bien.",
+        "en": "It is not enough to have a good mind; the main thing is to use it well."
+      },
+      "author": "René Descartes",
+      "source": "Discurso del método (1637)",
+      "tag": "practice",
+      "attribution": "verified",
+      "short": false
+    },
+    {
+      "id": "descartes-divide",
+      "text": {
+        "es": "Divide cada dificultad en tantas partes como sea posible y necesario para resolverla.",
+        "en": "Divide each difficulty into as many parts as possible and necessary to resolve it."
+      },
+      "author": "René Descartes",
+      "source": "Discurso del método (1637), segundo precepto",
+      "tag": "practice",
+      "attribution": "verified",
+      "short": false
+    },
+    {
+      "id": "turing-ahead",
+      "text": {
+        "es": "Solo vemos un poco más allá, pero lo suficiente para ver que queda mucho por hacer.",
+        "en": "We can only see a short distance ahead, but we can see plenty there that needs to be done."
+      },
+      "author": "Alan Turing",
+      "source": "Computing Machinery and Intelligence (1950)",
+      "tag": "curiosity",
+      "attribution": "verified",
+      "short": false
+    },
+    {
+      "id": "von-neumann-used-to",
+      "text": {
+        "es": "En matemáticas no entiendes las cosas; simplemente te acostumbras a ellas.",
+        "en": "In mathematics you don't understand things. You just get used to them."
+      },
+      "author": "John von Neumann",
+      "source": "Anécdota atribuida",
+      "tag": "humor",
+      "attribution": "traditional",
+      "short": false
+    },
+    {
+      "id": "renyi-coffee",
+      "text": {
+        "es": "Un matemático es una máquina de convertir café en teoremas.",
+        "en": "A mathematician is a device for turning coffee into theorems."
+      },
+      "author": "Alfréd Rényi",
+      "source": "Atribuida a Rényi (popularizada por Paul Erdős)",
+      "tag": "humor",
+      "attribution": "traditional",
+      "short": false
+    },
+    {
+      "id": "erdos-beautiful",
+      "text": {
+        "es": "Si los números no son bellos, no sé qué lo es.",
+        "en": "If numbers aren't beautiful, I don't know what is."
+      },
+      "author": "Paul Erdős",
+      "source": "Atribuida (N Is a Number)",
+      "tag": "beauty",
+      "attribution": "traditional",
+      "short": true
+    },
+    {
+      "id": "erdos-the-book",
+      "text": {
+        "es": "No hace falta creer en Dios, pero sí en el Libro.",
+        "en": "You don't have to believe in God, but you should believe in The Book."
+      },
+      "author": "Paul Erdős",
+      "source": "Atribuida (citada en Proofs from THE BOOK)",
+      "tag": "humor",
+      "attribution": "traditional",
+      "short": false
+    },
+    {
+      "id": "kovalevskaya-poet",
+      "text": {
+        "es": "Es imposible ser matemático sin ser poeta en el alma.",
+        "en": "It is impossible to be a mathematician without being a poet in soul."
+      },
+      "author": "Sofía Kovalévskaya",
+      "source": "Atribuida (correspondencia y memorias)",
+      "tag": "beauty",
+      "attribution": "traditional",
+      "short": false
+    },
+    {
+      "id": "germain-algebra-geometry",
+      "text": {
+        "es": "El álgebra no es más que geometría escrita; la geometría no es más que álgebra dibujada.",
+        "en": "Algebra is but written geometry; geometry is but figured algebra."
+      },
+      "author": "Sophie Germain",
+      "source": "Pensées diverses (atribuida)",
+      "tag": "beauty",
+      "attribution": "traditional",
+      "short": false
+    },
+    {
+      "id": "galileo-universe",
+      "text": {
+        "es": "El universo está escrito en el lenguaje de las matemáticas.",
+        "en": "The universe is written in the language of mathematics."
+      },
+      "author": "Galileo Galilei",
+      "source": "Il Saggiatore (1623), versión concisa",
+      "tag": "essence",
+      "attribution": "verified",
+      "short": false
+    },
+    {
+      "id": "russell-beauty",
+      "text": {
+        "es": "Las matemáticas poseen no solo verdad, sino una belleza suprema.",
+        "en": "Mathematics possesses not only truth, but supreme beauty."
+      },
+      "author": "Bertrand Russell",
+      "source": "The Study of Mathematics (extracto)",
+      "tag": "beauty",
+      "attribution": "verified",
+      "short": false
+    },
+    {
+      "id": "hardy-patterns",
+      "text": {
+        "es": "Un matemático, como un pintor o un poeta, es un creador de patrones.",
+        "en": "A mathematician, like a painter or a poet, is a maker of patterns."
+      },
+      "author": "G. H. Hardy",
+      "source": "A Mathematician's Apology (1940)",
+      "tag": "beauty",
+      "attribution": "verified",
+      "short": false
+    },
+    {
+      "id": "hardy-beauty-test",
+      "text": {
+        "es": "La belleza es la primera prueba: no hay lugar permanente en el mundo para las matemáticas feas.",
+        "en": "Beauty is the first test: there is no permanent place in the world for ugly mathematics."
+      },
+      "author": "G. H. Hardy",
+      "source": "A Mathematician's Apology (1940)",
+      "tag": "beauty",
+      "attribution": "verified",
+      "short": false
+    },
+    {
+      "id": "banach-analogies",
+      "text": {
+        "es": "Los buenos matemáticos ven analogías; los grandes ven analogías entre analogías.",
+        "en": "Good mathematicians see analogies. Great mathematicians see analogies between analogies."
+      },
+      "author": "Stefan Banach",
+      "source": "Atribuida (recogida por Stanisław Ulam)",
+      "tag": "craft",
+      "attribution": "traditional",
+      "short": false
+    },
+    {
+      "id": "ramanujan-equation",
+      "text": {
+        "es": "Una ecuación no tiene sentido para mí, a menos que exprese un pensamiento de Dios.",
+        "en": "An equation for me has no meaning, unless it expresses a thought of God."
+      },
+      "author": "Srinivasa Ramanujan",
+      "source": "Recogida por S. R. Ranganathan",
+      "tag": "beauty",
+      "attribution": "traditional",
+      "short": false
+    },
+    {
+      "id": "poincare-same-name",
+      "text": {
+        "es": "Las matemáticas son el arte de dar el mismo nombre a cosas diferentes.",
+        "en": "Mathematics is the art of giving the same name to different things."
+      },
+      "author": "Henri Poincaré",
+      "source": "Science et Méthode (1908)",
+      "tag": "essence",
+      "attribution": "verified",
+      "short": false
+    },
+    {
+      "id": "poincare-flash",
+      "text": {
+        "es": "El pensamiento no es más que un relámpago en medio de una larga noche, pero ese relámpago lo es todo.",
+        "en": "Thought is only a flash in the middle of a long night, but this flash is everything."
+      },
+      "author": "Henri Poincaré",
+      "source": "La Valeur de la Science (1905)",
+      "tag": "curiosity",
+      "attribution": "verified",
+      "short": false
+    },
+    {
+      "id": "euler-extrema",
+      "text": {
+        "es": "Nada ocurre en el universo en el que no aparezca alguna regla de máximo o mínimo.",
+        "en": "Nothing at all takes place in the universe in which some rule of maximum or minimum does not appear."
+      },
+      "author": "Leonhard Euler",
+      "source": "Methodus inveniendi lineas curvas (1744)",
+      "tag": "essence",
+      "attribution": "verified",
+      "short": false
+    },
+    {
+      "id": "laplace-read-euler",
+      "text": {
+        "es": "Leed a Euler, leed a Euler, él es el maestro de todos nosotros.",
+        "en": "Read Euler, read Euler, he is the master of us all."
+      },
+      "author": "Pierre-Simon Laplace",
+      "source": "Atribuida",
+      "tag": "craft",
+      "attribution": "traditional",
+      "short": false
+    },
+    {
+      "id": "kronecker-integers",
+      "text": {
+        "es": "Dios hizo los números enteros; todo lo demás es obra del hombre.",
+        "en": "God made the integers; all else is the work of man."
+      },
+      "author": "Leopold Kronecker",
+      "source": "Discurso en Berlín (1886), recogida por Heinrich Weber",
+      "tag": "essence",
+      "attribution": "traditional",
+      "short": false
+    },
+    {
+      "id": "polya-easier-problem",
+      "text": {
+        "es": "Si no puedes resolver un problema, hay otro más fácil que sí puedes: encuéntralo.",
+        "en": "If you can't solve a problem, then there is an easier problem you can solve: find it."
+      },
+      "author": "George Pólya",
+      "source": "How to Solve It (1945)",
+      "tag": "practice",
+      "attribution": "verified",
+      "short": false
+    },
+    {
+      "id": "polya-swimming",
+      "text": {
+        "es": "Resolver problemas es una habilidad práctica, como nadar.",
+        "en": "Solving problems is a practical skill, like swimming."
+      },
+      "author": "George Pólya",
+      "source": "How to Solve It (1945)",
+      "tag": "practice",
+      "attribution": "verified",
+      "short": true
+    },
+    {
+      "id": "thurston-understanding",
+      "text": {
+        "es": "Las matemáticas no tratan de números, ecuaciones, cálculos ni algoritmos: tratan de comprender.",
+        "en": "Mathematics is not about numbers, equations, computations, or algorithms: it is about understanding."
+      },
+      "author": "William Thurston",
+      "source": "On Proof and Progress in Mathematics (1994)",
+      "tag": "essence",
+      "attribution": "verified",
+      "short": false
+    },
+    {
+      "id": "weil-consistent",
+      "text": {
+        "es": "Dios existe porque las matemáticas son consistentes, y el diablo existe porque no podemos demostrarlo.",
+        "en": "God exists since mathematics is consistent, and the Devil exists since we cannot prove it."
+      },
+      "author": "André Weil",
+      "source": "Atribuida (citada por Howard Eves)",
+      "tag": "humor",
+      "attribution": "traditional",
+      "short": false
+    },
+    {
+      "id": "leibniz-music",
+      "text": {
+        "es": "La música es un ejercicio oculto de aritmética del alma, que no sabe que está contando.",
+        "en": "Music is a hidden exercise in arithmetic of the soul, unaware that it is counting."
+      },
+      "author": "Gottfried Wilhelm Leibniz",
+      "source": "Carta a Christian Goldbach (1712)",
+      "tag": "beauty",
+      "attribution": "verified",
+      "short": false
+    },
+    {
+      "id": "whitehead-operations",
+      "text": {
+        "es": "La civilización avanza ampliando el número de operaciones importantes que podemos hacer sin pensar.",
+        "en": "Civilization advances by extending the number of important operations which we can perform without thinking about them."
+      },
+      "author": "Alfred North Whitehead",
+      "source": "An Introduction to Mathematics (1911)",
+      "tag": "practice",
+      "attribution": "verified",
+      "short": false
+    },
+    {
+      "id": "abel-masters",
+      "text": {
+        "es": "Para avanzar en matemáticas, hay que estudiar a los maestros y no a los discípulos.",
+        "en": "If one wants to make progress in mathematics, one should study the masters and not the pupils."
+      },
+      "author": "Niels Henrik Abel",
+      "source": "Cuaderno de París (1826)",
+      "tag": "craft",
+      "attribution": "verified",
+      "short": false
+    },
+    {
+      "id": "peirce-conclusions",
+      "text": {
+        "es": "Las matemáticas son la ciencia que extrae conclusiones necesarias.",
+        "en": "Mathematics is the science which draws necessary conclusions."
+      },
+      "author": "Benjamin Peirce",
+      "source": "Linear Associative Algebra (1870)",
+      "tag": "essence",
+      "attribution": "verified",
+      "short": false
+    },
+    {
+      "id": "de-morgan-imagination",
+      "text": {
+        "es": "El motor de la invención matemática no es el razonamiento, sino la imaginación.",
+        "en": "The moving power of mathematical invention is not reasoning, but imagination."
+      },
+      "author": "Augustus De Morgan",
+      "source": "Citada en Life of Sir William Rowan Hamilton",
+      "tag": "curiosity",
+      "attribution": "traditional",
+      "short": false
+    },
+    {
+      "id": "fourier-nature",
+      "text": {
+        "es": "El estudio profundo de la naturaleza es la fuente más fértil de descubrimientos matemáticos.",
+        "en": "Profound study of nature is the most fertile source of mathematical discoveries."
+      },
+      "author": "Joseph Fourier",
+      "source": "Théorie analytique de la chaleur (1822)",
+      "tag": "curiosity",
+      "attribution": "verified",
+      "short": false
+    },
+    {
+      "id": "hamming-insight",
+      "text": {
+        "es": "El propósito del cálculo es la comprensión, no los números.",
+        "en": "The purpose of computing is insight, not numbers."
+      },
+      "author": "Richard Hamming",
+      "source": "Numerical Methods for Scientists and Engineers (1962)",
+      "tag": "craft",
+      "attribution": "verified",
+      "short": false
+    }
+  ]
+}
