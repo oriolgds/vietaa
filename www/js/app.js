@@ -388,6 +388,8 @@
       let isKeypadActive = false;
       let reminderPublicKey = null;
       let reminderStatusMessage = "";
+      let reminderCountdownInterval = null;
+      let lastReminderFunctionSignature = "";
 
       /* Seed recentPairs from stored history */
       for (const h of state.history.slice(0, 20)) {
@@ -455,6 +457,8 @@
         btnCloseHistory: document.getElementById("btn-close-history"),
         btnCloseSettings: document.getElementById("btn-close-settings"),
         reminderModal: document.getElementById("reminder-modal"),
+        reminderArt: document.querySelector(".reminder-art"),
+        reminderCountdown: document.getElementById("reminder-countdown"),
         btnCloseReminder: document.getElementById("btn-close-reminder"),
         btnReminderSettings: document.getElementById("btn-reminder-settings"),
         btnReminderEnable: document.getElementById("btn-reminder-enable"),
@@ -2355,6 +2359,10 @@
 
       function closeAllDrawers() {
         const closingReminderPrompt = activeDrawerId === "reminder-modal" && !state.settings.remindersEnabled;
+        if (activeDrawerId === "reminder-modal" && reminderCountdownInterval !== null) {
+          clearInterval(reminderCountdownInterval);
+          reminderCountdownInterval = null;
+        }
         if (closingReminderPrompt) {
           state.settings.reminderPromptDismissed = true;
           saveState();
@@ -2658,9 +2666,104 @@
         }
       }
 
+      function randomizeReminderGraph() {
+        if (!el.reminderArt) return;
+        const curves = Array.from(el.reminderArt.querySelectorAll(".reminder-curve"));
+        const functionTypes = [
+          "sin", "cos", "tan", "tanh", "arctan", "reciprocal",
+          "square", "cube", "sqrt", "log", "exp", "inverse",
+          "bell", "abs", "cbrt", "asinh", "sigmoid", "cosh"
+        ];
+        const shuffled = functionTypes.slice();
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+
+        const selected = shuffled.slice(0, curves.length);
+        const signature = selected.slice().sort().join(",");
+        if (signature === lastReminderFunctionSignature) {
+          selected[0] = functionTypes.find((name) => !selected.includes(name));
+        }
+        lastReminderFunctionSignature = selected.slice().sort().join(",");
+
+        const randomBetween = (min, max) => min + Math.random() * (max - min);
+        const xMin = -4;
+        const xMax = 4;
+        const yLimit = 2.8;
+        const samples = 240;
+
+        curves.forEach((curve, index) => {
+          const functionName = selected[index];
+          const frequency = randomBetween(0.7, 1.35);
+          const phase = randomBetween(-Math.PI, Math.PI);
+          const amplitude = randomBetween(0.9, 1.65);
+          const offset = randomBetween(-0.4, 0.4);
+          const evaluate = (x) => {
+            const value = x * frequency + phase;
+            switch (functionName) {
+              case "sin": return Math.sin(value) * amplitude + offset;
+              case "cos": return Math.cos(value) * amplitude + offset;
+              case "tan": return Math.tan(value) * amplitude * 0.55 + offset;
+              case "tanh": return Math.tanh(value) * amplitude + offset;
+              case "arctan": return Math.atan(value) * amplitude + offset;
+              case "reciprocal": return amplitude / (1 - (x * frequency) ** 2) + offset;
+              case "square": return 0.065 * value ** 2 * amplitude - 0.6 + offset;
+              case "cube": return 0.009 * value ** 3 * amplitude + offset;
+              case "sqrt": return Math.sqrt(value) * amplitude + offset;
+              case "log": return Math.log(value) * 0.75 * amplitude + offset;
+              case "exp": return Math.exp(value * 0.55) * 0.13 * amplitude - 0.3 + offset;
+              case "inverse": return amplitude / value + offset;
+              case "bell": return amplitude / (1 + value ** 2) - 0.35 + offset;
+              case "abs": return (Math.abs(value) - 2) * amplitude * 0.55 + offset;
+              case "cbrt": return Math.cbrt(value) * amplitude * 0.85 + offset;
+              case "asinh": return Math.asinh(value) * amplitude * 0.8 + offset;
+              case "sigmoid": return 2 / (1 + Math.exp(-value)) - 1 + offset;
+              case "cosh": return Math.cosh(value * 0.5) * 0.2 * amplitude - 0.4 + offset;
+              default: return 0;
+            }
+          };
+
+          let pathData = "";
+          let previousPoint = null;
+          for (let i = 0; i <= samples; i++) {
+            const x = xMin + (i / samples) * (xMax - xMin);
+            const y = evaluate(x);
+            if (!Number.isFinite(y) || Math.abs(y) > yLimit) {
+              previousPoint = null;
+              continue;
+            }
+
+            const point = {
+              x: ((x - xMin) / (xMax - xMin)) * 360,
+              y: 80 - y * 24
+            };
+            const command = previousPoint && Math.abs(point.y - previousPoint.y) < 28 ? "L" : "M";
+            pathData += `${command}${point.x.toFixed(2)} ${point.y.toFixed(2)} `;
+            previousPoint = point;
+          }
+
+          curve.setAttribute("d", pathData.trim());
+          curve.setAttribute("data-function", functionName);
+        });
+      }
+
+      function updateReminderCountdown() {
+        if (!el.reminderCountdown) return;
+        const now = new Date();
+        const hours = String(now.getHours()).padStart(2, "0");
+        const minutes = String(now.getMinutes()).padStart(2, "0");
+        const seconds = String(now.getSeconds()).padStart(2, "0");
+        el.reminderCountdown.textContent = `${hours}:${minutes}:${seconds}`;
+      }
+
       function showReminderModal() {
         if (!el.reminderModal) return;
         setReminderStatus("");
+        randomizeReminderGraph();
+        updateReminderCountdown();
+        if (reminderCountdownInterval !== null) clearInterval(reminderCountdownInterval);
+        reminderCountdownInterval = setInterval(updateReminderCountdown, 1000);
         openDrawer(el.reminderModal);
         if (!isNativeApp()) {
           if (!isWebPushSupported()) {

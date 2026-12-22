@@ -2141,6 +2141,11 @@
       opacity: 0.58;
     }
 
+    .reminder-curve-three {
+      animation-duration: 18s;
+      opacity: 0.38;
+    }
+
     .reminder-orbit-track {
       stroke: rgba(240, 96, 110, 0.22);
       stroke-width: 1;
@@ -2156,20 +2161,6 @@
       filter: drop-shadow(0 0 5px rgba(240, 96, 110, 0.8));
     }
 
-    .reminder-root {
-      fill: #ff6575;
-      filter: drop-shadow(0 0 6px rgba(255, 79, 103, 0.85));
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: reminder-root-pulse 2.4s ease-in-out infinite, reminder-root-travel 8s linear infinite;
-    }
-
-    .reminder-root-two {
-      animation-delay: -1.2s, -4s;
-      fill: #71d8d0;
-      filter: drop-shadow(0 0 6px rgba(85, 213, 208, 0.75));
-    }
-
     .reminder-core-card {
       transform-box: fill-box;
       transform-origin: center;
@@ -2183,21 +2174,8 @@
 
     .reminder-time {
       fill: #ff7882;
-      font: 600 11px var(--font-mono);
-      letter-spacing: 1.6px;
-    }
-
-    .reminder-spark {
-      fill: #ff7882;
-      filter: drop-shadow(0 0 5px rgba(255, 79, 103, 0.9));
-      animation: reminder-sparkle 2.8s ease-in-out infinite;
-      transform-box: fill-box;
-      transform-origin: center;
-    }
-
-    .reminder-spark-two {
-      animation-delay: -1.4s;
-      fill: #8b78ff;
+      font: 600 10px var(--font-mono);
+      letter-spacing: 1px;
     }
 
     @keyframes reminder-aura-breathe {
@@ -2213,30 +2191,9 @@
       to { stroke-dashoffset: -454; }
     }
 
-    @keyframes reminder-root-pulse {
-      0%, 100% { opacity: 0.7; transform: scale(0.78); }
-      50% { opacity: 1; transform: scale(1.35); }
-    }
-
-    @keyframes reminder-root-travel {
-      0%, 100% { cx: 91px; cy: 84px; }
-      15% { cx: 112px; cy: 49px; }
-      30% { cx: 137px; cy: 40px; }
-      45% { cx: 160px; cy: 66px; }
-      50% { cx: 180px; cy: 80px; }
-      65% { cx: 207px; cy: 124px; }
-      75% { cx: 223px; cy: 140px; }
-      90% { cx: 254px; cy: 98px; }
-    }
-
     @keyframes reminder-card-float {
       0%, 100% { transform: translateY(1px); }
       50% { transform: translateY(-3px); }
-    }
-
-    @keyframes reminder-sparkle {
-      0%, 100% { opacity: 0.35; transform: scale(0.55); }
-      50% { opacity: 1; transform: scale(1.35); }
     }
 
     .reminder-copy,
