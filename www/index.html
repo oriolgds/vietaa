@@ -931,11 +931,19 @@
           if (state && state.settings && state.settings.lang) lang = state.settings.lang;
         } catch (e) {}
         document.documentElement.setAttribute("lang", lang);
-        var s = document.createElement("script");
-        s.src = "js/lang/" + lang + ".js";
-        s.onload = resolve;
-        s.onerror = resolve;
-        document.head.appendChild(s);
+        var loaded = 0;
+        var total = 2;
+        function checkDone() {
+          loaded++;
+          if (loaded >= total) resolve();
+        }
+        ["es", "en"].forEach(function (l) {
+          var s = document.createElement("script");
+          s.src = "js/lang/" + l + ".js";
+          s.onload = checkDone;
+          s.onerror = checkDone;
+          document.head.appendChild(s);
+        });
       })();
     });
   </script>

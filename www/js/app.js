@@ -660,7 +660,7 @@
         const working = key === "creating" || key === "syncing";
         if (el.btnSyncCreate) el.btnSyncCreate.disabled = working;
         if (el.btnSyncJoin) el.btnSyncJoin.disabled = working;
-        if (el.syncStatusText) el.syncStatusText.textContent = key ? t().sync[key] || key : "";
+        if (el.syncStatusText) el.syncStatusText.textContent = key ? (t().sync || {})[key] || key : "";
         if (el.syncStatusIcon) {
           el.syncStatusIcon.hidden = !key;
           el.syncStatusIcon.classList.toggle("is-spinning", working);
@@ -1594,36 +1594,36 @@
       }
 
       function applyLang() {
-        const L = t();
+        const L = t() || I18N.es;
         document.documentElement.setAttribute("lang", state.settings.lang);
         document.title = L.docTitle;
         const descMeta = document.querySelector('meta[name="description"]');
         if (descMeta) descMeta.setAttribute("content", L.docDesc);
 
         el.lblStreakPrefix.textContent = L.streak;
-        const share = L.streakShare;
-        el.streakShareTitle.textContent = share.title;
-        el.streakShareDescription.textContent = share.description;
-        el.btnCloseStreakShare.setAttribute("aria-label", share.close);
-        el.streakSharePreview.alt = share.alt(state.stats.streak);
-        el.btnShareStreak.querySelector("span").textContent = share.share;
-        el.btnDownloadStreak.querySelector("span").textContent = share.download;
+        const share = L.streakShare || {};
+        el.streakShareTitle.textContent = share.title || "";
+        el.streakShareDescription.textContent = share.description || "";
+        el.btnCloseStreakShare.setAttribute("aria-label", share.close || "");
+        el.streakSharePreview.alt = typeof share.alt === "function" ? share.alt(state.stats.streak) : "";
+        el.btnShareStreak.querySelector("span").textContent = share.share || "";
+        el.btnDownloadStreak.querySelector("span").textContent = share.download || "";
         el.lblHistoryBtn.textContent = L.historyBtn;
         el.btnSettings.setAttribute("aria-label", L.settingsAria);
-        const github = L.github;
-        el.githubTitle.textContent = github.title;
-        el.githubSubtitle.textContent = github.subtitle;
-        el.githubDescription.textContent = github.description;
-        el.githubRepoLabel.textContent = github.viewRepository;
-        el.btnCloseGithub.setAttribute("aria-label", github.close);
-        const sync = L.sync;
-        document.getElementById("sec-sync").textContent = sync.section;
-        document.getElementById("lbl-sync").textContent = sync.label;
-        document.getElementById("desc-sync").textContent = sync.description;
-        document.getElementById("lbl-sync-code").textContent = sync.codeLabel;
-        el.syncCodeInput.setAttribute("aria-label", sync.codeLabel);
-        el.btnSyncCreate.textContent = sync.create;
-        el.btnSyncJoin.textContent = sync.join;
+        const github = L.github || {};
+        el.githubTitle.textContent = github.title || "";
+        el.githubSubtitle.textContent = github.subtitle || "";
+        el.githubDescription.textContent = github.description || "";
+        el.githubRepoLabel.textContent = github.viewRepository || "";
+        el.btnCloseGithub.setAttribute("aria-label", github.close || "");
+        const sync = L.sync || {};
+        document.getElementById("sec-sync").textContent = sync.section || "";
+        document.getElementById("lbl-sync").textContent = sync.label || "";
+        document.getElementById("desc-sync").textContent = sync.description || "";
+        document.getElementById("lbl-sync-code").textContent = sync.codeLabel || "";
+        el.syncCodeInput.setAttribute("aria-label", sync.codeLabel || "");
+        el.btnSyncCreate.textContent = sync.create || "";
+        el.btnSyncJoin.textContent = sync.join || "";
         updateSyncControls();
         el.lblHint.textContent = L.hint;
         el.lblSkip.textContent = L.skip;
@@ -1692,16 +1692,16 @@
         document.getElementById("kp-auto").textContent = L.kpAuto;
         document.getElementById("kp-on").textContent = L.kpOn;
         document.getElementById("kp-off").textContent = L.kpOff;
-        const reminders = L.reminders;
-        document.getElementById("sec-reminders").textContent = reminders.section;
-        document.getElementById("lbl-reminder-setting").textContent = reminders.label;
-        document.getElementById("desc-reminder-setting").textContent = reminders.description;
-        el.reminderTitle.textContent = reminders.title;
-        el.reminderDescription.textContent = reminders.subtitle;
-        el.reminderBody.textContent = reminders.body;
-        el.reminderPermissionNote.textContent = reminders.permissionNote;
-        el.btnCloseReminder.setAttribute("aria-label", reminders.close);
-        el.btnReminderLater.textContent = reminders.later;
+        const reminders = L.reminders || {};
+        document.getElementById("sec-reminders").textContent = reminders.section || "";
+        document.getElementById("lbl-reminder-setting").textContent = reminders.label || "";
+        document.getElementById("desc-reminder-setting").textContent = reminders.description || "";
+        el.reminderTitle.textContent = reminders.title || "";
+        el.reminderDescription.textContent = reminders.subtitle || "";
+        el.reminderBody.textContent = reminders.body || "";
+        el.reminderPermissionNote.textContent = reminders.permissionNote || "";
+        el.btnCloseReminder.setAttribute("aria-label", reminders.close || "");
+        el.btnReminderLater.textContent = reminders.later || "";
         updateReminderControls();
 
         // Reference & FAQ
@@ -3118,11 +3118,11 @@
         context.font = "600 68px Inter, Arial, sans-serif";
         context.fillText("Vietaa", brandLeft + markSize + brandGap, 148);
 
-        const L = t().streakShare;
+        const L = (t() || {}).streakShare || {};
         context.textAlign = "center";
         context.fillStyle = "rgba(255, 255, 255, 0.66)";
         context.font = "600 27px Inter, Arial, sans-serif";
-        context.fillText(L.eyebrow, 540, 252);
+        context.fillText(L.eyebrow || "", 540, 252);
 
         const outerFlame = new Path2D("M12 2C12 2 8 6 8 10C8 10 6 8 6 10C6 10 4 14 4 17C4 20.5 7.5 22 12 22C16.5 22 20 20.5 20 17C20 14 18 10 18 10C18 10 16 12 16 12C16 12 14 8 14 6C14 6 12 2 12 2Z");
         const innerFlame = new Path2D("M12 8C12 8 10 10 10 12C10 12 9 11 9 12C9 12 8 14 8 16C8 18 9.5 19 12 19C14.5 19 16 18 16 16C16 14 15 12 15 12C15 12 14 13 14 13C14 13 13 11 13 10C13 10 12 8 12 8Z");
@@ -3194,13 +3194,13 @@
       }
 
       async function prepareStreakShareCard() {
-        const L = t().streakShare;
+        const L = (t() || {}).streakShare || {};
         el.btnShareStreak.disabled = true;
         el.btnDownloadStreak.disabled = true;
-        el.streakShareStatus.textContent = L.preparing;
+        el.streakShareStatus.textContent = L.preparing || "";
         streakShareCardBlob = null;
         streakShareCardCount = Math.max(0, Math.floor(Number(state.stats.streak) || 0));
-        el.streakSharePreview.alt = L.alt(streakShareCardCount);
+        el.streakSharePreview.alt = typeof L.alt === "function" ? L.alt(streakShareCardCount) : "";
 
         try {
           const quote = await getRandomQuote();
@@ -3232,20 +3232,20 @@
           link.click();
           link.remove();
           setTimeout(() => URL.revokeObjectURL(url), 1000);
-          el.streakShareStatus.textContent = t().streakShare.downloaded;
+          el.streakShareStatus.textContent = (t() || {}).streakShare?.downloaded || "";
         } catch (err) {
           console.error("[vietaa] streak card download failed:", err);
-          el.streakShareStatus.textContent = t().streakShare.imageError;
+          el.streakShareStatus.textContent = (t() || {}).streakShare?.imageError || "";
         }
       }
 
       async function shareStreakCard() {
         if (!streakShareCardBlob) return;
-        const L = t().streakShare;
-        const shareText = L.message(streakShareCardCount);
+        const L = (t() || {}).streakShare || {};
+        const shareText = typeof L.message === "function" ? L.message(streakShareCardCount) : "";
 
         if (!navigator.share) {
-          el.streakShareStatus.textContent = L.shareFallback;
+          el.streakShareStatus.textContent = L.shareFallback || "";
           return;
         }
 
@@ -3254,15 +3254,15 @@
             ? new File([streakShareCardBlob], `vietaa-streak-${streakShareCardCount}.png`, { type: "image/png" })
             : null;
           if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-            await navigator.share({ files: [file], title: L.title, text: shareText });
+            await navigator.share({ files: [file], title: L.title || "", text: shareText });
           } else {
-            await navigator.share({ title: L.title, text: shareText, url: APP_SHARE_URL });
+            await navigator.share({ title: L.title || "", text: shareText, url: APP_SHARE_URL });
           }
-          el.streakShareStatus.textContent = L.shared;
+          el.streakShareStatus.textContent = L.shared || "";
         } catch (err) {
           if (err.name === "AbortError") return;
           console.error("[vietaa] streak share failed:", err);
-          el.streakShareStatus.textContent = L.shareError;
+          el.streakShareStatus.textContent = L.shareError || "";
         }
       }
 
@@ -3354,7 +3354,7 @@
       }
 
       function updateReminderControls() {
-        const L = t().reminders;
+        const L = (t() || {}).reminders || {};
         el.btnReminderSettings.textContent = state.settings.remindersEnabled ? L.disable : L.enable;
         el.btnReminderEnable.textContent = L.enable;
         const status = reminderStatusMessage || (state.settings.remindersEnabled ? L.enabled : L.disabled);
