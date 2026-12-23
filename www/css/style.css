@@ -310,13 +310,15 @@
       .brand-mark,
       .streak-pill,
       .glass-btn,
-      .drawer-backdrop {
+      .drawer-backdrop,
+      .reminder-card {
         backdrop-filter: none;
         -webkit-backdrop-filter: none;
       }
       .stage-card,
       .drawer,
-      .keypad-dock {
+      .keypad-dock,
+      .reminder-card {
         background: var(--glass-bg-strong);
       }
     }
@@ -483,6 +485,15 @@
       border-color: rgba(239, 68, 68, 0.34);
     }
 
+    .streak-pill.unsolved {
+      border-color: rgba(100, 116, 139, 0.28);
+    }
+
+    .streak-pill.unsolved .streak-dot {
+      background: #94a3b8;
+      box-shadow: none;
+    }
+
     .streak-flame {
       width: 16px;
       height: 16px;
@@ -496,9 +507,8 @@
 
     .streak-pill.hot .streak-flame {
       color: #ef4444;
-      filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.5));
+      filter: drop-shadow(0 0 5px rgba(239, 68, 68, 0.45));
       overflow: visible;
-      animation: flame-glow 2.4s ease-in-out infinite;
     }
 
     .streak-pill.hot .streak-flame path:first-of-type {
@@ -506,7 +516,7 @@
       transform-box: fill-box;
       transform-origin: center bottom;
       will-change: transform;
-      animation: flame-body 2.4s ease-in-out infinite, flame-shimmer 2.4s ease-in-out infinite;
+      animation: flame-body 2.4s ease-in-out infinite;
     }
 
     .streak-pill.hot .streak-flame path:nth-of-type(2) {
@@ -536,18 +546,6 @@
       animation-duration: 1.8s;
     }
 
-    .streak-pill.hot #streak-flame-gradient stop:first-child {
-      animation: flame-edge-color 2.4s ease-in-out infinite;
-    }
-
-    .streak-pill.hot #streak-flame-gradient stop:nth-child(2) {
-      animation: flame-mid-color 2.4s ease-in-out infinite;
-    }
-
-    .streak-pill.hot #streak-flame-core-gradient stop:first-child {
-      animation: flame-core-color 2.4s ease-in-out infinite;
-    }
-
     @keyframes flame-body {
       0%, 100% { transform: scale(1, 1) skewX(0deg) rotate(0deg); }
       18% { transform: scale(0.94, 1.04) skewX(-3deg) rotate(-2deg); }
@@ -563,47 +561,11 @@
       78% { transform: scale(0.97, 1.04) skewX(1deg); opacity: 1; }
     }
 
-    @keyframes flame-glow {
-      0%, 100% {
-        filter: drop-shadow(0 0 4px rgba(239, 68, 68, 0.42)) drop-shadow(0 0 7px rgba(249, 115, 22, 0.24));
-      }
-      38% {
-        filter: drop-shadow(0 0 7px rgba(239, 68, 68, 0.65)) drop-shadow(0 0 11px rgba(249, 115, 22, 0.42)) brightness(1.12);
-      }
-      72% {
-        filter: drop-shadow(0 0 5px rgba(249, 115, 22, 0.52)) drop-shadow(0 0 8px rgba(251, 191, 36, 0.28)) brightness(1.04);
-      }
-    }
-
-    @keyframes flame-shimmer {
-      0%, 100% { filter: blur(0); }
-      38% { filter: blur(0.18px); }
-      68% { filter: blur(0.06px); }
-    }
-
     @keyframes flame-spark-rise {
       0% { opacity: 0; transform: translateY(0) scale(0.45); }
       18% { opacity: 0.95; }
       72% { opacity: 0.7; }
       100% { opacity: 0; transform: translateY(-8px) scale(0.15); }
-    }
-
-    @keyframes flame-edge-color {
-      0%, 100% { stop-color: #f97316; }
-      48% { stop-color: #fbbf24; }
-      76% { stop-color: #f97316; }
-    }
-
-    @keyframes flame-mid-color {
-      0%, 100% { stop-color: #f97316; }
-      45% { stop-color: #ef4444; }
-      72% { stop-color: #f97316; }
-    }
-
-    @keyframes flame-core-color {
-      0%, 100% { stop-color: #fbbf24; }
-      52% { stop-color: #fff1a8; }
-      78% { stop-color: #fbbf24; }
     }
 
     @keyframes flame-ignite {
@@ -1857,6 +1819,68 @@
       line-height: 1.4;
     }
 
+    .sync-code-input {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 12px;
+      border: 1px solid var(--glass-border);
+      border-radius: 10px;
+      background: var(--glass-bg);
+      color: var(--ink);
+      font: 600 1rem var(--font-mono);
+      letter-spacing: 0.18em;
+      text-align: center;
+      text-transform: none;
+    }
+
+    .sync-code-input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .sync-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .sync-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sync-status-icon {
+      width: 1em;
+      height: 1em;
+      flex: 0 0 1em;
+      fill: currentColor;
+    }
+
+    .sync-status-icon[hidden] {
+      display: none;
+    }
+
+    .sync-status-icon.is-spinning {
+      animation: sync-icon-spin 900ms linear infinite;
+    }
+
+    .github-description {
+      margin: 0;
+      color: var(--ink-secondary);
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+
+    .github-repo-link {
+      align-self: flex-start;
+      text-decoration: none;
+    }
+
+    @keyframes sync-icon-spin {
+      to { transform: rotate(360deg); }
+    }
+
     .switch {
       position: relative;
       display: inline-flex;
@@ -2025,13 +2049,16 @@
       backdrop-filter: blur(40px) saturate(160%);
       -webkit-backdrop-filter: blur(40px) saturate(160%);
       transform: translate3d(calc(100% + 24px), 0, 0);
-      transition: transform 340ms var(--ease-spring);
+      visibility: hidden;
+      transition: transform 340ms var(--ease-spring), visibility 0s linear 340ms;
       overflow: hidden;
       contain: layout style paint;
     }
 
     .drawer.open {
       transform: translate3d(0, 0, 0);
+      visibility: visible;
+      transition: transform 340ms var(--ease-spring), visibility 0s;
     }
 
     .drawer-grab-area {
@@ -2132,7 +2159,6 @@
       stroke-width: 1.8;
       stroke-dasharray: 8 8;
       animation: reminder-curve-flow 12s linear infinite;
-      filter: drop-shadow(0 0 4px rgba(116, 130, 255, 0.45));
     }
 
     .reminder-curve-two {
@@ -2158,7 +2184,6 @@
       stroke-linecap: round;
       stroke-dasharray: 54 400;
       animation: reminder-orbit-sweep 4.2s linear infinite;
-      filter: drop-shadow(0 0 5px rgba(240, 96, 110, 0.8));
     }
 
     .reminder-core-card {

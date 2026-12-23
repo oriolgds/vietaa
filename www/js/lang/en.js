@@ -23,6 +23,13 @@ window.__I18N_EN = {
   },
   historyBtn: "History",
   settingsAria: "Settings",
+  github: {
+    title: "Help build Vietaa",
+    subtitle: "Contributions are welcome",
+    description: "Have an idea or found a bug? Open an issue, suggest an improvement, or contribute code. Every contribution makes Vietaa better.",
+    viewRepository: "Contribute on GitHub",
+    close: "Close GitHub"
+  },
   levelNames: {
     easy: "Basic (|r| ≤ 9; |b| ≤ 81)",
     medium: "Medium (|r| ≤ 15; |b| ≤ 100)",
@@ -136,6 +143,21 @@ window.__I18N_EN = {
     notificationTitle: "Your Vietaa streak is at risk",
     notificationBody: "3 hours left to save your streak. Solve today's equation!"
   },
+  sync: {
+    section: "Device sync",
+    label: "Sync your devices",
+    description: "Progress is encrypted with this code. Keep it private; the code is case-sensitive.",
+    codeLabel: "8-character sync code",
+    create: "Create code",
+    join: "Use code",
+    creating: "Creating secure sync...",
+    syncing: "Syncing progress...",
+    linked: "This device is synced. Keep your code to link more devices.",
+    synced: "Progress synced.",
+    invalidCode: "Enter an 8-character code.",
+    failed: "Sync failed. Check your connection and code, then try again.",
+    tooLarge: "Sync data is too large to upload."
+  },
   kpAuto: "Auto",
   kpOn: "Built-in",
   kpOff: "Native",
@@ -156,9 +178,9 @@ window.__I18N_EN = {
   faqs: [
     ["How do the roots relate to a and b?", "Expanding (x − x₁)(x − x₂) yields x² − (x₁ + x₂)x + x₁x₂. Matching coefficients gives x₁ + x₂ = −a and x₁·x₂ = b."],
     ["How can you deduce the signs before factoring?", "If b > 0, both roots share the sign of −a. If b < 0, signs are opposite and the larger magnitude matches −a. If b = 0, one root is 0 and the other is −a."],
-    ["Where are history and settings stored?", "Your practice history, statistics, and progress stay in local storage. If you enable web reminders, Cloudflare stores a push subscription and a daily solved flag; your equation history and roots are never sent."]
+    ["Where are history and settings stored?", "Your history, statistics, and progress stay in local storage. If you enable device sync, progress is encrypted with your 8-character code before it is sent to Cloudflare. Keep the code safe: synced data cannot be recovered without it."]
   ],
-  footerNote: "Local progress · optional web reminders.",
+  footerNote: "Local progress · optional device sync and reminders.",
   daysShort: ["S", "M", "T", "W", "T", "F", "S"],
   triesShort: (n) => `${n} tries`,
   update: {

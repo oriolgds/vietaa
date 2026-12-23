@@ -1,11 +1,14 @@
 import { buildPushPayload } from "@block65/webcrypto-web-push";
 
 const API_PREFIX = "/api/reminders";
+const SYNC_API_PREFIX = "/api/sync";
 const SITE_ORIGIN = "https://vietaa.pages.dev";
 const SUBSCRIPTION_TTL_SECONDS = 90 * 24 * 60 * 60;
+const MAX_SYNC_PAYLOAD_BYTES = 1_500_000;
 
 function isAllowedOrigin(origin, allowedOrigin) {
   if (!origin || !allowedOrigin) return false;
+  if (origin === "https://localhost" || origin === "capacitor://localhost") return true;
   try {
     const o = new URL(origin);
     const a = new URL(allowedOrigin);
@@ -175,6 +178,66 @@ async function handleApiRequest(request, env, origin) {
   return jsonResponse({ error: "Not found." }, 404, origin);
 }
 
+function syncResponse(body, status = 200, origin = SITE_ORIGIN) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+      "Access-Control-Allow-Origin": origin,
+      "Vary": "Origin"
+    }
+  });
+}
+
+async function handleSyncRequest(request, env, origin) {
+  const url = new URL(request.url);
+  const roomId = url.pathname.slice(SYNC_API_PREFIX.length + 1);
+  if (!/^[A-Za-z0-9_-]{43}$/.test(roomId)) {
+    return syncResponse({ error: "Invalid sync room." }, 400, origin);
+  }
+
+  if (request.method === "OPTIONS") {
+    return new Response(null, {
+      status: 204,
+      headers: {
+        "Access-Control-Allow-Origin": origin,
+        "Access-Control-Allow-Methods": "GET, PUT, OPTIONS",
+        "Access-Control-Allow-Headers": "Content-Type, X-Sync-Access",
+        "Access-Control-Max-Age": "86400",
+        "Vary": "Origin"
+      }
+    });
+  }
+
+  if (request.method !== "GET" && request.method !== "PUT") {
+    return syncResponse({ error: "Method not allowed." }, 405, origin);
+  }
+
+  const room = env.SYNC_ROOMS.get(env.SYNC_ROOMS.idFromName(roomId));
+  const headers = new Headers({
+    "X-Sync-Origin": origin,
+    "X-Sync-Access": request.headers.get("X-Sync-Access") || ""
+  });
+  let body;
+  if (request.method === "PUT") {
+    const contentLength = Number(request.headers.get("Content-Length") || 0);
+    if (contentLength > MAX_SYNC_PAYLOAD_BYTES) {
+      return syncResponse({ error: "Sync data is too large." }, 413, origin);
+    }
+    body = await request.text();
+    if (new TextEncoder().encode(body).byteLength > MAX_SYNC_PAYLOAD_BYTES) {
+      return syncResponse({ error: "Sync data is too large." }, 413, origin);
+    }
+    headers.set("Content-Type", "application/json");
+  }
+  return room.fetch(new Request("https://sync-room/", {
+    method: request.method,
+    headers,
+    body
+  }));
+}
+
 async function sendDailyReminders(env, now) {
   let cursor;
   do {
@@ -240,7 +303,11 @@ export default {
     if (!isAllowedOrigin(origin, env.ALLOWED_ORIGIN || SITE_ORIGIN)) {
       return jsonResponse({ error: "Origin not allowed." }, 403, SITE_ORIGIN);
     }
-    if (!new URL(request.url).pathname.startsWith(`${API_PREFIX}/`)) {
+    const pathname = new URL(request.url).pathname;
+    if (pathname.startsWith(`${SYNC_API_PREFIX}/`)) {
+      return handleSyncRequest(request, env, origin);
+    }
+    if (!pathname.startsWith(`${API_PREFIX}/`)) {
       return jsonResponse({ error: "Not found." }, 404, origin);
     }
     return handleApiRequest(request, env, origin);
@@ -250,3 +317,76 @@ export default {
     context.waitUntil(sendDailyReminders(env, new Date(controller.scheduledTime)));
   }
 };
+
+export class SyncRoom {
+  constructor(state) {
+    this.state = state;
+    this.storage = state.storage;
+  }
+
+  async fetch(request) {
+    const origin = request.headers.get("X-Sync-Origin") || SITE_ORIGIN;
+    const accessProof = request.headers.get("X-Sync-Access");
+    if (!accessProof || !/^[A-Za-z0-9_-]{43}$/.test(accessProof)) {
+      return syncResponse({ error: "Invalid sync access." }, 403, origin);
+    }
+
+    const accessHash = await crypto.subtle.digest(
+      "SHA-256",
+      new TextEncoder().encode(accessProof)
+    );
+    const storedAccessHash = await this.storage.get("accessHash");
+    if (storedAccessHash) {
+      const expected = Uint8Array.from(atob(storedAccessHash), (char) => char.charCodeAt(0));
+      const actual = new Uint8Array(accessHash);
+      let difference = expected.length ^ actual.length;
+      for (let index = 0; index < Math.max(expected.length, actual.length); index++) {
+        difference |= (expected[index] || 0) ^ (actual[index] || 0);
+      }
+      if (difference !== 0) {
+        return syncResponse({ error: "Invalid sync access." }, 403, origin);
+      }
+    } else if (request.method !== "PUT") {
+      return syncResponse({ revision: 0, payload: null }, 200, origin);
+    }
+
+    const record = JSON.parse(await this.storage.get("record") || '{"revision":0,"payload":null}');
+    if (request.method === "GET") {
+      return syncResponse(record, 200, origin);
+    }
+
+    const contentLength = Number(request.headers.get("Content-Length") || 0);
+    if (contentLength > MAX_SYNC_PAYLOAD_BYTES) {
+      return syncResponse({ error: "Sync data is too large." }, 413, origin);
+    }
+    const raw = await request.text();
+    if (new TextEncoder().encode(raw).byteLength > MAX_SYNC_PAYLOAD_BYTES) {
+      return syncResponse({ error: "Sync data is too large." }, 413, origin);
+    }
+
+    let body;
+    try {
+      body = JSON.parse(raw);
+    } catch {
+      return syncResponse({ error: "Invalid sync data." }, 400, origin);
+    }
+    if (!body || !Number.isSafeInteger(body.revision) || body.revision < 0 ||
+        typeof body.payload !== "string" || body.payload.length === 0) {
+      return syncResponse({ error: "Invalid sync data." }, 400, origin);
+    }
+    if (storedAccessHash && body.revision !== record.revision) {
+      return syncResponse(record, 409, origin);
+    }
+    if (!storedAccessHash && body.revision !== 0) {
+      return syncResponse({ error: "Sync room is not initialized." }, 409, origin);
+    }
+
+    if (!storedAccessHash) {
+      const encodedHash = btoa(String.fromCharCode(...new Uint8Array(accessHash)));
+      await this.storage.put("accessHash", encodedHash);
+    }
+    const next = { revision: record.revision + 1, payload: body.payload };
+    await this.storage.put("record", JSON.stringify(next));
+    return syncResponse(next, 200, origin);
+  }
+}

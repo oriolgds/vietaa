@@ -37,7 +37,7 @@
   <meta property="og:locale:alternate" content="en_US" />
   <meta property="og:title" content="Vietaa — Ecuaciones x² + ax + b = 0 por Vieta" />
   <meta property="og:description" content="Práctica infinita de ecuaciones cuadráticas mónicas mediante relaciones de Vieta. Entrada directa, diagnóstico exacto de suma y producto, gráfica parabólica y guardado local." />
-  <meta property="og:image" content="https://vietaa.pages.dev/og-image.png" />
+  <meta property="og:image" content="https://vietaa.pages.dev/graph.jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Vietaa — Entrenador interactivo de ecuaciones cuadráticas con fórmulas de Vieta" />
@@ -46,7 +46,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Vietaa — Ecuaciones x² + ax + b = 0 por Vieta" />
   <meta name="twitter:description" content="Bucle infinito de ecuaciones mónicas sin tipo test. Teclado matemático integrado, pistas de signos y gráfica SVG al resolver." />
-  <meta name="twitter:image" content="https://vietaa.pages.dev/og-image.png" />
+  <meta name="twitter:image" content="https://vietaa.pages.dev/graph.jpeg" />
 
   <!-- Structured Data (JSON-LD) -->
   <script type="application/ld+json">
@@ -102,7 +102,7 @@
             "name": "¿Dónde se guardan el historial y los ajustes?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "El historial, las estadísticas y el progreso se guardan en localStorage. Solo si activas avisos web, se guarda en Cloudflare una suscripción push y un indicador diario; el historial y las raíces no se envían."
+              "text": "El historial, las estadísticas y el progreso se guardan en localStorage. Si activas la sincronización entre dispositivos, el progreso se cifra con tu código de 8 caracteres antes de enviarse a Cloudflare. Conserva el código: no podemos recuperar tus datos sincronizados sin él."
             }
           }
         ]
@@ -133,6 +133,19 @@
 </head>
 
 <body>
+  <!-- Sync icon by wangwenwang3: https://www.svgrepo.com/svg/543555/sync/; MIT: https://www.svgrepo.com/page/licensing/#mit -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol viewBox="0 0 1024 1024" id="svgrepo-543555">
+      <path d="M168 504.2c1-43.7 10-86.1 26.9-126 17.3-41 42.1-77.7 73.7-109.4S337 212.3 378 195c42.4-17.9 87.4-27 133.9-27s91.5 9.1 133.8 27A341.5 341.5 0 0 1 755 268.8c9.9 9.9 19.2 20.4 27.8 31.4l-60.2 47a8 8 0 0 0 3 14.1l175.7 43c5 1.2 9.9-2.6 9.9-7.7l0.8-180.9c0-6.7-7.7-10.5-12.9-6.3l-56.4 44.1C765.8 155.1 646.2 92 511.8 92 282.7 92 96.3 275.6 92 503.8a8 8 0 0 0 8 8.2h60c4.4 0 7.9-3.5 8-7.8z m756 7.8h-60c-4.4 0-7.9 3.5-8 7.8-1 43.7-10 86.1-26.9 126-17.3 41-42.1 77.8-73.7 109.4A342.45 342.45 0 0 1 512.1 856a342.24 342.24 0 0 1-243.2-100.8c-9.9-9.9-19.2-20.4-27.8-31.4l60.2-47a8 8 0 0 0-3-14.1l-175.7-43c-5-1.2-9.9 2.6-9.9 7.7l-0.7 181c0 6.7 7.7 10.5 12.9 6.3l56.4-44.1C258.2 868.9 377.8 932 512.2 932c229.2 0 415.5-183.7 419.8-411.8a8 8 0 0 0-8-8.2z" />
+    </symbol>
+    <!-- GitHub by etn-ccis: https://github.com/etn-ccis/blui-icons; MIT: https://www.svgrepo.com/page/licensing/#MIT; https://www.svgrepo.com/svg/503359/github/ -->
+    <symbol viewBox="0 0 24 24" id="svgrepo-503359">
+      <title>github</title>
+      <rect width="24" height="24" fill="none" />
+      <path d="M12,2A10,10,0,0,0,8.84,21.5c.5.08.66-.23.66-.5V19.31C6.73,19.91,6.14,18,6.14,18A2.69,2.69,0,0,0,5,16.5c-.91-.62.07-.6.07-.6a2.1,2.1,0,0,1,1.53,1,2.15,2.15,0,0,0,2.91.83,2.16,2.16,0,0,1,.63-1.34C8,16.17,5.62,15.31,5.62,11.5a3.87,3.87,0,0,1,1-2.71,3.58,3.58,0,0,1,.1-2.64s.84-.27,2.75,1a9.63,9.63,0,0,1,5,0c1.91-1.29,2.75-1,2.75-1a3.58,3.58,0,0,1,.1,2.64,3.87,3.87,0,0,1,1,2.71c0,3.82-2.34,4.66-4.57,4.91a2.39,2.39,0,0,1,.69,1.85V21c0,.27.16.59.67.5A10,10,0,0,0,12,2Z" />
+    </symbol>
+  </svg>
+
   <!-- Atmospheric Ambient Background -->
   <div class="bg-stage" aria-hidden="true">
     <div class="ambient-orb orb-1"></div>
@@ -193,6 +206,13 @@
             <line x1="4" y1="17" x2="20" y2="17" />
             <circle cx="9" cy="7" r="2.2" fill="var(--bg)" />
             <circle cx="15" cy="17" r="2.2" fill="var(--bg)" />
+          </svg>
+        </button>
+
+        <!-- GitHub button opens the repository drawer -->
+        <button class="glass-btn square" id="btn-github" type="button" aria-label="GitHub" aria-haspopup="dialog" aria-controls="github-modal" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <use href="#svgrepo-503359"></use>
           </svg>
         </button>
 
@@ -455,7 +475,7 @@
             <span id="faq-q3">¿Dónde se guardan el historial y los ajustes?</span>
             <svg class="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
           </button>
-          <div class="accordion-panel"><div class="accordion-content"><p id="faq-a3">El historial, las estadísticas y el progreso se guardan en localStorage. Solo si activas avisos web, se guarda en Cloudflare una suscripción push y un indicador diario; el historial y las raíces no se envían.</p></div></div>
+          <div class="accordion-panel"><div class="accordion-content"><p id="faq-a3">El historial, las estadísticas y el progreso se guardan en localStorage. Si activas la sincronización entre dispositivos, el progreso se cifra con tu código de 8 caracteres antes de enviarse a Cloudflare. Conserva el código: no podemos recuperar tus datos sincronizados sin él.</p></div></div>
         </div>
       </div>
     </div>
@@ -689,6 +709,26 @@
         <p class="reminder-settings-status" id="reminder-settings-status" role="status" aria-live="polite"></p>
       </div>
 
+      <div class="drawer-section-title" id="sec-sync">Sincronización</div>
+      <div class="setting-row col">
+        <div class="setting-meta">
+          <span class="setting-label" id="lbl-sync">Sincroniza tus dispositivos</span>
+          <span class="setting-desc" id="desc-sync">El progreso se cifra con el código. Guárdalo en privado y úsalo en tus dispositivos.</span>
+        </div>
+        <label class="sr-only" for="sync-code" id="lbl-sync-code">Código de sincronización</label>
+        <input class="sync-code-input" id="sync-code" type="text" maxlength="8" minlength="8" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" aria-label="Código de sincronización" />
+        <div class="sync-actions">
+          <button class="glass-btn" id="btn-sync-create" type="button">Crear código</button>
+          <button class="glass-btn" id="btn-sync-join" type="button">Usar código</button>
+        </div>
+        <p class="reminder-settings-status sync-status" id="sync-status" role="status" aria-live="polite">
+          <svg class="sync-status-icon" id="sync-status-icon" viewBox="0 0 1024 1024" aria-hidden="true" hidden>
+            <use href="#svgrepo-543555"></use>
+          </svg>
+          <span id="sync-status-text"></span>
+        </p>
+      </div>
+
       <div class="setting-row col">
         <span class="setting-label" id="lbl-opt-keypad">Teclado matemático</span>
         <div class="segmented full-width" id="keypad-segmented" role="group" aria-label="Modo de teclado">
@@ -698,6 +738,26 @@
           <button class="seg-btn" type="button" data-kp-mode="off" id="kp-off">Nativo</button>
         </div>
       </div>
+    </div>
+  </aside>
+
+  <aside class="drawer" id="github-modal" role="dialog" aria-modal="true" aria-labelledby="github-title" tabindex="-1">
+    <div class="drawer-grab-area" data-drag-drawer="github-modal" aria-hidden="true"><span class="drawer-grabber"></span></div>
+    <div class="drawer-header">
+      <div>
+        <h2 class="drawer-title" id="github-title">Vietaa en GitHub</h2>
+        <div class="drawer-sub" id="github-subtitle">Proyecto de código abierto</div>
+      </div>
+      <button class="glass-btn square" id="btn-close-github" type="button" aria-label="Cerrar GitHub">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+      </button>
+    </div>
+    <div class="drawer-body github-drawer-body">
+      <p class="github-description" id="github-description">Explora el código, consulta los cambios o contribuye al proyecto en GitHub.</p>
+      <a class="glass-btn github-repo-link" id="github-repo-link" href="https://github.com/oriolgds/vietaa" target="_blank" rel="noopener noreferrer">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#svgrepo-503359"></use></svg>
+        <span id="github-repo-label">Abrir repositorio</span>
+      </a>
     </div>
   </aside>
 
