@@ -1420,7 +1420,9 @@
          STREAK ODOMETER ROLL
          ============================================================ */
       function updateStreakOdometer(nextVal) {
-        el.streakPill.classList.toggle("hot", nextVal > 0);
+        const todaySolved = reminderTodaySolved();
+        el.streakPill.classList.toggle("hot", nextVal > 0 && todaySolved);
+        el.streakPill.classList.toggle("unsolved", nextVal > 0 && !todaySolved);
         if (nextVal === lastRenderedStreak) return;
         const oldText = String(lastRenderedStreak);
         lastRenderedStreak = nextVal;
@@ -3187,7 +3189,9 @@
           state.stats.streak = dayStreak;
           lastRenderedStreak = dayStreak;
           el.streakOdo.innerHTML = `<span class="odometer-slot">${dayStreak}</span>`;
-          el.streakPill.classList.toggle("hot", dayStreak > 0);
+          const todaySolved = reminderTodaySolved();
+          el.streakPill.classList.toggle("hot", dayStreak > 0 && todaySolved);
+          el.streakPill.classList.toggle("unsolved", dayStreak > 0 && !todaySolved);
           applyTheme();
           applyKeypadMode();
           syncSettingsControls();
@@ -3233,7 +3237,9 @@
         state.stats.streak = dayStreak;
         lastRenderedStreak = dayStreak;
         el.streakOdo.innerHTML = `<span class="odometer-slot">${dayStreak}</span>`;
-        el.streakPill.classList.toggle("hot", dayStreak > 0);
+        const todaySolved = reminderTodaySolved();
+        el.streakPill.classList.toggle("hot", dayStreak > 0 && todaySolved);
+        el.streakPill.classList.toggle("unsolved", dayStreak > 0 && !todaySolved);
 
         if (state.active) {
           if (state.eqCounter === 0) state.eqCounter = 1;
