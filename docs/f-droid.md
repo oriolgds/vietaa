@@ -98,7 +98,7 @@ and permissions rather than assuming they match the source manifest.
 
 ### 4. Prepare store listing material
 
-The English and Spanish listing text, app icons, version `9` changelogs, and
+The English and Spanish listing text, app icons, version-code-specific changelogs, and
 three compressed app screenshots per language are prepared under
 `fastlane/metadata/android/`. Do not use promotional graphics in place of
 screenshots. The recommended layout is:

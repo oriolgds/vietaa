@@ -1,6 +1,26 @@
 {
   "versions": [
     {
+      "version": "3.0",
+      "date": "2026-12-23",
+      "bugFixes": [
+        "Improved sync setup and made sync errors clearer."
+      ],
+      "bugFixesEs": [
+        "Mejoramos la configuración de sincronización y aclaramos los errores."
+      ],
+      "improvements": [
+        "Link your devices with an 8-character code to keep your history, stats, and streak in sync.",
+        "See your active equation, root entries, and exercise settings update live on linked devices.",
+        "Find an animated sync indicator and an improved GitHub panel for contributing to Vietaa."
+      ],
+      "improvementsEs": [
+        "Vincula tus dispositivos con un código de 8 caracteres para sincronizar el historial, las estadísticas y la racha.",
+        "Consulta en directo la ecuación activa, las raíces que introduces y los ajustes de práctica en tus dispositivos vinculados.",
+        "Usa el indicador animado de sincronización y el panel de GitHub mejorado para colaborar con Vietaa."
+      ]
+    },
+    {
       "version": "2.1",
       "date": "2026-12-22",
       "bugFixes": [],

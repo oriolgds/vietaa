@@ -1,0 +1,1 @@
+Vincula dispositivos con un código de 8 caracteres para sincronizar historial, estadísticas y rachas. La ecuación activa, las raíces y los ajustes se actualizan en directo. Incluye una sincronización más clara y un indicador animado.

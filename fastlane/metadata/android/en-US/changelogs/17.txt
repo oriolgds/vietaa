@@ -1,0 +1,1 @@
+Link devices with an 8-character code to sync history, stats, and streaks. Active equations, root entries, and exercise settings now update live across linked devices. Includes a clearer sync flow and an animated sync indicator.

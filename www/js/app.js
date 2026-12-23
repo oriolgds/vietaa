@@ -1841,8 +1841,9 @@
         const sorted = [...newVersions].sort((a, b) => versionGreater(b.version, a.version) ? 1 : -1);
 
         const html = sorted.map((ver) => {
-          const fixes = (ver.bugFixes || []).map((f) => `<li>${f}</li>`).join("");
-          const impr = (ver.improvements || []).map((i) => `<li>${i}</li>`).join("");
+          const localeSuffix = state.settings.lang === "es" ? "Es" : "";
+          const fixes = (ver[`bugFixes${localeSuffix}`] || ver.bugFixes || []).map((f) => `<li>${f}</li>`).join("");
+          const impr = (ver[`improvements${localeSuffix}`] || ver.improvements || []).map((i) => `<li>${i}</li>`).join("");
           return `
             <section class="changelog-version" style="margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--glass-border);">
               <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;">
