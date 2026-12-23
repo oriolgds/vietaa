@@ -277,6 +277,8 @@ The Pages project must deploy this repository with `www/` as its static output d
 
 The same Worker URL serves both reminders and progress sync. Keep the root `functions/` directory available when deploying Pages: `functions/api/sync/[[path]].js` forwards `/api/sync/*` to that Worker. This route is required for the first device to create its sync room as well as for other devices to join it.
 
+When a device is linked, an authenticated WebSocket sends each active-session change immediately, including the equation, in-progress roots, and shared exercise settings. These messages are encrypted in the browser before leaving the device. Exercise settings (level, equation options, timer, graph, auto-advance, and keypad) are shared; theme, language, sound, and reminder preferences remain local. If devices update at the same time, the latest update received by the sync room wins.
+
 Native projects must be synced after installing dependencies so Capacitor adds the Local Notifications plugin:
 
 ```bash
@@ -288,7 +290,7 @@ npx cap sync
 
 ## Persistence
 
-Practice history, roots, statistics, and active equation data remain local. Web reminders are the only opt-in feature that stores data remotely: a push subscription and minimal reminder state in Cloudflare KV.
+By default, practice history, roots, statistics, and active equation data remain local. Optional device sync stores an encrypted copy of progress and the active session in Cloudflare Durable Objects. Web reminders separately store a push subscription and minimal reminder state in Cloudflare KV.
 
 | Detail | Specification |
 | :--- | :--- |
@@ -297,6 +299,7 @@ Practice history, roots, statistics, and active equation data remain local. Web 
 | **Retention** | Unlimited history array (no truncation cap) plus active equation, drafts, and elapsed timer |
 | **Durability** | Calls `navigator.storage.persist()` best-effort; flushes on `visibilitychange`, `pagehide`, and `beforeunload` |
 | **Cross-tab sync** | Listens to the `storage` event to keep multiple open tabs consistent |
+| **Cross-device sync** | Optional 8-character code; history/stats use encrypted HTTP sync, while active equation, roots, and exercise settings sync live over an encrypted WebSocket |
 | **Backup format** | Export/import `vietaa-backup-YYYY-MM-DD.json` from the drawer footer |
 | **Import merge** | Deduplicates by entry `id` (fallback `a:b:ts`), preserves maximum counters, and backfills extended statistics |
 | **Web Push** | Stores only the subscription, time zone, language, and solved-today flag; removable in Settings |
@@ -322,14 +325,14 @@ If $b > 0$, both roots share the sign of $-a$. If $b < 0$, the roots have opposi
 <details>
 <summary><strong>Where are history, stats, and preferences stored?</strong></summary>
 
-Permanently in your browser via `localStorage` (`vietaa:state:v2`) with no entry limit. Your full history, daily activity map, statistics, settings, and active equation with drafts stay on-device. If you enable web reminders, the separate push subscription and solved-today status are stored in Cloudflare KV and can be removed from **Settings**.
+By default, permanently in your browser via `localStorage` (`vietaa:state:v2`) with no entry limit. If device sync is enabled, history and statistics plus the active equation, roots, and exercise settings are encrypted and retained remotely; theme, language, sound, and reminder preferences remain local. The separate web-reminder subscription and solved-today status are stored in Cloudflare KV and can be removed from **Settings**.
 
 </details>
 
 <details>
 <summary><strong>Can I move my progress between devices or browsers?</strong></summary>
 
-Yes. Open **Stats** &rarr; **Export JSON** to download a timestamped backup, then import it on another device. Imports merge cleanly without duplicating existing entries.
+Yes. Create an 8-character sync code in **Settings** and use it on your other devices. While linked devices are open, equation and root-input changes are sent immediately; history, statistics, and exercise settings are encrypted and retained for later connections. **Stats** &rarr; **Export JSON** remains available for a portable backup.
 
 </details>
 

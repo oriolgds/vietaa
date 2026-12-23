@@ -834,7 +834,7 @@
               title: "Alcance y responsable",
               html: `
                 <p>Esta política describe el tratamiento de información en la aplicación educativa <strong>${CONFIG.developer}</strong>, disponible en versión web (<a href="${CONFIG.siteUrl}" target="_blank" rel="noopener noreferrer">vietaa.pages.dev</a>) y como aplicación Android empaquetada con <strong>Capacitor</strong> y publicada en <strong>Google Play Store</strong>.</p>
-                <p>No existen cuentas ni telemetría. El generador de ecuaciones, la corrección mediante relaciones de Vieta, el cronómetro, la gráfica SVG, las estadísticas y el programador de avisos nativos se ejecutan en el dispositivo. Si activas la sincronización, Cloudflare conserva una copia cifrada del progreso; si activas los recordatorios web, Cloudflare almacena una suscripción push y datos mínimos para decidir si debe enviarse el aviso diario.</p>
+                <p>No existen cuentas ni telemetría. El generador de ecuaciones, la corrección mediante relaciones de Vieta, el cronómetro, la gráfica SVG, las estadísticas y el programador de avisos nativos se ejecutan en el dispositivo. Si activas la sincronización, Cloudflare conserva copias cifradas del progreso y de la sesión activa para sincronizarlas en tiempo real entre dispositivos vinculados. Si activas los recordatorios web, Cloudflare almacena una suscripción push y datos mínimos para decidir si debe enviarse el aviso diario.</p>
               `
             },
             {
@@ -843,7 +843,7 @@
               nav: "Datos",
               title: "Qué datos se guardan y cuáles no",
               html: `
-                <p>Vietaa no vende ni utiliza tus datos de práctica para publicidad o analítica. Por defecto, el historial, las raíces, las estadísticas y los borradores permanecen en el dispositivo. Si activas la sincronización, el historial y las estadísticas se cifran en el dispositivo con una clave derivada de tu código de 8 caracteres antes de enviarse a Cloudflare Durable Objects. Cloudflare conserva el progreso únicamente como texto cifrado; el código no se envía al servidor. Cualquier persona que conozca el código puede acceder al progreso sincronizado, y perderlo impide recuperar esos datos. El espacio sincronizado se conserva sin caducidad automática. Los recordatorios web, si se activan, envían por separado la suscripción push del navegador, la zona horaria, el idioma y un indicador diario a Cloudflare KV.</p>
+                <p>Vietaa no vende ni utiliza tus datos de práctica para publicidad o analítica. Por defecto, el historial, las raíces, las estadísticas y los borradores permanecen en el dispositivo. Si activas la sincronización, el historial y las estadísticas, la ecuación activa, las raíces que estás introduciendo y los ajustes de práctica compartidos se cifran en el dispositivo con una clave derivada de tu código de 8 caracteres antes de enviarse a Cloudflare Durable Objects. Mientras los dispositivos están conectados, los cambios de la sesión activa se envían en tiempo real; Cloudflare conserva los datos únicamente como texto cifrado y el código no se envía al servidor. El tema, el idioma, el sonido y los recordatorios siguen siendo propios de cada dispositivo. Cualquier persona que conozca el código puede acceder a los datos sincronizados, y perderlo impide recuperarlos. El espacio sincronizado se conserva sin caducidad automática. Los recordatorios web, si se activan, envían por separado la suscripción push del navegador, la zona horaria, el idioma y un indicador diario a Cloudflare KV.</p>
                 <div class="split-notes">
                   <div class="split-col">
                     <h3>No recopilados nunca</h3>
@@ -856,13 +856,13 @@
                     </ul>
                   </div>
                   <div class="split-col">
-                    <h3>En tu dispositivo</h3>
+                    <h3>En tu dispositivo (y cifrados remotamente si activas la sincronización)</h3>
                     <ul class="clean-list">
                       <li>Historial de ecuaciones (<em>a, b</em>, raíces, nivel, patrón, intentos, pista, tiempo y fecha).</li>
                       <li>Estadísticas acumuladas y actividad diaria.</li>
-                      <li>Preferencias de interfaz, generador, tema e idioma.</li>
-                      <li>Borrador de la ecuación activa sin comprobar.</li>
-                      <li>Preferencia de recordatorios y si se mostró el aviso de consentimiento.</li>
+                      <li>Ajustes de práctica compartidos al sincronizar: nivel, tipos de ecuación, cronómetro, gráfica, avance automático y teclado.</li>
+                      <li>Tema, idioma, sonido y preferencias de recordatorios, que permanecen en el dispositivo.</li>
+                      <li>Ecuación activa y raíces introducidas, compartidas al sincronizar.</li>
                     </ul>
                   </div>
                 </div>
@@ -874,7 +874,7 @@
               nav: "Almacenamiento",
               title: "Almacenamiento local",
               html: `
-                <p>El estado de práctica y las preferencias de la aplicación se guardan en <code>localStorage</code> bajo la clave <code>vietaa:state:v2</code> (con migración de lectura única desde <code>vieta_infinite_state_v2</code> si existiera una versión previa). Si activas la sincronización, también se guarda localmente el código compartido; el progreso cifrado se conserva en Cloudflare Durable Objects de forma persistente. La suscripción de recordatorios web activada se conserva aparte en Cloudflare KV.</p>
+                <p>El estado de práctica y las preferencias de la aplicación se guardan en <code>localStorage</code> bajo la clave <code>vietaa:state:v2</code> (con migración de lectura única desde <code>vieta_infinite_state_v2</code> si existiera una versión previa). Si activas la sincronización, también se guarda localmente el código compartido; el progreso y la sesión activa cifrados se conservan en Cloudflare Durable Objects de forma persistente. La suscripción de recordatorios web activada se conserva aparte en Cloudflare KV.</p>
                 <table class="ledger">
                   <thead>
                     <tr>
@@ -901,7 +901,7 @@
                     </tr>
                     <tr>
                       <td>Cloudflare Durable Objects (sincronización opcional)</td>
-                      <td>Copia cifrada del historial y las estadísticas. Se sincroniza al conectar los dispositivos y no caduca automáticamente; el código de 8 caracteres no se envía.</td>
+                      <td>Copia cifrada del historial y las estadísticas, más la sesión activa y los ajustes de práctica compartidos. La sesión se actualiza en tiempo real entre dispositivos conectados; los datos no caducan automáticamente y el código de 8 caracteres no se envía.</td>
                       <td>Cloudflare (texto cifrado)</td>
                     </tr>
                     <tr>
@@ -1071,7 +1071,7 @@
               title: "Scope & developer",
               html: `
                 <p>This policy explains how information is handled in the educational app <strong>${CONFIG.developer}</strong>, available on the web (<a href="${CONFIG.siteUrl}" target="_blank" rel="noopener noreferrer">vietaa.pages.dev</a>) and as an Android app packaged with <strong>Capacitor</strong> and published on the <strong>Google Play Store</strong>.</p>
-                <p>There are no accounts or telemetry. Equation generation, Vieta root verification, the timer, the SVG parabola graph, statistics, and native reminder scheduling run on your device. If you enable sync, Cloudflare retains an encrypted copy of your progress; if you enable web reminders, Cloudflare stores a push subscription and minimal information used to decide whether to send the daily reminder.</p>
+                <p>There are no accounts or telemetry. Equation generation, Vieta root verification, the timer, the SVG parabola graph, statistics, and native reminder scheduling run on your device. If you enable sync, Cloudflare retains encrypted copies of your progress and active session for real-time syncing between linked devices. If you enable web reminders, Cloudflare stores a push subscription and minimal information used to decide whether to send the daily reminder.</p>
               `
             },
             {
@@ -1080,7 +1080,7 @@
               nav: "Data",
               title: "What is (and isn't) stored",
               html: `
-                <p>Vietaa does not sell or use your practice data for advertising or analytics. By default, practice history, roots, statistics, and drafts stay on your device. If you enable sync, history and statistics are encrypted on your device with a key derived from your 8-character code before being sent to Cloudflare Durable Objects. Cloudflare stores the progress only as ciphertext; the code itself is not sent to the server. Anyone who knows the code can access the synced progress, and losing it means the synced data cannot be recovered. The sync space has no automatic expiry. Web reminders, if enabled, separately send the browser's push subscription, time zone, language, and daily activity flag to Cloudflare KV.</p>
+                <p>Vietaa does not sell or use your practice data for advertising or analytics. By default, practice history, roots, statistics, and drafts stay on your device. If you enable sync, history and statistics, the active equation, the roots you are entering, and shared exercise settings are encrypted on your device with a key derived from your 8-character code before being sent to Cloudflare Durable Objects. While devices are connected, active-session changes are sent in real time; Cloudflare stores only ciphertext, and the code itself is never sent. Theme, language, sound, and reminder preferences remain device-specific. Anyone who knows the code can access synced data, and losing it means the data cannot be recovered. The sync space has no automatic expiry. Web reminders, if enabled, separately send the browser's push subscription, time zone, language, and daily activity flag to Cloudflare KV.</p>
                 <div class="split-notes">
                   <div class="split-col">
                     <h3>Never collected</h3>
@@ -1093,13 +1093,13 @@
                     </ul>
                   </div>
                   <div class="split-col">
-                    <h3>On your device</h3>
+                    <h3>On your device (and remotely encrypted if sync is enabled)</h3>
                     <ul class="clean-list">
                       <li>Practice history (<em>a, b</em>, roots, level, pattern, attempts, hint, time, and timestamp).</li>
                       <li>Aggregate statistics and daily activity.</li>
-                      <li>UI, generator, theme, and language preferences.</li>
-                      <li>Active unsubmitted equation draft.</li>
-                      <li>Reminder preference and whether the consent prompt was dismissed.</li>
+                      <li>Shared exercise settings when syncing: level, equation types, timer, graph, auto-advance, and keypad.</li>
+                      <li>Theme, language, sound, and reminder preferences, which remain on the device.</li>
+                      <li>Active equation and entered roots, shared when syncing.</li>
                     </ul>
                   </div>
                 </div>
@@ -1111,7 +1111,7 @@
               nav: "Storage",
               title: "Local storage",
               html: `
-                <p>Practice state and app preferences are kept in <code>localStorage</code> under the key <code>vietaa:state:v2</code> (with one-time read migration from <code>vieta_infinite_state_v2</code> if legacy data is present). When sync is enabled, the shared code is also stored locally and encrypted progress is retained persistently in Cloudflare Durable Objects. An enabled web-reminder subscription is stored separately in Cloudflare KV.</p>
+                <p>Practice state and app preferences are kept in <code>localStorage</code> under the key <code>vietaa:state:v2</code> (with one-time read migration from <code>vieta_infinite_state_v2</code> if legacy data is present). When sync is enabled, the shared code is also stored locally and encrypted progress and active-session data are retained persistently in Cloudflare Durable Objects. An enabled web-reminder subscription is stored separately in Cloudflare KV.</p>
                 <table class="ledger">
                   <thead>
                     <tr>
@@ -1138,7 +1138,7 @@
                     </tr>
                     <tr>
                       <td>Cloudflare Durable Objects (optional sync)</td>
-                      <td>Encrypted copy of history and statistics. Devices sync when they connect; the record does not expire automatically, and the 8-character code is never sent.</td>
+                      <td>Encrypted copy of history and statistics, plus the active session and shared exercise settings. The live session updates in real time between connected devices; data does not expire automatically, and the 8-character code is never sent.</td>
                       <td>Cloudflare (ciphertext)</td>
                     </tr>
                     <tr>

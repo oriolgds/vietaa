@@ -146,7 +146,7 @@ window.__I18N_ES = {
   sync: {
     section: "Sincronización",
     label: "Sincroniza tus dispositivos",
-    description: "El progreso se cifra con el código. Consérvalo en privado; distingue mayúsculas y minúsculas.",
+    description: "El historial, la ecuación activa, las raíces introducidas y los ajustes de práctica se sincronizan al instante y cifrados con este código. Consérvalo en privado; distingue mayúsculas y minúsculas.",
     codeLabel: "Código de sincronización de 8 caracteres",
     create: "Crear código",
     join: "Usar código",
@@ -178,7 +178,7 @@ window.__I18N_ES = {
   faqs: [
     ["¿Qué relación guardan las raíces con a y b?", "Si x² + ax + b = (x − x₁)(x − x₂), al expandir resulta x² − (x₁ + x₂)x + x₁x₂. Por identidad de coeficientes: x₁ + x₂ = −a y x₁·x₂ = b."],
     ["¿Cómo deducir los signos antes de factorizar?", "Si b > 0, ambas raíces comparten el signo de −a. Si b < 0, tienen signos opuestos y la de mayor valor absoluto lleva el signo de −a. Si b = 0, una raíz es 0 y la otra es −a."],
-    ["¿Dónde se guardan el historial y los ajustes?", "El historial, las estadísticas y el progreso se guardan en localStorage. Si activas la sincronización entre dispositivos, el progreso se cifra con tu código de 8 caracteres antes de enviarse a Cloudflare. Conserva el código: no podemos recuperar tus datos sincronizados sin él."]
+    ["¿Dónde se guardan el historial y los ajustes?", "El historial, las estadísticas, la ecuación activa, las raíces introducidas y los ajustes de práctica se sincronizan al instante si activas la sincronización. Los datos se cifran con tu código de 8 caracteres antes de enviarse a Cloudflare. El tema, el idioma y los recordatorios son propios de cada dispositivo. Conserva el código: no podemos recuperar tus datos sincronizados sin él."]
   ],
   footerNote: "Progreso local · sincronización y recordatorios opcionales.",
   daysShort: ["D", "L", "M", "X", "J", "V", "S"],

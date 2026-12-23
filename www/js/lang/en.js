@@ -146,7 +146,7 @@ window.__I18N_EN = {
   sync: {
     section: "Device sync",
     label: "Sync your devices",
-    description: "Progress is encrypted with this code. Keep it private; the code is case-sensitive.",
+    description: "Your history, current equation, root inputs, and exercise settings sync live, encrypted with this code. Keep it private; it is case-sensitive.",
     codeLabel: "8-character sync code",
     create: "Create code",
     join: "Use code",
@@ -178,7 +178,7 @@ window.__I18N_EN = {
   faqs: [
     ["How do the roots relate to a and b?", "Expanding (x − x₁)(x − x₂) yields x² − (x₁ + x₂)x + x₁x₂. Matching coefficients gives x₁ + x₂ = −a and x₁·x₂ = b."],
     ["How can you deduce the signs before factoring?", "If b > 0, both roots share the sign of −a. If b < 0, signs are opposite and the larger magnitude matches −a. If b = 0, one root is 0 and the other is −a."],
-    ["Where are history and settings stored?", "Your history, statistics, and progress stay in local storage. If you enable device sync, progress is encrypted with your 8-character code before it is sent to Cloudflare. Keep the code safe: synced data cannot be recovered without it."]
+    ["Where are history and settings stored?", "History, statistics, the active equation, root drafts, and exercise settings sync live when device sync is enabled. Data is encrypted with your 8-character code before it is sent to Cloudflare. Theme, language, and reminder preferences stay on each device. Keep the code safe: synced data cannot be recovered without it."]
   ],
   footerNote: "Local progress · optional device sync and reminders.",
   daysShort: ["S", "M", "T", "W", "T", "F", "S"],

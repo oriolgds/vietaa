@@ -3,6 +3,7 @@ import { buildPushPayload } from "@block65/webcrypto-web-push";
 const API_PREFIX = "/api/reminders";
 const SYNC_API_PREFIX = "/api/sync";
 const SITE_ORIGIN = "https://vietaa.pages.dev";
+const LIVE_SYNC_PROTOCOL = "vietaa-live-v1";
 const SUBSCRIPTION_TTL_SECONDS = 90 * 24 * 60 * 60;
 const MAX_SYNC_PAYLOAD_BYTES = 1_500_000;
 
@@ -192,9 +193,23 @@ function syncResponse(body, status = 200, origin = SITE_ORIGIN) {
 
 async function handleSyncRequest(request, env, origin) {
   const url = new URL(request.url);
-  const roomId = url.pathname.slice(SYNC_API_PREFIX.length + 1);
+  const match = url.pathname.match(/^\/api\/sync\/([A-Za-z0-9_-]+)(\/live)?$/);
+  const roomId = match?.[1];
   if (!/^[A-Za-z0-9_-]{43}$/.test(roomId)) {
     return syncResponse({ error: "Invalid sync room." }, 400, origin);
+  }
+  const livePath = match[2] === "/live";
+  const isWebSocket = request.headers.get("Upgrade")?.toLowerCase() === "websocket";
+
+  if (livePath) {
+    if (!isWebSocket || request.method !== "GET") {
+      return syncResponse({ error: "A WebSocket connection is required." }, 426, origin);
+    }
+    const room = env.SYNC_ROOMS.get(env.SYNC_ROOMS.idFromName(roomId));
+    return room.fetch(request);
+  }
+  if (isWebSocket) {
+    return syncResponse({ error: "Invalid live sync route." }, 404, origin);
   }
 
   if (request.method === "OPTIONS") {
@@ -304,6 +319,11 @@ export default {
       return jsonResponse({ error: "Origin not allowed." }, 403, SITE_ORIGIN);
     }
     const pathname = new URL(request.url).pathname;
+    if (pathname === `${SYNC_API_PREFIX}/live-endpoint` && request.method === "GET") {
+      const webSocketUrl = new URL(request.url);
+      webSocketUrl.protocol = webSocketUrl.protocol === "https:" ? "wss:" : "ws:";
+      return syncResponse({ webSocketBase: webSocketUrl.origin }, 200, origin);
+    }
     if (pathname.startsWith(`${SYNC_API_PREFIX}/`)) {
       return handleSyncRequest(request, env, origin);
     }
@@ -325,8 +345,13 @@ export class SyncRoom {
   }
 
   async fetch(request) {
-    const origin = request.headers.get("X-Sync-Origin") || SITE_ORIGIN;
-    const accessProof = request.headers.get("X-Sync-Access");
+    const origin = request.headers.get("X-Sync-Origin") || request.headers.get("Origin") || SITE_ORIGIN;
+    const offeredProtocols = (request.headers.get("Sec-WebSocket-Protocol") || "")
+      .split(",")
+      .map((protocol) => protocol.trim())
+      .filter(Boolean);
+    const accessProof = request.headers.get("X-Sync-Access") ||
+      (offeredProtocols[0] === LIVE_SYNC_PROTOCOL ? offeredProtocols[1] : "");
     if (!accessProof || !/^[A-Za-z0-9_-]{43}$/.test(accessProof)) {
       return syncResponse({ error: "Invalid sync access." }, 403, origin);
     }
@@ -346,8 +371,14 @@ export class SyncRoom {
       if (difference !== 0) {
         return syncResponse({ error: "Invalid sync access." }, 403, origin);
       }
+    } else if (request.headers.get("Upgrade")?.toLowerCase() === "websocket") {
+      return syncResponse({ error: "Sync room is not initialized." }, 409, origin);
     } else if (request.method !== "PUT") {
       return syncResponse({ revision: 0, payload: null }, 200, origin);
+    }
+
+    if (request.headers.get("Upgrade")?.toLowerCase() === "websocket") {
+      return this.openLiveSocket(request, offeredProtocols);
     }
 
     const record = JSON.parse(await this.storage.get("record") || '{"revision":0,"payload":null}');
@@ -388,5 +419,86 @@ export class SyncRoom {
     const next = { revision: record.revision + 1, payload: body.payload };
     await this.storage.put("record", JSON.stringify(next));
     return syncResponse(next, 200, origin);
+  }
+
+  async openLiveSocket(request, offeredProtocols) {
+    if (request.method !== "GET" || offeredProtocols[0] !== LIVE_SYNC_PROTOCOL) {
+      return syncResponse({ error: "Invalid live sync handshake." }, 400);
+    }
+
+    const pair = new WebSocketPair();
+    const [client, server] = Object.values(pair);
+    this.state.acceptWebSocket(server);
+    const liveRecord = await this.storage.get("liveRecord") || {
+      sequence: 0,
+      payload: null,
+      senderId: null,
+      clientRevision: 0
+    };
+    server.send(JSON.stringify({ type: "snapshot", ...liveRecord }));
+
+    return new Response(null, {
+      status: 101,
+      webSocket: client,
+      headers: { "Sec-WebSocket-Protocol": LIVE_SYNC_PROTOCOL }
+    });
+  }
+
+  async webSocketMessage(socket, message) {
+    const raw = typeof message === "string" ? message : new TextDecoder().decode(message);
+    if (new TextEncoder().encode(raw).byteLength > MAX_SYNC_PAYLOAD_BYTES) {
+      socket.close(1009, "Live sync message too large.");
+      return;
+    }
+
+    let update;
+    try {
+      update = JSON.parse(raw);
+    } catch {
+      socket.close(1003, "Invalid live sync message.");
+      return;
+    }
+
+    if (update.type === "ping") {
+      socket.send(JSON.stringify({ type: "pong" }));
+      return;
+    }
+
+    const payload = update.payload;
+    if (update.type !== "snapshot" ||
+        typeof update.senderId !== "string" ||
+        !/^[A-Za-z0-9_-]{16,64}$/.test(update.senderId) ||
+        !Number.isSafeInteger(update.clientRevision) ||
+        update.clientRevision < 1 ||
+        !payload ||
+        typeof payload.iv !== "string" ||
+        typeof payload.ciphertext !== "string" ||
+        new TextEncoder().encode(JSON.stringify(payload)).byteLength > MAX_SYNC_PAYLOAD_BYTES) {
+      socket.close(1008, "Invalid live sync update.");
+      return;
+    }
+
+    let liveRecord;
+    await this.storage.transaction(async (transaction) => {
+      const previous = await transaction.get("liveRecord");
+      liveRecord = {
+        sequence: (Number(previous?.sequence) || 0) + 1,
+        payload,
+        senderId: update.senderId,
+        clientRevision: update.clientRevision
+      };
+      await transaction.put("liveRecord", liveRecord);
+    });
+
+    const messageText = JSON.stringify({ type: "snapshot", ...liveRecord });
+    for (const connectedSocket of this.state.getWebSockets()) {
+      if (connectedSocket.readyState !== WebSocket.OPEN) continue;
+      try {
+        connectedSocket.send(messageText);
+      } catch (error) {
+        console.warn("[vietaa-reminders] live sync broadcast failed:", error);
+        connectedSocket.close(1011, "Live sync broadcast failed.");
+      }
+    }
   }
 }

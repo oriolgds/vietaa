@@ -11,6 +11,11 @@
       const SYNC_STORAGE_KEY = "vietaa:sync:v1";
       const SYNC_API_BASE = window.Capacitor ? "https://vietaa.pages.dev/api/sync" : "/api/sync";
       const SYNC_CODE_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz";
+      const LIVE_SYNC_PROTOCOL = "vietaa-live-v1";
+      const LIVE_SETTINGS_KEYS = [
+        "level", "includeZero", "includeDouble", "includeDiffSquares",
+        "showTimer", "autoAdvance", "autoAdvanceMs", "showGraph", "customKeypad"
+      ];
       const SYNC_KDF_ITERATIONS = 600000;
       const REMINDER_SUBSCRIPTION_KEY = "vietaa:reminders:subscriptionId";
       const REMINDER_API_BASE = "/api/reminders";
@@ -328,21 +333,9 @@
         return createDefaultState();
       }
 
-      let saveDebounceId = null;
-
-      function scheduleSaveState() {
-        if (saveDebounceId) clearTimeout(saveDebounceId);
-        saveDebounceId = setTimeout(() => {
-          saveDebounceId = null;
-          saveState();
-        }, 250);
-      }
+      let suppressLivePublish = false;
 
       function saveState() {
-        if (saveDebounceId) {
-          clearTimeout(saveDebounceId);
-          saveDebounceId = null;
-        }
         try {
           if (current && status === "active") {
             state.active = {
@@ -364,6 +357,7 @@
           syncMeta.updatedAt = Date.now();
           persistSyncMeta();
           scheduleCloudSync();
+          if (!suppressLivePublish) scheduleLivePublish();
         } catch (err) {
           // Ignore quota/privacy restrictions
         }
@@ -486,6 +480,32 @@
           epoch: Math.max(0, Number(parsed.epoch) || 0),
           updatedAt: Math.max(0, Number(parsed.updatedAt) || 0)
         };
+      }
+
+      async function encryptLiveSnapshot(snapshot, keys) {
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const plaintext = new TextEncoder().encode(JSON.stringify(snapshot));
+        const ciphertext = await crypto.subtle.encrypt({
+          name: "AES-GCM",
+          iv,
+          additionalData: new TextEncoder().encode(`${keys.roomId}:live-v1`)
+        }, keys.encryptionKey, plaintext);
+        return {
+          iv: base64UrlEncode(iv),
+          ciphertext: base64UrlEncode(ciphertext)
+        };
+      }
+
+      async function decryptLiveSnapshot(payload, keys) {
+        if (!payload || typeof payload.iv !== "string" || typeof payload.ciphertext !== "string") {
+          throw new Error("Invalid encrypted live sync state.");
+        }
+        const plaintext = await crypto.subtle.decrypt({
+          name: "AES-GCM",
+          iv: base64UrlDecode(payload.iv),
+          additionalData: new TextEncoder().encode(`${keys.roomId}:live-v1`)
+        }, keys.encryptionKey, base64UrlDecode(payload.ciphertext));
+        return sanitizeLiveSnapshot(JSON.parse(new TextDecoder().decode(plaintext)));
       }
 
       function createSyncSnapshot() {
@@ -619,6 +639,21 @@
       let syncDebounceId = null;
       let syncPollId = null;
       let syncStatusKey = "";
+      let liveSocket = null;
+      let liveSocketCode = "";
+      let liveSocketGeneration = 0;
+      let liveReconnectTimeout = null;
+      let livePingInterval = null;
+      let liveReconnectDelay = 1000;
+      let liveInitialSnapshotReceived = false;
+      let liveLastSequence = 0;
+      let liveQueuedRevision = 0;
+      let liveAcknowledgedRevision = 0;
+      let livePendingSnapshot = null;
+      let liveSendChain = Promise.resolve();
+      let liveReceiveChain = Promise.resolve();
+      const liveSenderId = base64UrlEncode(crypto.getRandomValues(new Uint8Array(16)));
+      let liveNeedsPublish = false;
 
       function setSyncStatus(key) {
         syncStatusKey = key;
@@ -788,6 +823,322 @@
         }, 700);
       }
 
+      function getLiveExerciseSettings(settings = state.settings) {
+        return Object.fromEntries(LIVE_SETTINGS_KEYS.map((key) => [key, settings[key]]));
+      }
+
+      function sanitizeLiveSnapshot(raw) {
+        if (!raw || typeof raw !== "object") throw new Error("Invalid live sync state.");
+        const validLevels = ["easy", "medium", "hard", "extreme"];
+        const validStatuses = ["active", "correct", "revealed", "skipped"];
+        let liveCurrent = null;
+        if (raw.current !== null) {
+          const item = raw.current;
+          if (!item || !Number.isSafeInteger(item.a) || !Number.isSafeInteger(item.b) ||
+              !Number.isSafeInteger(item.r1) || !Number.isSafeInteger(item.r2) ||
+              item.a !== -(item.r1 + item.r2) || item.b !== item.r1 * item.r2 ||
+              !validLevels.includes(item.level)) {
+            throw new Error("Invalid live equation.");
+          }
+          liveCurrent = {
+            a: item.a,
+            b: item.b,
+            r1: item.r1,
+            r2: item.r2,
+            level: item.level,
+            attempts: Math.max(0, Math.floor(Number(item.attempts) || 0)),
+            hintStep: clamp(item.hintStep, 0, 3, 0)
+          };
+        }
+        const cleanedSettings = sanitizeState({
+          settings: { ...state.settings, ...(raw.settings && typeof raw.settings === "object" ? raw.settings : {}) }
+        }).settings;
+        return {
+          current: liveCurrent,
+          status: liveCurrent && validStatuses.includes(raw.status) ? raw.status : "active",
+          draftR1: sanitizeInputValue(typeof raw.draftR1 === "string" ? raw.draftR1 : ""),
+          draftR2: sanitizeInputValue(typeof raw.draftR2 === "string" ? raw.draftR2 : ""),
+          elapsedMs: Math.max(0, Number(raw.elapsedMs) || 0),
+          eqCounter: Math.max(0, Math.floor(Number(raw.eqCounter) || 0)),
+          settings: getLiveExerciseSettings(cleanedSettings)
+        };
+      }
+
+      function createLiveSnapshot() {
+        return {
+          current: current ? {
+            a: current.a,
+            b: current.b,
+            r1: current.r1,
+            r2: current.r2,
+            level: current.level,
+            attempts: current.attempts,
+            hintStep: current.hintStep
+          } : null,
+          status: current ? status : "active",
+          draftR1: el.input1.value,
+          draftR2: el.input2.value,
+          elapsedMs: current ? Math.max(0, Math.round(getElapsedMs())) : 0,
+          eqCounter: state.eqCounter,
+          settings: getLiveExerciseSettings()
+        };
+      }
+
+      function scheduleLivePublish() {
+        if (!syncMeta.code || suppressLivePublish) return;
+        const queued = {
+          snapshot: createLiveSnapshot(),
+          clientRevision: ++liveQueuedRevision
+        };
+        livePendingSnapshot = queued;
+        liveNeedsPublish = true;
+        if (liveSocket && liveSocket.readyState === WebSocket.OPEN && liveInitialSnapshotReceived) {
+          enqueueLiveSnapshot(queued, liveSocket, liveSocketGeneration, liveSocketCode);
+        }
+      }
+
+      function enqueueLiveSnapshot(queued, socket, generation, code) {
+        liveSendChain = liveSendChain.then(async () => {
+          if (socket !== liveSocket || socket.readyState !== WebSocket.OPEN ||
+              generation !== liveSocketGeneration || code !== syncMeta.code) return;
+          const keys = await getSyncKeys(code);
+          const payload = await encryptLiveSnapshot(queued.snapshot, keys);
+          if (socket !== liveSocket || socket.readyState !== WebSocket.OPEN ||
+              generation !== liveSocketGeneration || code !== syncMeta.code) return;
+          socket.send(JSON.stringify({
+            type: "snapshot",
+            senderId: liveSenderId,
+            clientRevision: queued.clientRevision,
+            payload
+          }));
+          setSyncStatus("syncing");
+        }).catch((error) => {
+          console.error("[vietaa] live sync send failed:", error);
+          if (socket === liveSocket) socket.close(1011, "Live sync send failed.");
+        });
+      }
+
+      function acknowledgeLiveSnapshot(message) {
+        liveAcknowledgedRevision = Math.max(liveAcknowledgedRevision, Number(message.clientRevision) || 0);
+        if (liveAcknowledgedRevision >= liveQueuedRevision) {
+          liveNeedsPublish = false;
+          livePendingSnapshot = null;
+          setSyncStatus("synced");
+        }
+      }
+
+      async function applyLiveSnapshot(snapshot) {
+        const beforeSettings = JSON.stringify(getLiveExerciseSettings());
+        const sameQuestion = current && snapshot.current &&
+          state.eqCounter === snapshot.eqCounter &&
+          current.a === snapshot.current.a &&
+          current.b === snapshot.current.b &&
+          current.r1 === snapshot.current.r1 &&
+          current.r2 === snapshot.current.r2;
+        const previousStatus = status;
+        suppressLivePublish = true;
+        try {
+          Object.assign(state.settings, snapshot.settings);
+          state.eqCounter = snapshot.eqCounter;
+          if (beforeSettings !== JSON.stringify(getLiveExerciseSettings())) {
+            syncSettingsControls();
+            applyKeypadMode();
+          }
+
+          if (!snapshot.current) {
+            saveState();
+            return;
+          }
+
+          if (!sameQuestion) {
+            loadEquation(snapshot.current, false, snapshot.draftR1, snapshot.draftR2, snapshot.elapsedMs);
+          } else {
+            current = { ...snapshot.current };
+            if (el.input1.value !== snapshot.draftR1) el.input1.value = snapshot.draftR1;
+            if (el.input2.value !== snapshot.draftR2) el.input2.value = snapshot.draftR2;
+          }
+
+          status = snapshot.status;
+          if (status === "active") {
+            if (previousStatus !== "active" && sameQuestion) startTimer(snapshot.elapsedMs);
+            clearValidationState();
+            el.stageCard.classList.remove("state-correct", "state-wrong", "sweep-play", "shake");
+            el.factorCollapse.classList.remove("open");
+            document.getElementById("factor-check").style.display = "none";
+            setInputsEditable(true);
+            updatePrimaryButton();
+            el.eqDisplay.innerHTML = formatEquationHTML(current.a, current.b, current.hintStep >= 1, current.hintStep >= 1);
+            if (current.hintStep > 0) renderHintFeedback();
+            else hideFeedback();
+            renderParabola(false, false);
+          } else {
+            stopTimer();
+            cancelAutoAdvance();
+            clearValidationState();
+            setInputsEditable(false);
+            updatePrimaryButton();
+            el.eqDisplay.innerHTML = formatEquationHTML(current.a, current.b, false, false);
+            el.factorText.innerHTML = formatFactorizedHTML(current.r1, current.r2);
+            el.factorCollapse.classList.add("open");
+            if (status === "correct") {
+              const elapsedSeconds = (snapshot.elapsedMs / 1000).toFixed(1);
+              const result = current.attempts === 1 ? t().exact(elapsedSeconds) : t().solvedTries(current.attempts, elapsedSeconds);
+              el.stageCard.classList.add("state-correct");
+              el.well1.classList.add("correct");
+              el.well2.classList.add("correct");
+              el.factorBadge.className = "factor-badge";
+              document.getElementById("factor-check").style.display = "block";
+              showFeedback("correct", `<div class="feedback-head"><span>${result}</span><span>(${fmtNum(current.r1)}, ${fmtNum(current.r2)})</span></div>`);
+              renderParabola(true, true);
+            } else {
+              el.factorBadge.className = "factor-badge neutral";
+              document.getElementById("factor-check").style.display = "none";
+              const line = status === "skipped"
+                ? t().skippedLine(fmtNum(current.r1), fmtNum(current.r2))
+                : t().revealedLine(fmtNum(current.r1), fmtNum(current.r2), fmtNum(-current.a), fmtNum(current.b));
+              showFeedback("neutral", `<div class="feedback-head"><span class="tabular">${line}</span></div>`);
+              renderParabola(true, false);
+            }
+          }
+          saveState();
+        } finally {
+          suppressLivePublish = false;
+        }
+      }
+
+      async function handleLiveMessage(socket, data) {
+        if (socket !== liveSocket) return;
+        const message = JSON.parse(typeof data === "string" ? data : new TextDecoder().decode(data));
+        if (message.type === "pong") return;
+        if (message.type !== "snapshot" || !Number.isSafeInteger(message.sequence) ||
+            message.sequence < 0 || (message.payload !== null && !message.payload)) {
+          throw new Error("Invalid live sync response.");
+        }
+
+        if (!liveInitialSnapshotReceived) {
+          liveInitialSnapshotReceived = true;
+          liveLastSequence = message.sequence;
+          if (liveNeedsPublish && livePendingSnapshot) {
+            enqueueLiveSnapshot(livePendingSnapshot, socket, liveSocketGeneration, liveSocketCode);
+            return;
+          }
+          if (!message.payload) {
+            const queued = {
+              snapshot: createLiveSnapshot(),
+              clientRevision: ++liveQueuedRevision
+            };
+            livePendingSnapshot = queued;
+            liveNeedsPublish = true;
+            enqueueLiveSnapshot(queued, socket, liveSocketGeneration, liveSocketCode);
+            return;
+          }
+        } else {
+          if (message.sequence <= liveLastSequence) return;
+          liveLastSequence = message.sequence;
+        }
+
+        if (message.senderId === liveSenderId) {
+          acknowledgeLiveSnapshot(message);
+          return;
+        }
+        const keys = await getSyncKeys(liveSocketCode);
+        const snapshot = await decryptLiveSnapshot(message.payload, keys);
+        if (socket !== liveSocket || message.sequence < liveLastSequence) return;
+        await applyLiveSnapshot(snapshot);
+        setSyncStatus("synced");
+      }
+
+      function scheduleLiveReconnect(generation, code, socket = null) {
+        if (generation !== liveSocketGeneration || syncMeta.code !== code ||
+            (socket && socket !== liveSocket) || liveReconnectTimeout !== null) return;
+        if (livePingInterval !== null) {
+          clearInterval(livePingInterval);
+          livePingInterval = null;
+        }
+        liveSocket = null;
+        liveInitialSnapshotReceived = false;
+        const delay = liveReconnectDelay;
+        liveReconnectDelay = Math.min(liveReconnectDelay * 2, 30000);
+        liveReconnectTimeout = setTimeout(() => {
+          liveReconnectTimeout = null;
+          connectLiveSync();
+        }, delay);
+      }
+
+      async function connectLiveSync() {
+        if (!syncMeta.code || !syncMeta.initialized || typeof WebSocket === "undefined") return;
+        if (liveSocket && liveSocketCode === syncMeta.code &&
+            (liveSocket.readyState === WebSocket.CONNECTING || liveSocket.readyState === WebSocket.OPEN)) return;
+        if (liveReconnectTimeout !== null) {
+          clearTimeout(liveReconnectTimeout);
+          liveReconnectTimeout = null;
+        }
+
+        const code = syncMeta.code;
+        const generation = ++liveSocketGeneration;
+        liveSocketCode = code;
+        try {
+          const keys = await getSyncKeys(code);
+          const endpointResponse = await fetch(`${SYNC_API_BASE}/live-endpoint`, { cache: "no-store" });
+          const endpoint = await parseSyncResponse(endpointResponse);
+          if (!endpointResponse.ok) throw new Error(endpoint.error || `Live sync setup failed (${endpointResponse.status}).`);
+          if (typeof endpoint.webSocketBase !== "string") throw new Error("Live sync endpoint is missing.");
+
+          const socketUrl = new URL(endpoint.webSocketBase);
+          if (socketUrl.protocol !== "wss:") throw new Error("Live sync requires a secure WebSocket.");
+          socketUrl.pathname = `/api/sync/${keys.roomId}/live`;
+          const socket = new WebSocket(socketUrl, [LIVE_SYNC_PROTOCOL, keys.proof]);
+          liveSocket = socket;
+          liveInitialSnapshotReceived = false;
+
+          socket.addEventListener("open", () => {
+            if (generation !== liveSocketGeneration) {
+              socket.close(1000, "Sync code changed.");
+              return;
+            }
+            liveReconnectDelay = 1000;
+            if (livePingInterval !== null) clearInterval(livePingInterval);
+            livePingInterval = setInterval(() => {
+              if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: "ping" }));
+            }, 25000);
+          });
+          socket.addEventListener("message", (event) => {
+            liveReceiveChain = liveReceiveChain
+              .then(() => handleLiveMessage(socket, event.data))
+              .catch((error) => {
+                console.error("[vietaa] live sync receive failed:", error);
+                if (socket === liveSocket) socket.close(1008, "Live sync response invalid.");
+              });
+          });
+          socket.addEventListener("close", () => scheduleLiveReconnect(generation, code, socket));
+          socket.addEventListener("error", () => {
+            if (socket === liveSocket) socket.close();
+          });
+        } catch (error) {
+          console.error("[vietaa] live sync connection failed:", error);
+          scheduleLiveReconnect(generation, code);
+        }
+      }
+
+      function closeLiveSync() {
+        liveSocketGeneration++;
+        if (liveReconnectTimeout !== null) clearTimeout(liveReconnectTimeout);
+        if (livePingInterval !== null) clearInterval(livePingInterval);
+        liveReconnectTimeout = null;
+        livePingInterval = null;
+        if (liveSocket && liveSocket.readyState < WebSocket.CLOSING) {
+          liveSocket.close(1000, "Sync code changed.");
+        }
+        liveSocket = null;
+        liveSocketCode = "";
+        liveInitialSnapshotReceived = false;
+        liveLastSequence = 0;
+        liveQueuedRevision = 0;
+        liveAcknowledgedRevision = 0;
+        livePendingSnapshot = null;
+        liveNeedsPublish = false;
+      }
+
       function normalizeSyncCode(value) {
         return String(value || "").replace(/[^23456789A-HJ-NP-Za-hj-np-z]/g, "").slice(0, 8);
       }
@@ -818,6 +1169,7 @@
         try {
           await getSyncKeys(code);
           const sameRoom = syncMeta.code === code;
+          if (!sameRoom) closeLiveSync();
           syncMeta = {
             code,
             epoch: sameRoom ? syncMeta.epoch : 0,
@@ -827,6 +1179,7 @@
           persistSyncMeta();
           updateSyncControls();
           await synchronizeProgress();
+          if (syncMeta.initialized) connectLiveSync();
           if (syncPollId === null) syncPollId = setInterval(synchronizeProgress, 15000);
         } catch (error) {
           console.error("[vietaa] could not start device sync:", error);
@@ -2432,7 +2785,7 @@
         if (key === "back") {
           inp.value = inp.value.slice(0, -1);
           clearValidationState();
-          scheduleSaveState();
+          saveState();
           return;
         }
         if (/^[0-9]$/.test(key)) {
@@ -2440,7 +2793,7 @@
           if (nextVal !== inp.value) {
             inp.value = nextVal;
             clearValidationState();
-            scheduleSaveState();
+            saveState();
           }
         }
       }
@@ -3694,9 +4047,13 @@
         } else {
           resumeTimer();
           synchronizeProgress();
+          connectLiveSync();
         }
       });
-      window.addEventListener("online", synchronizeProgress);
+      window.addEventListener("online", () => {
+        synchronizeProgress();
+        connectLiveSync();
+      });
       window.addEventListener("pagehide", () => {
         pauseTimer();
         saveState();
@@ -3706,10 +4063,14 @@
       // Cross-tab localStorage sync
       window.addEventListener("storage", (e) => {
         if (e.key === SYNC_STORAGE_KEY) {
+          const previousCode = syncMeta.code;
           syncMeta = loadSyncMeta();
+          if (previousCode !== syncMeta.code) closeLiveSync();
           updateSyncControls();
           if (syncMeta.code) {
-            synchronizeProgress();
+            synchronizeProgress().finally(() => {
+              if (syncMeta.initialized) connectLiveSync();
+            });
             if (syncPollId === null) syncPollId = setInterval(synchronizeProgress, 15000);
           }
           return;
@@ -3821,9 +4182,16 @@
       // Debug: expose flame ignite trigger globally for testing
       window.triggerFlameIgnite = triggerFlameIgnite;
 
-      init();
+      suppressLivePublish = true;
+      try {
+        init();
+      } finally {
+        suppressLivePublish = false;
+      }
       if (syncMeta.code) {
-        synchronizeProgress();
+        synchronizeProgress().finally(() => {
+          if (syncMeta.initialized) connectLiveSync();
+        });
         syncPollId = setInterval(synchronizeProgress, 15000);
       }
       const syncStartupReminders = () => {
