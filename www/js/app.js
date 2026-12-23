@@ -8,6 +8,10 @@
          ============================================================ */
       const STORAGE_KEY = "vietaa:state:v2";
       const LEGACY_KEY = "vieta_infinite_state_v2";
+      const SYNC_STORAGE_KEY = "vietaa:sync:v1";
+      const SYNC_API_BASE = window.Capacitor ? "https://vietaa.pages.dev/api/sync" : "/api/sync";
+      const SYNC_CODE_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz";
+      const SYNC_KDF_ITERATIONS = 600000;
       const REMINDER_SUBSCRIPTION_KEY = "vietaa:reminders:subscriptionId";
       const REMINDER_API_BASE = "/api/reminders";
       const MINUS = "\u2212";
@@ -357,8 +361,479 @@
             state.active = null;
           }
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          syncMeta.updatedAt = Date.now();
+          persistSyncMeta();
+          scheduleCloudSync();
         } catch (err) {
           // Ignore quota/privacy restrictions
+        }
+      }
+
+      function loadSyncMeta() {
+        try {
+          const raw = localStorage.getItem(SYNC_STORAGE_KEY);
+          const value = raw ? JSON.parse(raw) : {};
+          const code = typeof value.code === "string" && /^[23456789A-HJ-NP-Za-hj-np-z]{8}$/.test(value.code)
+            ? value.code
+            : "";
+          return {
+            code,
+            epoch: Math.max(0, Number(value.epoch) || 0),
+            updatedAt: Math.max(0, Number(value.updatedAt) || 0),
+            initialized: value.initialized === true
+          };
+        } catch (err) {
+          console.error("[vietaa] sync settings could not be loaded:", err);
+          return { code: "", epoch: 0, updatedAt: 0, initialized: false };
+        }
+      }
+
+      function persistSyncMeta() {
+        const serialized = JSON.stringify(syncMeta);
+        if (localStorage.getItem(SYNC_STORAGE_KEY) !== serialized) {
+          localStorage.setItem(SYNC_STORAGE_KEY, serialized);
+        }
+      }
+
+      function base64UrlEncode(value) {
+        const bytes = value instanceof Uint8Array ? value : new Uint8Array(value);
+        let binary = "";
+        for (const byte of bytes) binary += String.fromCharCode(byte);
+        return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+      }
+
+      function base64UrlDecode(value) {
+        const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
+        const binary = atob(base64 + "=".repeat((4 - base64.length % 4) % 4));
+        return Uint8Array.from(binary, (char) => char.charCodeAt(0));
+      }
+
+      let derivedSyncKeys = null;
+      async function getSyncKeys(code) {
+        if (derivedSyncKeys && derivedSyncKeys.code === code) return derivedSyncKeys;
+        const roomDigest = await crypto.subtle.digest(
+          "SHA-256",
+          new TextEncoder().encode(`vietaa-sync-v1:${code}`)
+        );
+        const roomId = base64UrlEncode(roomDigest);
+        const password = await crypto.subtle.importKey(
+          "raw",
+          new TextEncoder().encode(code),
+          "PBKDF2",
+          false,
+          ["deriveBits"]
+        );
+        const material = await crypto.subtle.deriveBits({
+          name: "PBKDF2",
+          salt: roomDigest,
+          iterations: SYNC_KDF_ITERATIONS,
+          hash: "SHA-256"
+        }, password, 512);
+        const bytes = new Uint8Array(material);
+        const encryptionKey = await crypto.subtle.importKey(
+          "raw",
+          bytes.slice(0, 32),
+          { name: "AES-GCM" },
+          false,
+          ["encrypt", "decrypt"]
+        );
+        const proofKey = await crypto.subtle.importKey(
+          "raw",
+          bytes.slice(32),
+          { name: "HMAC", hash: "SHA-256" },
+          false,
+          ["sign"]
+        );
+        const proof = base64UrlEncode(await crypto.subtle.sign(
+          "HMAC",
+          proofKey,
+          new TextEncoder().encode(roomId)
+        ));
+        derivedSyncKeys = { code, roomId, encryptionKey, proof };
+        return derivedSyncKeys;
+      }
+
+      async function encryptSyncSnapshot(snapshot, keys) {
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const plaintext = new TextEncoder().encode(JSON.stringify(snapshot));
+        const ciphertext = await crypto.subtle.encrypt({
+          name: "AES-GCM",
+          iv,
+          additionalData: new TextEncoder().encode(keys.roomId)
+        }, keys.encryptionKey, plaintext);
+        return JSON.stringify({
+          iv: base64UrlEncode(iv),
+          ciphertext: base64UrlEncode(ciphertext)
+        });
+      }
+
+      async function decryptSyncSnapshot(payload, keys) {
+        const envelope = JSON.parse(payload);
+        if (!envelope || typeof envelope.iv !== "string" || typeof envelope.ciphertext !== "string") {
+          throw new Error("Invalid encrypted sync record.");
+        }
+        const plaintext = await crypto.subtle.decrypt({
+          name: "AES-GCM",
+          iv: base64UrlDecode(envelope.iv),
+          additionalData: new TextEncoder().encode(keys.roomId)
+        }, keys.encryptionKey, base64UrlDecode(envelope.ciphertext));
+        const parsed = JSON.parse(new TextDecoder().decode(plaintext));
+        if (!parsed || typeof parsed !== "object" || !parsed.state || typeof parsed.state !== "object") {
+          throw new Error("Invalid decrypted sync state.");
+        }
+        return {
+          state: sanitizeState(parsed.state),
+          epoch: Math.max(0, Number(parsed.epoch) || 0),
+          updatedAt: Math.max(0, Number(parsed.updatedAt) || 0)
+        };
+      }
+
+      function createSyncSnapshot() {
+        const snapshotState = sanitizeState(state);
+        snapshotState.active = null;
+        snapshotState.settings = createDefaultState().settings;
+        return {
+          state: snapshotState,
+          epoch: syncMeta.epoch,
+          updatedAt: syncMeta.updatedAt
+        };
+      }
+
+      function canonicalSnapshot(snapshot) {
+        const canonical = {
+          state: sanitizeState(snapshot.state),
+          epoch: Math.max(0, Number(snapshot.epoch) || 0),
+          updatedAt: Math.max(0, Number(snapshot.updatedAt) || 0)
+        };
+        canonical.state.active = null;
+        canonical.state.history.sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
+        canonical.state.stats.dailyActivity = Object.fromEntries(
+          Object.entries(canonical.state.stats.dailyActivity).sort(([a], [b]) => a.localeCompare(b))
+        );
+        return canonical;
+      }
+
+      function storageStateFingerprint(value) {
+        const canonical = sanitizeState(value);
+        canonical.active = null;
+        canonical.history.sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
+        canonical.stats.dailyActivity = Object.fromEntries(
+          Object.entries(canonical.stats.dailyActivity).sort(([a], [b]) => a.localeCompare(b))
+        );
+        return JSON.stringify(canonical);
+      }
+
+      function longestRecordedStreak(dailyActivity) {
+        const days = Object.keys(dailyActivity).filter((day) => dailyActivity[day] > 0).sort();
+        let longest = 0;
+        let currentLength = 0;
+        let previous = null;
+        for (const day of days) {
+          const date = new Date(`${day}T12:00:00Z`);
+          const previousDate = previous ? new Date(`${previous}T12:00:00Z`) : null;
+          if (previousDate && date - previousDate === 86400000) currentLength++;
+          else currentLength = 1;
+          longest = Math.max(longest, currentLength);
+          previous = day;
+        }
+        return longest;
+      }
+
+      function mergeSyncSnapshots(localSnapshot, remoteSnapshot, includeLocalOnEpochChange = false) {
+        const local = canonicalSnapshot(localSnapshot);
+        if (!remoteSnapshot) return local;
+        const remote = canonicalSnapshot(remoteSnapshot);
+        if (!includeLocalOnEpochChange && local.epoch !== remote.epoch) {
+          return local.epoch > remote.epoch ? local : remote;
+        }
+
+        const historyById = new Map();
+        for (const entry of [...local.state.history, ...remote.state.history]) {
+          const id = typeof entry.id === "string"
+            ? entry.id
+            : JSON.stringify([entry.a, entry.b, entry.ts, entry.status]);
+          if (!historyById.has(id)) historyById.set(id, entry);
+        }
+        const history = [...historyById.values()].sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
+        const solvedEntries = history.filter((entry) => entry.status === "correct" || entry.status === "hinted");
+        const summedAttempts = history.reduce((sum, entry) => sum + Math.max(0, Number(entry.attempts) || 0), 0);
+        const summedTime = history.reduce((sum, entry) => sum + Math.max(0, Number(entry.timeMs) || 0), 0);
+        const dailyActivity = { ...local.state.stats.dailyActivity };
+        for (const [day, count] of Object.entries(remote.state.stats.dailyActivity)) {
+          dailyActivity[day] = Math.max(Number(dailyActivity[day]) || 0, Number(count) || 0);
+        }
+
+        const perLevel = {};
+        for (const level of ["easy", "medium", "hard", "extreme"]) {
+          const entries = solvedEntries.filter((entry) => entry.level === level);
+          perLevel[level] = {
+            solved: Math.max(
+              entries.length,
+              local.state.stats.perLevel[level].solved,
+              remote.state.stats.perLevel[level].solved
+            ),
+            timeMs: Math.max(
+              entries.reduce((sum, entry) => sum + (Number(entry.timeMs) || 0), 0),
+              local.state.stats.perLevel[level].timeMs,
+              remote.state.stats.perLevel[level].timeMs
+            )
+          };
+        }
+
+        const stats = {
+          solved: Math.max(solvedEntries.length, local.state.stats.solved, remote.state.stats.solved),
+          attempts: Math.max(summedAttempts, local.state.stats.attempts, remote.state.stats.attempts),
+          firstTry: Math.max(
+            solvedEntries.filter((entry) => Number(entry.attempts) === 1).length,
+            local.state.stats.firstTry,
+            remote.state.stats.firstTry
+          ),
+          streak: 0,
+          bestStreak: Math.max(
+            longestRecordedStreak(dailyActivity),
+            local.state.stats.bestStreak,
+            remote.state.stats.bestStreak
+          ),
+          totalTimeMs: Math.max(summedTime, local.state.stats.totalTimeMs, remote.state.stats.totalTimeMs),
+          perLevel,
+          dailyActivity
+        };
+        const mergedState = sanitizeState({
+          ...local.state,
+          history,
+          stats,
+          settings: local.state.settings,
+          active: local.state.active,
+          eqCounter: Math.max(local.state.eqCounter, remote.state.eqCounter)
+        });
+        return canonicalSnapshot({
+          state: mergedState,
+          epoch: Math.max(local.epoch, remote.epoch),
+          updatedAt: Math.max(local.updatedAt, remote.updatedAt)
+        });
+      }
+
+      let syncMeta = loadSyncMeta();
+      let syncInFlight = false;
+      let syncQueued = false;
+      let syncDebounceId = null;
+      let syncPollId = null;
+      let syncStatusKey = "";
+
+      function setSyncStatus(key) {
+        syncStatusKey = key;
+        const working = key === "creating" || key === "syncing";
+        if (el.btnSyncCreate) el.btnSyncCreate.disabled = working;
+        if (el.btnSyncJoin) el.btnSyncJoin.disabled = working;
+        if (el.syncStatusText) el.syncStatusText.textContent = key ? t().sync[key] || key : "";
+        if (el.syncStatusIcon) {
+          el.syncStatusIcon.hidden = !key;
+          el.syncStatusIcon.classList.toggle("is-spinning", working);
+        }
+      }
+
+      function updateSyncControls() {
+        if (!el.syncCodeInput) return;
+        if (syncMeta.code && document.activeElement !== el.syncCodeInput) {
+          el.syncCodeInput.value = syncMeta.code;
+        }
+        setSyncStatus(syncStatusKey);
+      }
+
+      function updateStateFromSync(snapshot) {
+        const currentActive = state.active;
+        const currentSettings = state.settings;
+        state = sanitizeState(snapshot.state);
+        state.active = currentActive;
+        state.settings = currentSettings;
+        state.stats.streak = calculateDayStreak();
+        syncMeta.epoch = snapshot.epoch;
+        syncMeta.updatedAt = snapshot.updatedAt;
+        persistSyncMeta();
+        const storedState = localStorage.getItem(STORAGE_KEY);
+        let progressChanged = !storedState;
+        if (storedState) {
+          try {
+            progressChanged = storageStateFingerprint(JSON.parse(storedState)) !== storageStateFingerprint(state);
+          } catch (error) {
+            console.warn("[vietaa] replacing malformed local state with synced progress:", error);
+            progressChanged = true;
+          }
+        }
+        if (progressChanged) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+        recentPairs = [];
+        for (const entry of state.history.slice(0, 20)) {
+          recentPairs.push(entry.r1 <= entry.r2 ? `${entry.r1},${entry.r2}` : `${entry.r2},${entry.r1}`);
+        }
+        lastRenderedStreak = state.stats.streak;
+        el.streakOdo.innerHTML = `<span class="odometer-slot">${state.stats.streak}</span>`;
+        const todaySolved = reminderTodaySolved();
+        el.streakPill.classList.toggle("hot", state.stats.streak > 0 && todaySolved);
+        el.streakPill.classList.toggle("unsolved", state.stats.streak > 0 && !todaySolved);
+        el.historyBadge.textContent = String(state.history.length);
+        applyTheme();
+        syncSettingsControls();
+        applyLang();
+        if (activeDrawerId === "history-drawer") renderHistory();
+        if (progressChanged && state.settings.remindersEnabled) {
+          syncReminderState().catch((error) => {
+            console.error("[vietaa] synced progress reminder update failed:", error);
+            setReminderStatus(error.message || t().reminders.syncFailed);
+          });
+        }
+      }
+
+      async function parseSyncResponse(response) {
+        const contentType = response.headers.get("Content-Type") || "";
+        if (!/application\/(?:[\w.+-]+\+)?json/i.test(contentType)) {
+          throw new Error(
+            `Sync API returned ${contentType || "an unexpected response"} instead of JSON. ` +
+            "Check that the /api/sync Pages Function is deployed and REMINDER_WORKER_URL is configured."
+          );
+        }
+        return response.json();
+      }
+
+      async function requestSyncRecord(keys) {
+        const response = await fetch(`${SYNC_API_BASE}/${keys.roomId}`, {
+          headers: { "X-Sync-Access": keys.proof },
+          cache: "no-store"
+        });
+        const body = await parseSyncResponse(response);
+        if (!response.ok) throw new Error(body.error || `Sync request failed (${response.status}).`);
+        return body;
+      }
+
+      async function writeSyncRecord(keys, revision, payload) {
+        const response = await fetch(`${SYNC_API_BASE}/${keys.roomId}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Sync-Access": keys.proof
+          },
+          body: JSON.stringify({ revision, payload })
+        });
+        const body = await parseSyncResponse(response);
+        if (response.status === 409) return { conflict: true, record: body };
+        if (!response.ok) {
+          const error = new Error(body.error || `Sync request failed (${response.status}).`);
+          error.status = response.status;
+          throw error;
+        }
+        return { conflict: false, record: body };
+      }
+
+      async function synchronizeProgress() {
+        if (!syncMeta.code) return;
+        if (syncInFlight) {
+          syncQueued = true;
+          return;
+        }
+        syncInFlight = true;
+        try {
+          setSyncStatus("syncing");
+          const keys = await getSyncKeys(syncMeta.code);
+          let record = await requestSyncRecord(keys);
+          for (let attempt = 0; attempt < 5; attempt++) {
+            const remoteSnapshot = record.payload
+              ? await decryptSyncSnapshot(record.payload, keys)
+              : null;
+            const localSnapshot = createSyncSnapshot();
+            const merged = mergeSyncSnapshots(
+              localSnapshot,
+              remoteSnapshot,
+              !syncMeta.initialized
+            );
+            updateStateFromSync(merged);
+            const alreadyEqual = remoteSnapshot &&
+              JSON.stringify(canonicalSnapshot(remoteSnapshot)) === JSON.stringify(merged);
+            if (alreadyEqual) {
+              syncMeta.initialized = true;
+              persistSyncMeta();
+              setSyncStatus("synced");
+              return;
+            }
+            const payload = await encryptSyncSnapshot(merged, keys);
+            const result = await writeSyncRecord(keys, record.revision, payload);
+            if (result.conflict) {
+              record = result.record;
+              continue;
+            }
+            syncMeta.initialized = true;
+            persistSyncMeta();
+            setSyncStatus("synced");
+            return;
+          }
+          throw new Error("Sync changed repeatedly; retrying on the next cycle.");
+        } catch (error) {
+          console.error("[vietaa] device sync failed:", error);
+          setSyncStatus(error.status === 413 ? "tooLarge" : "failed");
+        } finally {
+          syncInFlight = false;
+          if (syncQueued) {
+            syncQueued = false;
+            setTimeout(synchronizeProgress, 0);
+          }
+        }
+      }
+
+      function scheduleCloudSync() {
+        if (!syncMeta.code) return;
+        if (syncDebounceId !== null) clearTimeout(syncDebounceId);
+        syncDebounceId = setTimeout(() => {
+          syncDebounceId = null;
+          synchronizeProgress();
+        }, 700);
+      }
+
+      function normalizeSyncCode(value) {
+        return String(value || "").replace(/[^23456789A-HJ-NP-Za-hj-np-z]/g, "").slice(0, 8);
+      }
+
+      function generateSyncCode() {
+        let code = "";
+        const bytes = new Uint8Array(16);
+        while (code.length < 8) {
+          crypto.getRandomValues(bytes);
+          for (const byte of bytes) {
+            if (byte >= 256 - (256 % SYNC_CODE_ALPHABET.length)) continue;
+            code += SYNC_CODE_ALPHABET[byte % SYNC_CODE_ALPHABET.length];
+            if (code.length === 8) break;
+          }
+        }
+        return code;
+      }
+
+      async function startDeviceSync(code) {
+        if (syncInFlight) return;
+        if (code.length !== 8) {
+          setSyncStatus("invalidCode");
+          return;
+        }
+        el.btnSyncCreate.disabled = true;
+        el.btnSyncJoin.disabled = true;
+        setSyncStatus("creating");
+        try {
+          await getSyncKeys(code);
+          const sameRoom = syncMeta.code === code;
+          syncMeta = {
+            code,
+            epoch: sameRoom ? syncMeta.epoch : 0,
+            updatedAt: sameRoom ? syncMeta.updatedAt : Date.now(),
+            initialized: sameRoom && syncMeta.initialized
+          };
+          persistSyncMeta();
+          updateSyncControls();
+          await synchronizeProgress();
+          if (syncPollId === null) syncPollId = setInterval(synchronizeProgress, 15000);
+        } catch (error) {
+          console.error("[vietaa] could not start device sync:", error);
+          setSyncStatus(error.status === 413 ? "tooLarge" : "failed");
+        } finally {
+          el.btnSyncCreate.disabled = false;
+          el.btnSyncJoin.disabled = false;
         }
       }
 
@@ -450,6 +925,13 @@
         btnHistory: document.getElementById("btn-history"),
         lblHistoryBtn: document.getElementById("lbl-history-btn"),
         historyBadge: document.getElementById("history-badge"),
+        btnGithub: document.getElementById("btn-github"),
+        githubDrawer: document.getElementById("github-modal"),
+        githubTitle: document.getElementById("github-title"),
+        githubSubtitle: document.getElementById("github-subtitle"),
+        githubDescription: document.getElementById("github-description"),
+        githubRepoLabel: document.getElementById("github-repo-label"),
+        btnCloseGithub: document.getElementById("btn-close-github"),
         btnSettings: document.getElementById("btn-settings"),
         backdrop: document.getElementById("drawer-backdrop"),
         historyDrawer: document.getElementById("history-drawer"),
@@ -469,6 +951,11 @@
         reminderPermissionNote: document.getElementById("reminder-permission-note"),
         reminderSettingsStatus: document.getElementById("reminder-settings-status"),
         reminderModalStatus: document.getElementById("reminder-modal-status"),
+        syncCodeInput: document.getElementById("sync-code"),
+        btnSyncCreate: document.getElementById("btn-sync-create"),
+        btnSyncJoin: document.getElementById("btn-sync-join"),
+        syncStatusIcon: document.getElementById("sync-status-icon"),
+        syncStatusText: document.getElementById("sync-status-text"),
         mSolved: document.getElementById("m-solved"),
         mFirst: document.getElementById("m-first"),
         mBest: document.getElementById("m-best"),
@@ -770,6 +1257,21 @@
         el.btnDownloadStreak.querySelector("span").textContent = share.download;
         el.lblHistoryBtn.textContent = L.historyBtn;
         el.btnSettings.setAttribute("aria-label", L.settingsAria);
+        const github = L.github;
+        el.githubTitle.textContent = github.title;
+        el.githubSubtitle.textContent = github.subtitle;
+        el.githubDescription.textContent = github.description;
+        el.githubRepoLabel.textContent = github.viewRepository;
+        el.btnCloseGithub.setAttribute("aria-label", github.close);
+        const sync = L.sync;
+        document.getElementById("sec-sync").textContent = sync.section;
+        document.getElementById("lbl-sync").textContent = sync.label;
+        document.getElementById("desc-sync").textContent = sync.description;
+        document.getElementById("lbl-sync-code").textContent = sync.codeLabel;
+        el.syncCodeInput.setAttribute("aria-label", sync.codeLabel);
+        el.btnSyncCreate.textContent = sync.create;
+        el.btnSyncJoin.textContent = sync.join;
+        updateSyncControls();
         el.lblHint.textContent = L.hint;
         el.lblSkip.textContent = L.skip;
         el.lblReveal.textContent = L.reveal;
@@ -2123,6 +2625,10 @@
             updateStreakOdometer(0);
             renderHistory();
             renderClearControls();
+            syncMeta.epoch = Math.max(Date.now(), syncMeta.epoch + 1);
+            syncMeta.updatedAt = Date.now();
+            syncMeta.initialized = Boolean(syncMeta.code);
+            persistSyncMeta();
             goNext();
             saveState();
           });
@@ -2416,7 +2922,7 @@
           state.settings.reminderPromptDismissed = true;
           saveState();
         }
-        [el.historyDrawer, el.settingsDrawer, el.reminderModal, el.streakShareModal, el.updateModal, el.appPromoModal, el.changelogModal].forEach((d) => {
+        [el.historyDrawer, el.settingsDrawer, el.githubDrawer, el.reminderModal, el.streakShareModal, el.updateModal, el.appPromoModal, el.changelogModal].forEach((d) => {
           if (d) d.classList.remove("open");
           if (d) d.style.transform = "";
         });
@@ -2424,6 +2930,7 @@
         el.body.classList.remove("scroll-locked");
         el.btnHistory.setAttribute("aria-expanded", "false");
         el.btnSettings.setAttribute("aria-expanded", "false");
+        el.btnGithub.setAttribute("aria-expanded", "false");
         el.streakPill.setAttribute("aria-expanded", "false");
         if (el.btnUpdate) el.btnUpdate.setAttribute("aria-expanded", "false");
         activeDrawerId = null;
@@ -3102,15 +3609,32 @@
         syncSettingsControls();
         openDrawer(el.settingsDrawer, el.btnSettings);
       });
+      el.btnGithub.addEventListener("click", () => {
+        openDrawer(el.githubDrawer, el.btnGithub);
+      });
       el.btnReminderSettings.addEventListener("click", () => {
         if (state.settings.remindersEnabled) disableReminders();
         else showReminderModal();
+      });
+      el.syncCodeInput.addEventListener("input", () => {
+        const code = normalizeSyncCode(el.syncCodeInput.value);
+        if (el.syncCodeInput.value !== code) el.syncCodeInput.value = code;
+      });
+      el.syncCodeInput.addEventListener("click", () => el.syncCodeInput.select());
+      el.btnSyncCreate.addEventListener("click", () => {
+        const code = generateSyncCode();
+        el.syncCodeInput.value = code;
+        startDeviceSync(code);
+      });
+      el.btnSyncJoin.addEventListener("click", () => {
+        startDeviceSync(normalizeSyncCode(el.syncCodeInput.value));
       });
       el.btnReminderEnable.addEventListener("click", enableReminders);
       el.btnReminderLater.addEventListener("click", closeAllDrawers);
       el.btnCloseReminder.addEventListener("click", closeAllDrawers);
       el.btnCloseHistory.addEventListener("click", closeAllDrawers);
       el.btnCloseSettings.addEventListener("click", closeAllDrawers);
+      el.btnCloseGithub.addEventListener("click", closeAllDrawers);
       el.btnCloseStreakShare.addEventListener("click", closeAllDrawers);
       el.btnShareStreak.addEventListener("click", shareStreakCard);
       el.btnDownloadStreak.addEventListener("click", downloadStreakShareCard);
@@ -3169,8 +3693,10 @@
           saveState();
         } else {
           resumeTimer();
+          synchronizeProgress();
         }
       });
+      window.addEventListener("online", synchronizeProgress);
       window.addEventListener("pagehide", () => {
         pauseTimer();
         saveState();
@@ -3179,6 +3705,15 @@
 
       // Cross-tab localStorage sync
       window.addEventListener("storage", (e) => {
+        if (e.key === SYNC_STORAGE_KEY) {
+          syncMeta = loadSyncMeta();
+          updateSyncControls();
+          if (syncMeta.code) {
+            synchronizeProgress();
+            if (syncPollId === null) syncPollId = setInterval(synchronizeProgress, 15000);
+          }
+          return;
+        }
         if (e.key !== STORAGE_KEY || !e.newValue) return;
         try {
           const incoming = sanitizeState(JSON.parse(e.newValue));
@@ -3200,6 +3735,7 @@
             console.error("[vietaa] cross-tab reminder sync failed:", err);
             setReminderStatus(err.message || t().reminders.syncFailed);
           });
+          scheduleCloudSync();
         } catch (err) {
           // Ignore malformed cross-tab update
         }
@@ -3230,6 +3766,7 @@
 
       function init() {
         requestPersistentStorage();
+        updateSyncControls();
         applyTheme();
         applyKeypadMode();
         syncSettingsControls();
@@ -3285,6 +3822,10 @@
       window.triggerFlameIgnite = triggerFlameIgnite;
 
       init();
+      if (syncMeta.code) {
+        synchronizeProgress();
+        syncPollId = setInterval(synchronizeProgress, 15000);
+      }
       const syncStartupReminders = () => {
         syncReminderState().catch((err) => {
           console.error("[vietaa] startup reminder sync failed:", err);

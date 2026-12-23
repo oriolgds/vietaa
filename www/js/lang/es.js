@@ -23,6 +23,13 @@ window.__I18N_ES = {
   },
   historyBtn: "Historial",
   settingsAria: "Ajustes",
+  github: {
+    title: "Ayuda a mejorar Vietaa",
+    subtitle: "¡Todas las contribuciones son bienvenidas!",
+    description: "¿Tienes una idea o has encontrado un error? Abre una incidencia, sugiere una mejora o contribuye con código. Cada aporte ayuda a mejorar Vietaa.",
+    viewRepository: "Contribuir en GitHub",
+    close: "Cerrar GitHub"
+  },
   levelNames: {
     easy: "Básico (|r| ≤ 9; |b| ≤ 81)",
     medium: "Medio (|r| ≤ 15; |b| ≤ 100)",
@@ -136,6 +143,21 @@ window.__I18N_ES = {
     notificationTitle: "Tu racha de Vietaa está en riesgo",
     notificationBody: "Quedan 3 horas para salvar tu racha. ¡Resuelve la ecuación de hoy!"
   },
+  sync: {
+    section: "Sincronización",
+    label: "Sincroniza tus dispositivos",
+    description: "El progreso se cifra con el código. Consérvalo en privado; distingue mayúsculas y minúsculas.",
+    codeLabel: "Código de sincronización de 8 caracteres",
+    create: "Crear código",
+    join: "Usar código",
+    creating: "Preparando sincronización cifrada...",
+    syncing: "Sincronizando progreso...",
+    linked: "Este dispositivo está sincronizado. Conserva el código para vincular más dispositivos.",
+    synced: "Progreso sincronizado.",
+    invalidCode: "Introduce un código de 8 caracteres.",
+    failed: "No se pudo sincronizar. Comprueba la conexión y el código e inténtalo de nuevo.",
+    tooLarge: "Los datos son demasiado grandes para sincronizarlos."
+  },
   kpAuto: "Auto",
   kpOn: "Integrado",
   kpOff: "Nativo",
@@ -156,9 +178,9 @@ window.__I18N_ES = {
   faqs: [
     ["¿Qué relación guardan las raíces con a y b?", "Si x² + ax + b = (x − x₁)(x − x₂), al expandir resulta x² − (x₁ + x₂)x + x₁x₂. Por identidad de coeficientes: x₁ + x₂ = −a y x₁·x₂ = b."],
     ["¿Cómo deducir los signos antes de factorizar?", "Si b > 0, ambas raíces comparten el signo de −a. Si b < 0, tienen signos opuestos y la de mayor valor absoluto lleva el signo de −a. Si b = 0, una raíz es 0 y la otra es −a."],
-    ["¿Dónde se guardan el historial y los ajustes?", "El historial, las estadísticas y el progreso se guardan en localStorage. Solo si activas avisos web, se guarda en Cloudflare una suscripción push y un indicador diario; el historial y las raíces no se envían."]
+    ["¿Dónde se guardan el historial y los ajustes?", "El historial, las estadísticas y el progreso se guardan en localStorage. Si activas la sincronización entre dispositivos, el progreso se cifra con tu código de 8 caracteres antes de enviarse a Cloudflare. Conserva el código: no podemos recuperar tus datos sincronizados sin él."]
   ],
-  footerNote: "Progreso local · recordatorios web opcionales.",
+  footerNote: "Progreso local · sincronización y recordatorios opcionales.",
   daysShort: ["D", "L", "M", "X", "J", "V", "S"],
   triesShort: (n) => `${n} int.`,
   update: {

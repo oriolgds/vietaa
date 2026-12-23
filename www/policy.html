@@ -795,8 +795,8 @@
         email: "appgasofa@gmail.com",
         siteUrl: "https://vietaa.pages.dev/",
         policyUrl: "https://vietaa.pages.dev/policy.html",
-        dateEs: "20 de diciembre de 2026",
-        dateEn: "December 20, 2026"
+        dateEs: "23 de diciembre de 2026",
+        dateEn: "December 23, 2026"
       };
 
       const STORAGE_KEY = "vietaa:state:v2";
@@ -809,12 +809,12 @@
           navBack: "Volver a la app",
           eyebrow: "Documento legal · v1.0",
           hdrTitle: "Política de privacidad",
-          hdrSummary: "Vietaa es un entrenador interactivo de ecuaciones cuadráticas mónicas (x² + ax + b = 0) distribuido en Google Play (Capacitor) y en la web. El progreso permanece en tu dispositivo; los recordatorios web son opcionales y requieren tu consentimiento.",
+          hdrSummary: "Vietaa es un entrenador interactivo de ecuaciones cuadráticas mónicas (x² + ax + b = 0) distribuido en Google Play (Capacitor) y en la web. El progreso se guarda localmente; la sincronización cifrada y los recordatorios web son opcionales.",
           meta: [
             ["Aplicación", "Vietaa (Android · Web)"],
             ["Última actualización", CONFIG.dateEs],
-            ["Recopilación de datos", "Solo los datos mínimos de recordatorios web opcionales"],
-            ["Almacenamiento", "Local; suscripción push remota solo con consentimiento"]
+            ["Recopilación de datos", "Sincronización cifrada y recordatorios web opcionales"],
+            ["Almacenamiento", "Local; copia cifrada remota solo al activar sincronización"]
           ],
           tocTitle: "Secciones",
           printLbl: "Imprimir / PDF",
@@ -834,7 +834,7 @@
               title: "Alcance y responsable",
               html: `
                 <p>Esta política describe el tratamiento de información en la aplicación educativa <strong>${CONFIG.developer}</strong>, disponible en versión web (<a href="${CONFIG.siteUrl}" target="_blank" rel="noopener noreferrer">vietaa.pages.dev</a>) y como aplicación Android empaquetada con <strong>Capacitor</strong> y publicada en <strong>Google Play Store</strong>.</p>
-                <p>No existen cuentas ni telemetría. El generador de ecuaciones, la corrección mediante relaciones de Vieta, el cronómetro, la gráfica SVG, las estadísticas y el programador de avisos nativos se ejecutan en el dispositivo. Si activas los recordatorios en la versión web, Cloudflare almacena una suscripción push y datos mínimos para decidir si debe enviarse el aviso diario.</p>
+                <p>No existen cuentas ni telemetría. El generador de ecuaciones, la corrección mediante relaciones de Vieta, el cronómetro, la gráfica SVG, las estadísticas y el programador de avisos nativos se ejecutan en el dispositivo. Si activas la sincronización, Cloudflare conserva una copia cifrada del progreso; si activas los recordatorios web, Cloudflare almacena una suscripción push y datos mínimos para decidir si debe enviarse el aviso diario.</p>
               `
             },
             {
@@ -843,7 +843,7 @@
               nav: "Datos",
               title: "Qué datos se guardan y cuáles no",
               html: `
-                <p>Vietaa no vende ni utiliza tus datos de práctica para publicidad o analítica. El historial, las raíces, las estadísticas y los borradores permanecen en el dispositivo. Solo al activar voluntariamente los recordatorios web se envían a Cloudflare la suscripción push cifrada del navegador, la zona horaria, el idioma y un indicador de si ya resolviste una ecuación hoy. No se envían las ecuaciones ni sus raíces. Puedes desactivarlos desde Ajustes; la suscripción se elimina y, si no vuelves a usar la app, caduca tras 90 días.</p>
+                <p>Vietaa no vende ni utiliza tus datos de práctica para publicidad o analítica. Por defecto, el historial, las raíces, las estadísticas y los borradores permanecen en el dispositivo. Si activas la sincronización, el historial y las estadísticas se cifran en el dispositivo con una clave derivada de tu código de 8 caracteres antes de enviarse a Cloudflare Durable Objects. Cloudflare conserva el progreso únicamente como texto cifrado; el código no se envía al servidor. Cualquier persona que conozca el código puede acceder al progreso sincronizado, y perderlo impide recuperar esos datos. El espacio sincronizado se conserva sin caducidad automática. Los recordatorios web, si se activan, envían por separado la suscripción push del navegador, la zona horaria, el idioma y un indicador diario a Cloudflare KV.</p>
                 <div class="split-notes">
                   <div class="split-col">
                     <h3>No recopilados nunca</h3>
@@ -852,11 +852,11 @@
                       <li>Ubicación precisa o aproximada.</li>
                       <li>Contactos, fotos, archivos o micrófono.</li>
                       <li>Identificador publicitario (AAID) o cookies de rastreo.</li>
-                      <li>Historial de ecuaciones, raíces o datos de pago en servidores.</li>
+                      <li>Historial de ecuaciones, raíces o datos de pago en texto legible en servidores.</li>
                     </ul>
                   </div>
                   <div class="split-col">
-                    <h3>Solo en tu dispositivo</h3>
+                    <h3>En tu dispositivo</h3>
                     <ul class="clean-list">
                       <li>Historial de ecuaciones (<em>a, b</em>, raíces, nivel, patrón, intentos, pista, tiempo y fecha).</li>
                       <li>Estadísticas acumuladas y actividad diaria.</li>
@@ -874,7 +874,7 @@
               nav: "Almacenamiento",
               title: "Almacenamiento local",
               html: `
-                <p>El estado de práctica y las preferencias de la aplicación se guardan en <code>localStorage</code> bajo la clave <code>vietaa:state:v2</code> (con migración de lectura única desde <code>vieta_infinite_state_v2</code> si existiera una versión previa). La suscripción de recordatorios web activada se conserva aparte en Cloudflare KV, como se indica abajo.</p>
+                <p>El estado de práctica y las preferencias de la aplicación se guardan en <code>localStorage</code> bajo la clave <code>vietaa:state:v2</code> (con migración de lectura única desde <code>vieta_infinite_state_v2</code> si existiera una versión previa). Si activas la sincronización, también se guarda localmente el código compartido; el progreso cifrado se conserva en Cloudflare Durable Objects de forma persistente. La suscripción de recordatorios web activada se conserva aparte en Cloudflare KV.</p>
                 <table class="ledger">
                   <thead>
                     <tr>
@@ -898,6 +898,11 @@
                       <td>Evento <code>storage</code></td>
                       <td>Sincroniza cambios entre pestañas abiertas del mismo origen web.</td>
                       <td>Solo dispositivo</td>
+                    </tr>
+                    <tr>
+                      <td>Cloudflare Durable Objects (sincronización opcional)</td>
+                      <td>Copia cifrada del historial y las estadísticas. Se sincroniza al conectar los dispositivos y no caduca automáticamente; el código de 8 caracteres no se envía.</td>
+                      <td>Cloudflare (texto cifrado)</td>
                     </tr>
                     <tr>
                       <td>Cloudflare KV (solo web y con consentimiento)</td>
@@ -970,7 +975,7 @@
               nav: "Play Data Safety",
               title: "Seguridad de datos en Google Play",
               html: `
-                <div class="note-rule">La app Android no envía datos de práctica ni suscripciones push al desarrollador o a terceros.</div>
+                <div class="note-rule">La app Android no envía datos de práctica salvo que actives la sincronización cifrada. No se envían suscripciones push.</div>
                 <p>Los recordatorios Android son notificaciones locales y no requieren solicitudes de red. El permiso de notificaciones se solicita únicamente si eliges activarlos.</p>
               `
             },
@@ -980,7 +985,7 @@
               nav: "Borrado y derechos",
               title: "Derechos y eliminación de datos",
               html: `
-                <p>Tu progreso se conserva en el dispositivo hasta que decidas eliminarlo. Si activaste recordatorios web, desactívalos en <strong>Ajustes → Recordatorios</strong> antes de borrar los datos locales para eliminar también la suscripción remota. Conforme al <strong>RGPD</strong> y normativas equivalentes, puedes ejercer acceso, portabilidad (Exportar JSON) y supresión directamente:</p>
+                <p>Tu progreso se conserva en el dispositivo hasta que decidas eliminarlo. Si activaste la sincronización, usa <strong>Estadísticas → Borrar → Confirmar</strong> mientras tienes conexión para borrar el progreso local y publicar el borrado en los dispositivos vinculados. Borrar los datos locales o desinstalar la app por sí solo no elimina la copia cifrada remota. Si activaste recordatorios web, desactívalos en <strong>Ajustes → Recordatorios</strong> antes de borrar los datos locales para eliminar también la suscripción remota. Conforme al <strong>RGPD</strong> y normativas equivalentes, puedes ejercer acceso, portabilidad (Exportar JSON) y supresión directamente:</p>
                 <div class="steps">
                   <div class="step-row">
                     <span class="step-tag">OPCIÓN 1</span>
@@ -1013,7 +1018,7 @@
               nav: "Cambios",
               title: "Actualizaciones de esta política",
               html: `
-                <p>Si futuras versiones incorporan cambios relevantes (por ejemplo, tipografías integradas sin red o sincronización opcional), esta página se actualizará en <a href="${CONFIG.policyUrl}">${CONFIG.policyUrl}</a> indicando la nueva fecha de vigencia.</p>
+                <p>Si futuras versiones incorporan cambios relevantes, esta página se actualizará en <a href="${CONFIG.policyUrl}">${CONFIG.policyUrl}</a> indicando la nueva fecha de vigencia.</p>
               `
             },
             {
@@ -1041,12 +1046,12 @@
           navBack: "Back to app",
           eyebrow: "Legal document · v1.0",
           hdrTitle: "Privacy Policy",
-          hdrSummary: "Vietaa is an interactive trainer for monic quadratic equations (x² + ax + b = 0) distributed on Google Play (Capacitor) and the web. Progress stays on your device; optional web reminders require your consent.",
+          hdrSummary: "Vietaa is an interactive trainer for monic quadratic equations (x² + ax + b = 0) distributed on Google Play (Capacitor) and the web. Progress is stored locally; encrypted sync and web reminders are optional.",
           meta: [
             ["Application", "Vietaa (Android · Web)"],
             ["Last updated", CONFIG.dateEn],
-            ["Data collected", "Minimal data for optional web reminders only"],
-            ["Storage", "Local; remote push subscription only with consent"]
+            ["Data collected", "Optional encrypted sync and web-reminder data"],
+            ["Storage", "Local; encrypted remote copy only when sync is enabled"]
           ],
           tocTitle: "Sections",
           printLbl: "Print / PDF",
@@ -1066,7 +1071,7 @@
               title: "Scope & developer",
               html: `
                 <p>This policy explains how information is handled in the educational app <strong>${CONFIG.developer}</strong>, available on the web (<a href="${CONFIG.siteUrl}" target="_blank" rel="noopener noreferrer">vietaa.pages.dev</a>) and as an Android app packaged with <strong>Capacitor</strong> and published on the <strong>Google Play Store</strong>.</p>
-                <p>There are no accounts or telemetry. Equation generation, Vieta root verification, the timer, the SVG parabola graph, statistics, and native reminder scheduling run on your device. If you enable web reminders, Cloudflare stores a push subscription and minimal information used to decide whether to send the daily reminder.</p>
+                <p>There are no accounts or telemetry. Equation generation, Vieta root verification, the timer, the SVG parabola graph, statistics, and native reminder scheduling run on your device. If you enable sync, Cloudflare retains an encrypted copy of your progress; if you enable web reminders, Cloudflare stores a push subscription and minimal information used to decide whether to send the daily reminder.</p>
               `
             },
             {
@@ -1075,7 +1080,7 @@
               nav: "Data",
               title: "What is (and isn't) stored",
               html: `
-                <p>Vietaa does not sell or use your practice data for advertising or analytics. Practice history, roots, statistics, and drafts stay on your device. Only if you voluntarily enable web reminders, the browser's push subscription and encryption keys, time zone, language, and a flag indicating whether you solved an equation today are sent to Cloudflare. Equation content and roots are not sent. You can disable reminders in Settings to delete the subscription; it expires after 90 days without app activity.</p>
+                <p>Vietaa does not sell or use your practice data for advertising or analytics. By default, practice history, roots, statistics, and drafts stay on your device. If you enable sync, history and statistics are encrypted on your device with a key derived from your 8-character code before being sent to Cloudflare Durable Objects. Cloudflare stores the progress only as ciphertext; the code itself is not sent to the server. Anyone who knows the code can access the synced progress, and losing it means the synced data cannot be recovered. The sync space has no automatic expiry. Web reminders, if enabled, separately send the browser's push subscription, time zone, language, and daily activity flag to Cloudflare KV.</p>
                 <div class="split-notes">
                   <div class="split-col">
                     <h3>Never collected</h3>
@@ -1084,11 +1089,11 @@
                       <li>Precise or approximate location.</li>
                       <li>Contacts, photos, files, or microphone audio.</li>
                       <li>Advertising ID (AAID) or tracking cookies.</li>
-                      <li>Equation history, roots, or payment data on servers.</li>
+                      <li>Readable equation history, roots, or payment data on servers.</li>
                     </ul>
                   </div>
                   <div class="split-col">
-                    <h3>On-device only</h3>
+                    <h3>On your device</h3>
                     <ul class="clean-list">
                       <li>Practice history (<em>a, b</em>, roots, level, pattern, attempts, hint, time, and timestamp).</li>
                       <li>Aggregate statistics and daily activity.</li>
@@ -1106,7 +1111,7 @@
               nav: "Storage",
               title: "Local storage",
               html: `
-                <p>Practice state and app preferences are kept in <code>localStorage</code> under the key <code>vietaa:state:v2</code> (with one-time read migration from <code>vieta_infinite_state_v2</code> if legacy data is present). An enabled web-reminder subscription is stored separately in Cloudflare KV, as described below.</p>
+                <p>Practice state and app preferences are kept in <code>localStorage</code> under the key <code>vietaa:state:v2</code> (with one-time read migration from <code>vieta_infinite_state_v2</code> if legacy data is present). When sync is enabled, the shared code is also stored locally and encrypted progress is retained persistently in Cloudflare Durable Objects. An enabled web-reminder subscription is stored separately in Cloudflare KV.</p>
                 <table class="ledger">
                   <thead>
                     <tr>
@@ -1130,6 +1135,11 @@
                       <td><code>storage</code> event</td>
                       <td>Syncs changes across open tabs of the same web origin.</td>
                       <td>Device only</td>
+                    </tr>
+                    <tr>
+                      <td>Cloudflare Durable Objects (optional sync)</td>
+                      <td>Encrypted copy of history and statistics. Devices sync when they connect; the record does not expire automatically, and the 8-character code is never sent.</td>
+                      <td>Cloudflare (ciphertext)</td>
                     </tr>
                     <tr>
                       <td>Cloudflare KV (web only, with consent)</td>
@@ -1202,7 +1212,7 @@
               nav: "Play Data Safety",
               title: "Google Play Data Safety",
               html: `
-                <div class="note-rule">The Android app does not send practice data or push subscriptions to the developer or third parties.</div>
+                <div class="note-rule">The Android app does not send practice data unless you enable encrypted sync. Push subscriptions are not sent.</div>
                 <p>Android reminders are local notifications and require no network requests. Notification permission is requested only if you choose to enable reminders.</p>
               `
             },
@@ -1212,7 +1222,7 @@
               nav: "Deletion & rights",
               title: "Your rights & data deletion",
               html: `
-                <p>Your progress stays on your device until you remove it. If you enabled web reminders, turn them off in <strong>Settings → Reminders</strong> before clearing local data to delete the remote subscription too. Under the <strong>GDPR</strong> and similar laws, you can exercise access, portability (Export JSON), and erasure directly:</p>
+                <p>Your progress stays on your device until you remove it. If sync is enabled, use <strong>Stats → Clear → Delete</strong> while online to clear local progress and publish the reset to linked devices. Clearing local app data or uninstalling alone does not remove the encrypted remote copy. If you enabled web reminders, turn them off in <strong>Settings → Reminders</strong> before clearing local data to delete the remote subscription too. Under the <strong>GDPR</strong> and similar laws, you can exercise access, portability (Export JSON), and erasure directly:</p>
                 <div class="steps">
                   <div class="step-row">
                     <span class="step-tag">OPTION 1</span>
@@ -1245,7 +1255,7 @@
               nav: "Updates",
               title: "Updates to this policy",
               html: `
-                <p>If future releases introduce material changes (such as bundled offline fonts or optional cloud sync), this page will be updated at <a href="${CONFIG.policyUrl}">${CONFIG.policyUrl}</a> with a revised effective date.</p>
+                <p>If future releases introduce material changes, this page will be updated at <a href="${CONFIG.policyUrl}">${CONFIG.policyUrl}</a> with a revised effective date.</p>
               `
             },
             {

@@ -10,6 +10,14 @@ crons = ["*/5 * * * *"]
 binding = "REMINDERS"
 id = "1849c3c14d9b4fe69a394a043ca9a056"
 
+[[durable_objects.bindings]]
+name = "SYNC_ROOMS"
+class_name = "SyncRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["SyncRoom"]
+
 [vars]
 ALLOWED_ORIGIN = "https://vietaa.pages.dev"
 VAPID_SUBJECT = "mailto:notifications@vietaa.pages.dev"

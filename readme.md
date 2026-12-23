@@ -275,6 +275,8 @@ The Pages project must deploy this repository with `www/` as its static output d
 
 4. In the Cloudflare Pages project, set `REMINDER_WORKER_URL` to the deployed Worker URL (for example, `https://vietaa-reminders.<account>.workers.dev`) and redeploy Pages. If the site uses a different origin, update `ALLOWED_ORIGIN` in `workers/wrangler.toml`.
 
+The same Worker URL serves both reminders and progress sync. Keep the root `functions/` directory available when deploying Pages: `functions/api/sync/[[path]].js` forwards `/api/sync/*` to that Worker. This route is required for the first device to create its sync room as well as for other devices to join it.
+
 Native projects must be synced after installing dependencies so Capacitor adds the Local Notifications plugin:
 
 ```bash
