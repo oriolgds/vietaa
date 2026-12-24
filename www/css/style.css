@@ -2,6 +2,9 @@
        DESIGN TOKENS — LIQUID GLASS & PRECISION INSTRUMENT
        ============================================================ */
     :root {
+      --motion-fast: 140ms;
+      --motion-normal: 220ms;
+      --motion-slow: 340ms;
       --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       --font-math: "STIX Two Text", "Times New Roman", Georgia, serif;
       --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -3305,4 +3308,143 @@
         transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
       }
+    }
+
+    /* Centralized adaptive animation-quality profiles */
+    :root {
+      --motion-fast: 140ms;
+      --motion-normal: 220ms;
+      --motion-slow: 340ms;
+    }
+
+    html[data-motion-quality="enhanced"] {
+      --motion-fast: 140ms;
+      --motion-normal: 220ms;
+      --motion-slow: 340ms;
+    }
+
+    html[data-motion-quality="balanced"] {
+      --motion-fast: 110ms;
+      --motion-normal: 180ms;
+      --motion-slow: 260ms;
+    }
+
+    html[data-motion-quality="performance"] {
+      --motion-fast: 80ms;
+      --motion-normal: 140ms;
+      --motion-slow: 200ms;
+    }
+
+    html[data-motion-quality="balanced"] .stage-card,
+    html[data-motion-quality="balanced"] .keypad-dock,
+    html[data-motion-quality="balanced"] .drawer,
+    html[data-motion-quality="balanced"] .reminder-card,
+    html[data-motion-quality="balanced"] .brand-mark,
+    html[data-motion-quality="balanced"] .streak-pill,
+    html[data-motion-quality="balanced"] .glass-btn {
+      backdrop-filter: blur(10px) saturate(125%);
+      -webkit-backdrop-filter: blur(10px) saturate(125%);
+    }
+
+    html[data-motion-quality="performance"] .stage-card,
+    html[data-motion-quality="performance"] .keypad-dock,
+    html[data-motion-quality="performance"] .drawer,
+    html[data-motion-quality="performance"] .brand-mark,
+    html[data-motion-quality="performance"] .streak-pill,
+    html[data-motion-quality="performance"] .glass-btn,
+    html[data-motion-quality="performance"] .drawer-backdrop,
+    html[data-motion-quality="performance"] .reminder-card {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+
+    html[data-motion-quality="performance"] .stage-card,
+    html[data-motion-quality="performance"] .keypad-dock,
+    html[data-motion-quality="performance"] .drawer,
+    html[data-motion-quality="performance"] .reminder-card {
+      background: var(--glass-bg-strong);
+    }
+
+    html[data-motion-quality="performance"] .stage-card,
+    html[data-motion-quality="performance"] .keypad-dock,
+    html[data-motion-quality="performance"] .drawer,
+    html[data-motion-quality="performance"] .reminder-card,
+    html[data-motion-quality="performance"] .streak-pill,
+    html[data-motion-quality="performance"] .brand-mark,
+    html[data-motion-quality="performance"] .glass-btn {
+      box-shadow: var(--glass-specular), var(--glass-shadow-sm);
+    }
+
+    html[data-motion-quality="balanced"] .ambient-orb,
+    html[data-motion-quality="balanced"] .reminder-card .reminder-aura,
+    html[data-motion-quality="balanced"] .reminder-card .reminder-orbit {
+      animation-duration: 12s;
+    }
+
+    html[data-motion-quality="performance"] .ambient-orb,
+    html[data-motion-quality="performance"] .grain-overlay,
+    html[data-motion-quality="performance"] .reminder-card .reminder-aura,
+    html[data-motion-quality="performance"] .reminder-card .reminder-orbit,
+    html[data-motion-quality="performance"] .reminder-card .reminder-curve {
+      animation: none;
+    }
+
+    html[data-motion-quality="performance"] .streak-pill.hot .streak-flame path:first-of-type,
+    html[data-motion-quality="performance"] .streak-pill.hot .streak-flame path:nth-of-type(2),
+    html[data-motion-quality="performance"] .streak-pill.hot .flame-spark,
+    html[data-motion-quality="performance"] .flame-ember,
+    html[data-motion-quality="performance"] .flame-shockwave {
+      animation: none;
+    }
+
+    html[data-motion-quality="balanced"] .streak-pill.hot .flame-spark,
+    html[data-motion-quality="performance"] .streak-pill.hot .flame-spark {
+      display: none;
+    }
+
+    html[data-motion-quality="balanced"] .streak-pill.hot .streak-flame path:first-of-type,
+    html[data-motion-quality="balanced"] .streak-pill.hot .streak-flame path:nth-of-type(2) {
+      animation-duration: 3.2s;
+    }
+
+    html[data-motion-quality="performance"] .streak-flame.ignite,
+    html[data-motion-quality="performance"] .streak-pill.igniting,
+    html[data-motion-quality="performance"] .animate-draw,
+    html[data-motion-quality="performance"] .graph-dot-enter {
+      animation-duration: 160ms;
+    }
+
+    html[data-motion-quality="performance"] .eq-display.exit,
+    html[data-motion-quality="performance"] .eq-display.enter-prep {
+      transition-duration: var(--motion-fast);
+    }
+
+    html[data-motion-quality="performance"] .drawer {
+      transition:
+        transform var(--motion-normal) cubic-bezier(0.16, 1, 0.3, 1),
+        visibility 0s linear var(--motion-normal);
+    }
+
+    html[data-motion-quality="balanced"] .drawer,
+    html[data-motion-quality="performance"] .drawer {
+      transition-duration: var(--motion-normal);
+    }
+
+    html[data-reduced-motion="true"] *,
+    html[data-reduced-motion="true"] *::before,
+    html[data-reduced-motion="true"] *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+
+    html[data-reduced-motion="true"] .ambient-orb,
+    html[data-reduced-motion="true"] .grain-overlay,
+    html[data-reduced-motion="true"] .flame-spark,
+    html[data-reduced-motion="true"] .flame-ember,
+    html[data-reduced-motion="true"] .flame-shockwave,
+    html[data-reduced-motion="true"] .fx-spark,
+    html[data-reduced-motion="true"] .fx-ring {
+      display: none;
     }
