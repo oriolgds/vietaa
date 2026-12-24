@@ -2872,6 +2872,71 @@
     }
 
     /* ============================================================
+       TOP BAR: JS-DRIVEN LAYOUT CLASSES
+       Applied by applyTopbarLayout() based on measured overflow so
+       dynamic buttons (e.g. update) are accounted for. Priority:
+       1) equation subtitle, 2) streak/history button text,
+       3) Vietaa name. The logo mark is ALWAYS visible.
+       ============================================================ */
+
+    /* Compress right-side buttons to icon-only */
+    .topbar-right.compact-btns .btn-label,
+    .topbar-right.compact-btns .count-badge {
+      display: none;
+    }
+
+    .topbar-right.compact-btns #btn-history {
+      width: 36px;
+      padding: 0;
+      justify-content: center;
+    }
+
+    /* Compress streak pill to icon-only */
+    .streak-pill.compact {
+      width: 36px;
+      gap: 5px;
+      padding: 0;
+      font-size: 0.75rem;
+      justify-content: center;
+    }
+
+    .streak-pill.compact #lbl-streak-prefix,
+    .streak-pill.compact .odometer {
+      display: none;
+    }
+
+    .streak-pill.compact .streak-flame {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* Hide brand parts (logo mark never gets a hide class) */
+    .brand-sub-hidden {
+      display: none;
+    }
+
+    .brand-name-hidden {
+      display: none;
+    }
+
+    /* Compact container spacing */
+    .topbar.compact {
+      padding: 2px 0 8px;
+      gap: 6px;
+    }
+
+    .brand.compact {
+      gap: 6px;
+      min-height: 36px;
+    }
+
+    .brand.compact .brand-mark {
+      width: 30px;
+      height: 30px;
+      font-size: 0.95rem;
+    }
+
+    /* ============================================================
        RESPONSIVE BREAKPOINTS
        ============================================================ */
     @media (max-width: 768px) {
@@ -2903,65 +2968,6 @@
     }
 
     @media (max-width: 540px) {
-      .brand-text {
-        display: none;
-      }
-
-      .brand-sub {
-        display: none;
-      }
-
-      .topbar {
-        padding: 2px 0 8px;
-        gap: 6px;
-      }
-
-      .brand {
-        gap: 6px;
-        min-height: 36px;
-      }
-
-      .brand-mark {
-        width: 30px;
-        height: 30px;
-        font-size: 0.95rem;
-      }
-
-      .glass-btn.label-hide-sm .btn-label {
-        display: none;
-      }
-
-      .glass-btn.label-hide-sm .count-badge {
-        display: none;
-      }
-
-      #btn-history.label-hide-sm {
-        width: 36px;
-        padding: 0;
-        justify-content: center;
-      }
-
-      .streak-pill {
-        width: 36px;
-        gap: 5px;
-        padding: 0;
-        font-size: 0.75rem;
-        justify-content: center;
-      }
-
-      .streak-pill #lbl-streak-prefix {
-        display: none;
-      }
-
-      .streak-pill .odometer {
-        display: none;
-      }
-
-      .streak-flame {
-        width: 14px;
-        height: 14px;
-      }
-
       .stage-main {
         padding-top: 6px;
         gap: 10px;
@@ -2996,12 +3002,6 @@
 
       .metrics-grid {
         grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
-    @media (max-width: 270px) {
-      .brand-mark {
-        display: none;
       }
     }
 

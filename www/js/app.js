@@ -98,11 +98,15 @@ import "./motion-quality.js";
             // Already up to date
             if (el.btnUpdate) el.btnUpdate.style.display = "none";
           }
+          // Recalculate top bar layout since the update button may now
+          // occupy space (dynamic button).
+          requestAnimationFrame(() => applyTopbarLayout());
         } catch (err) {
           // Silent fail — user may be offline; bundled app still works
           console.warn("[vietaa] update check failed:", err);
         } finally {
           updateChecking = false;
+          requestAnimationFrame(() => applyTopbarLayout());
         }
       }
 
@@ -1103,6 +1107,12 @@ import "./motion-quality.js";
         keypadSeg: document.getElementById("keypad-segmented"),
         filterSeg: document.getElementById("filter-segmented"),
         btnUpdate: document.getElementById("btn-update"),
+        topbar: document.querySelector(".topbar"),
+        topbarRight: document.querySelector(".topbar-right"),
+        brand: document.querySelector(".brand"),
+        brandMark: document.querySelector(".brand-mark"),
+        brandName: document.querySelector(".brand-name"),
+        brandSub: document.querySelector(".brand-sub"),
         updateModal: document.getElementById("update-modal"),
         btnCloseUpdate: document.getElementById("btn-close-update"),
         btnUpdateClose: document.getElementById("btn-update-close"),
@@ -1190,6 +1200,60 @@ import "./motion-quality.js";
           el.input2.setAttribute("inputmode", "numeric");
         }
         syncSegmented(el.keypadSeg, state.settings.customKeypad, "kpMode");
+      }
+
+       /* ============================================================
+          TOP BAR: MEASURE-DRIVEN LAYOUT
+          Hides/compresses top bar elements by priority based on the
+          space actually measured, so dynamic buttons (e.g. update)
+          and future additions are handled without fixed breakpoints.
+          Priority:
+            1. equation subtitle — hide first (lowest priority)
+            2. streak & history button text — compress next
+            3. Vietaa name — hide before the logo
+          Logo mark is ALWAYS visible.
+          ============================================================ */
+      function applyTopbarLayout() {
+        if (!el.topbar || !el.topbarRight || !el.brand || !el.brandMark) return;
+
+        // Reset all classes first so they can be reapplied cleanly.
+        el.topbar.classList.remove("compact");
+        el.topbarRight.classList.remove("compact-btns");
+        el.streakPill.classList.remove("compact");
+        el.brand.classList.remove("compact");
+        el.brandName.classList.remove("brand-name-hidden");
+        el.brandSub.classList.remove("brand-sub-hidden");
+
+        const topbarRect = el.topbar.getBoundingClientRect();
+        const availableW = topbarRect.width;
+        if (availableW <= 0) return;
+
+        // Fast path: if nothing overflows, show everything (logo always visible).
+        if (!el.topbar.scrollWidth || el.topbar.scrollWidth <= availableW + 1) {
+          return;
+        }
+
+        // --- Priority 1: hide equation subtitle (lowest priority) ---
+        el.brandSub.classList.add("brand-sub-hidden");
+
+        // If it fits now after hiding subtitle, stop.
+        if (el.topbar.scrollWidth <= availableW + 1) {
+          return;
+        }
+
+        // --- Priority 2: compress streak + history button text ---
+        el.topbar.classList.add("compact");
+        el.brand.classList.add("compact");
+        el.topbarRight.classList.add("compact-btns");
+        el.streakPill.classList.add("compact");
+
+        // If it fits now after compressing buttons, stop.
+        if (el.topbar.scrollWidth <= availableW + 1) {
+          return;
+        }
+
+        // --- Priority 3: hide Vietaa name (keep logo always visible) ---
+        el.brandName.classList.add("brand-name-hidden");
       }
 
       function applyLang() {
@@ -3630,13 +3694,14 @@ import "./motion-quality.js";
         }
       });
 
-      // Resize handler for keypad auto-mode & segmented indicators
+      // Resize handler for keypad auto-mode, segmented indicators & top bar layout
       let resizeTimer = null;
       window.addEventListener("resize", () => {
         if (resizeTimer) clearTimeout(resizeTimer);
         resizeTimer = setTimeout(() => {
           applyKeypadMode();
           updateAllIndicators();
+          applyTopbarLayout();
         }, 120);
       });
 
@@ -3690,6 +3755,9 @@ import "./motion-quality.js";
         }
 
         applyLang();
+
+        // Apply top bar layout once the DOM is painted (fonts may affect widths)
+        requestAnimationFrame(() => applyTopbarLayout());
 
         // Check for a newer web version on vietaa.pages.dev (non-blocking)
         checkForUpdate();
