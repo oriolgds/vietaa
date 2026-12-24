@@ -2903,16 +2903,63 @@
     }
 
     @media (max-width: 540px) {
+      .brand-text {
+        display: none;
+      }
+
       .brand-sub {
         display: none;
       }
 
       .topbar {
         padding: 2px 0 8px;
+        gap: 6px;
+      }
+
+      .brand {
+        gap: 6px;
+        min-height: 36px;
+      }
+
+      .brand-mark {
+        width: 30px;
+        height: 30px;
+        font-size: 0.95rem;
       }
 
       .glass-btn.label-hide-sm .btn-label {
         display: none;
+      }
+
+      .glass-btn.label-hide-sm .count-badge {
+        display: none;
+      }
+
+      #btn-history.label-hide-sm {
+        width: 36px;
+        padding: 0;
+        justify-content: center;
+      }
+
+      .streak-pill {
+        width: 36px;
+        gap: 5px;
+        padding: 0;
+        font-size: 0.75rem;
+        justify-content: center;
+      }
+
+      .streak-pill #lbl-streak-prefix {
+        display: none;
+      }
+
+      .streak-pill .odometer {
+        display: none;
+      }
+
+      .streak-flame {
+        width: 14px;
+        height: 14px;
       }
 
       .stage-main {
@@ -2949,6 +2996,12 @@
 
       .metrics-grid {
         grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 270px) {
+      .brand-mark {
+        display: none;
       }
     }
 
