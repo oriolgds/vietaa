@@ -34,7 +34,7 @@ export function createDefaultState() {
       lang: "es",
       remindersEnabled: false,
       reminderPromptDismissed: false,
-      showChangelogOnStartup: false,
+      showChangelogOnStartup: true,
     },
     active: null,
     eqCounter: 0,
@@ -65,7 +65,7 @@ export function sanitizeState(raw) {
     lang: rs.lang === "en" ? "en" : "es",
     remindersEnabled: typeof rs.remindersEnabled === "boolean" ? rs.remindersEnabled : false,
     reminderPromptDismissed: typeof rs.reminderPromptDismissed === "boolean" ? rs.reminderPromptDismissed : false,
-    showChangelogOnStartup: typeof rs.showChangelogOnStartup === "boolean" ? rs.showChangelogOnStartup : false,
+    showChangelogOnStartup: typeof rs.showChangelogOnStartup === "boolean" ? rs.showChangelogOnStartup : true,
   };
 
   const st = raw.stats && typeof raw.stats === "object" ? raw.stats : {};
