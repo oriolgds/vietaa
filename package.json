@@ -1,5 +1,7 @@
 {
+  "type": "module",
   "scripts": {
+    "test": "vitest run",
     "sync": "cap sync",
     "copy": "cap copy",
     "update": "cap update",
@@ -27,6 +29,7 @@
   },
   "devDependencies": {
     "@capacitor/cli": "^9.2.0",
+    "vitest": "^5.1.2",
     "wrangler": "^4.177.0"
   },
   "allowScripts": {
