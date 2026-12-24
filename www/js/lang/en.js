@@ -23,6 +23,9 @@ window.__I18N_EN = {
   },
   historyBtn: "History",
   settingsAria: "Settings",
+  viewChangelog: "View changelog",
+  showChangelogOnStartup: "Show changelog on startup",
+  showChangelogOnStartupDesc: "Show the changelog when a new version is available",
   github: {
     title: "Help build Vietaa",
     subtitle: "Contributions are welcome",

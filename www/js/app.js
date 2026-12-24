@@ -1063,6 +1063,7 @@ import "./motion-quality.js";
         btnSyncJoin: document.getElementById("btn-sync-join"),
         syncStatusIcon: document.getElementById("sync-status-icon"),
         syncStatusText: document.getElementById("sync-status-text"),
+        btnViewChangelog: document.getElementById("btn-view-changelog"),
         mSolved: document.getElementById("m-solved"),
         mFirst: document.getElementById("m-first"),
         mBest: document.getElementById("m-best"),
@@ -1092,6 +1093,7 @@ import "./motion-quality.js";
         swGraph: document.getElementById("sw-graph"),
         swSound: document.getElementById("sw-sound"),
         swAuto: document.getElementById("sw-auto"),
+        swShowChangelog: document.getElementById("sw-show-changelog"),
         rngDelay: document.getElementById("rng-delay"),
         valDelay: document.getElementById("val-delay"),
         autoDelayRow: document.getElementById("auto-delay-row"),
@@ -1289,6 +1291,15 @@ import "./motion-quality.js";
         document.getElementById("kp-auto").textContent = L.kpAuto;
         document.getElementById("kp-on").textContent = L.kpOn;
         document.getElementById("kp-off").textContent = L.kpOff;
+
+        // Changelog on startup setting
+        document.getElementById("lbl-view-changelog").textContent = L.viewChangelog || "View changelog";
+        document.getElementById("desc-view-changelog").textContent = L.showChangelogOnStartupDesc || "See the full changelog whenever a new version is released";
+        document.getElementById("lbl-show-changelog").textContent = L.showChangelogOnStartup || "Show changelog on startup";
+        document.getElementById("desc-show-changelog").textContent = L.showChangelogOnStartupDesc || "Show the changelog when a new version is available";
+
+        const changelog = L.changelog || {};
+        if (el.changelogTitle) el.changelogTitle.textContent = changelog.title || "What's new";
         const reminders = L.reminders || {};
         document.getElementById("sec-reminders").textContent = reminders.section || "";
         document.getElementById("lbl-reminder-setting").textContent = reminders.label || "";
@@ -1434,6 +1445,42 @@ import "./motion-quality.js";
         el.changelogBody.innerHTML = html;
       }
 
+      async function showChangelogModal() {
+        const changelogData = await loadChangelog();
+        if (!changelogData) return;
+        const L = t().changelog || {};
+        const versions = Array.isArray(changelogData.versions) ? changelogData.versions : [];
+        const sorted = [...versions].sort((a, b) => versionGreater(b.version, a.version) ? 1 : -1);
+
+        const html = sorted.map((ver) => {
+          const localeSuffix = state.settings.lang === "es" ? "Es" : "";
+          const fixes = (ver[`bugFixes${localeSuffix}`] || ver.bugFixes || []).map((f) => `<li>${f}</li>`).join("");
+          const impr = (ver[`improvements${localeSuffix}`] || ver.improvements || []).map((i) => `<li>${i}</li>`).join("");
+          return `
+            <section class="changelog-version" style="margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--glass-border);">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;">
+                <span style="font-weight:600;font-size:0.9rem;color:var(--ink);">v${ver.version}</span>
+                <span style="font-size:0.72rem;color:var(--ink-tertiary);">${ver.date || ""}</span>
+              </div>
+              ${fixes ? `<div style="margin-bottom:8px;"><span style="display:block;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink-tertiary);margin-bottom:4px;">${L.bugFixes || "Bug fixes"}</span><ul style="margin:0;padding-left:16px;color:var(--ink-secondary);font-size:0.85rem;line-height:1.5;">${fixes}</ul></div>` : ""}
+              ${impr ? `<div style="margin-bottom:8px;"><span style="display:block;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink-tertiary);margin-bottom:4px;">${L.improvements || "Improvements"}</span><ul style="margin:0;padding-left:16px;color:var(--ink-secondary);font-size:0.85rem;line-height:1.5;">${impr}</ul></div>` : ""}
+            </section>
+          `;
+        }).join("");
+
+        if (el.changelogBody) el.changelogBody.innerHTML = html || `<p style="color:var(--ink-secondary);font-size:0.88rem;">No hay novedades disponibles.</p>`;
+
+        if (el.changelogModal) {
+          if (el.changelogTitle) el.changelogTitle.textContent = L.title || "What's new";
+          if (el.btnChangelogClose) el.btnChangelogClose.textContent = L.close || "Continue";
+          el.changelogModal.classList.add("open");
+          el.backdrop.classList.add("open");
+          el.body.classList.add("scroll-locked");
+          activeDrawerId = "changelog-modal";
+          pauseAutoAdvance();
+        }
+      }
+
       async function checkChangelog() {
         const [appVersion, changelogData] = await Promise.all([
           loadAppVersion(),
@@ -1444,6 +1491,11 @@ import "./motion-quality.js";
         const lastSeen = localStorage.getItem(CHANGELOG_KEY);
         if (!lastSeen) {
           // First visit — record current version but don't show the changelog
+          localStorage.setItem(CHANGELOG_KEY, appVersion);
+          return;
+        }
+        if (!state.settings.showChangelogOnStartup) {
+          // User opted out of changelog on startup — just record the version
           localStorage.setItem(CHANGELOG_KEY, appVersion);
           return;
         }
@@ -2841,6 +2893,7 @@ import "./motion-quality.js";
         el.swGraph.checked = s.showGraph;
         el.swSound.checked = s.sound;
         el.swAuto.checked = s.autoAdvance;
+        el.swShowChangelog.checked = s.showChangelogOnStartup;
         el.rngDelay.value = String(s.autoAdvanceMs);
         el.valDelay.textContent = `${(s.autoAdvanceMs / 1000).toFixed(1)} s`;
         const pct = ((s.autoAdvanceMs - 800) / (3000 - 800)) * 100;
@@ -3295,6 +3348,11 @@ import "./motion-quality.js";
         saveState();
       });
 
+      el.swShowChangelog.addEventListener("change", () => {
+        state.settings.showChangelogOnStartup = el.swShowChangelog.checked;
+        saveState();
+      });
+
       // Range Slider
       el.rngDelay.addEventListener("input", () => {
         const val = Number(el.rngDelay.value);
@@ -3426,6 +3484,12 @@ import "./motion-quality.js";
         syncSettingsControls();
         openDrawer(el.settingsDrawer, el.btnSettings);
       });
+      if (el.btnViewChangelog) {
+        el.btnViewChangelog.addEventListener("click", () => {
+          closeAllDrawers();
+          showChangelogModal();
+        });
+      }
       el.btnGithub.addEventListener("click", () => {
         openDrawer(el.githubDrawer, el.btnGithub);
       });

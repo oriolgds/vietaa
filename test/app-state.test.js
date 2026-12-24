@@ -49,4 +49,24 @@ describe("application state", () => {
       draftR2: "3",
     });
   });
+
+  it("defaults showChangelogOnStartup to false", () => {
+    const state = createDefaultState();
+    expect(state.settings.showChangelogOnStartup).toBe(false);
+  });
+
+  it("sanitizes showChangelogOnStartup to false when missing", () => {
+    const state = sanitizeState({ settings: {} });
+    expect(state.settings.showChangelogOnStartup).toBe(false);
+  });
+
+  it("sanitizes non-boolean showChangelogOnStartup to false", () => {
+    const state = sanitizeState({ settings: { showChangelogOnStartup: "yes" } });
+    expect(state.settings.showChangelogOnStartup).toBe(false);
+  });
+
+  it("preserves boolean showChangelogOnStartup values", () => {
+    const state = sanitizeState({ settings: { showChangelogOnStartup: true } });
+    expect(state.settings.showChangelogOnStartup).toBe(true);
+  });
 });
