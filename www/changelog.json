@@ -1,6 +1,23 @@
 {
   "versions": [
     {
+      "version": "3.1",
+      "date": "2026-12-24",
+      "bugFixes": [],
+      "improvements": [
+        "Animations now adapt to your device: Vietaa picks a motion quality profile (enhanced, balanced, or performance) based on your hardware and observed frame rate, so effects stay smooth on any phone or tablet.",
+        "Reduced motion preference is respected: with \"prefers-reduced-motion\" enabled, Vietaa uses the performance profile and turns off nonessential particle and ambient effects.",
+        "Particle counts and animation durations scale with the selected quality profile, keeping success bursts, flame effects, and equation transitions lightweight on lower-end devices.",
+        "The app continuously observes frame timing and automatically steps down quality during sustained frame drops, then recovers after a streak of healthy frames."
+      ],
+      "improvementsEs": [
+        "Las animaciones se adaptan a tu dispositivo: Vietaa elige un perfil de calidad de movimiento (mejorado, equilibrado o rendimiento) según tu hardware y la tasa de fotogramas observada, para que los efectos se mantengan fluidos en cualquier teléfono o tablet.",
+        "Se respeta la preferencia de movimiento reducido: con \"prefers-reduced-motion\" activado, Vietaa usa el perfil de rendimiento y desactiva los efectos de partícula y ambiente no esenciales.",
+        "La cantidad de partículas y las duraciones de animación se ajustan al perfil de calidad seleccionado, manteniendo ligeras las explosiones de éxito, los efectos de llama y las transiciones de ecuación en dispositivos de gama baja.",
+        "La aplicación observa continuamente el tiempo de fotograma y reduce la calidad automáticamente durante caídas sostenidas de fotogramas, para recuperarse tras una racha de fotogramas saludables."
+      ]
+    },
+    {
       "version": "3.0",
       "date": "2026-12-23",
       "bugFixes": [

@@ -1,4 +1,5 @@
 import { clamp, normalizeZero, parseStrictInt, factorPairs, fmtNum, formatEquationPlain } from "./math-utils.js";
+import "./motion-quality.js";
 
 (async () => {
       "use strict";
@@ -2076,6 +2077,9 @@ import { clamp, normalizeZero, parseStrictInt, factorPairs, fmtNum, formatEquati
          PARABOLA VISUALIZER (SVG)
          ============================================================ */
       function renderParabola(showTrue, isCorrect) {
+        if (showTrue && window.VietaaMotion) {
+          window.VietaaMotion.beginPerformanceSample("parabola");
+        }
         el.parabolaCollapse.classList.toggle("open", Boolean(state.settings.showGraph));
         if (!state.settings.showGraph || !current) return;
 
@@ -2123,7 +2127,8 @@ import { clamp, normalizeZero, parseStrictInt, factorPairs, fmtNum, formatEquati
         const toX = (x) => padX + ((x - xMin) / xRange) * (W - padX * 2);
         const toY = (y) => (H - padY) - ((y - yMin) / yRange) * (H - padY * 2);
 
-        const samples = 84;
+        const profile = window.VietaaMotion ? window.VietaaMotion.getProfile() : "balanced";
+        const samples = profile === "enhanced" ? 84 : profile === "balanced" ? 64 : 42;
         let pathD = "";
         let totalLen = 0;
         let prevPt = null;
@@ -2186,6 +2191,7 @@ import { clamp, normalizeZero, parseStrictInt, factorPairs, fmtNum, formatEquati
          REFINED GEOMETRIC PARTICLE BURST
          ============================================================ */
       function triggerSuccessFX() {
+        if (window.VietaaMotion) window.VietaaMotion.beginPerformanceSample("success");
         el.stageCard.classList.remove("sweep-play");
         void el.stageCard.offsetWidth;
         el.stageCard.classList.add("sweep-play");
@@ -2195,12 +2201,17 @@ import { clamp, normalizeZero, parseStrictInt, factorPairs, fmtNum, formatEquati
         el.fxRing.classList.add("pulse");
 
         const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if (reduce) return;
+        if (reduce) {
+          if (window.VietaaMotion) window.VietaaMotion.endPerformanceSample("success");
+          return;
+        }
 
         // Clean up old sparks
         el.fxLayer.querySelectorAll(".fx-spark").forEach((n) => n.remove());
 
-        const count = 14;
+        const count = window.VietaaMotion
+          ? window.VietaaMotion.getParticleBudget("success")
+          : 14;
         for (let i = 0; i < count; i++) {
           const spark = document.createElement("span");
           spark.className = i % 3 === 0 ? "fx-spark alt" : "fx-spark";
@@ -2385,6 +2396,9 @@ import { clamp, normalizeZero, parseStrictInt, factorPairs, fmtNum, formatEquati
         };
 
         if (animateSwap) {
+          if (window.VietaaMotion) window.VietaaMotion.beginPerformanceSample("equation");
+          const profile = window.VietaaMotion ? window.VietaaMotion.getProfile() : "balanced";
+          const exitDuration = profile === "performance" ? 90 : profile === "balanced" ? 120 : 150;
           el.eqDisplay.classList.remove("enter-prep");
           el.eqDisplay.classList.add("exit");
           swapTimerId = setTimeout(() => {
@@ -2396,7 +2410,7 @@ import { clamp, normalizeZero, parseStrictInt, factorPairs, fmtNum, formatEquati
             const reveal = () => el.eqDisplay.classList.remove("enter-prep");
             requestAnimationFrame(() => requestAnimationFrame(reveal));
             setTimeout(reveal, 60);
-          }, 150);
+          }, exitDuration);
         } else {
           el.eqDisplay.classList.remove("exit", "enter-prep");
           applyContent();
@@ -2412,6 +2426,7 @@ import { clamp, normalizeZero, parseStrictInt, factorPairs, fmtNum, formatEquati
         if (!el.streakFlame || !el.streakPill) return;
         const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         if (reduce) return;
+        if (window.VietaaMotion) window.VietaaMotion.beginPerformanceSample("flame");
 
         // Flame animation
         el.streakFlame.classList.remove("ignite");
@@ -2429,7 +2444,10 @@ import { clamp, normalizeZero, parseStrictInt, factorPairs, fmtNum, formatEquati
         const centerY = flameRect.top + flameRect.height / 2;
 
         // Create shockwave rings
-        for (let i = 0; i < 2; i++) {
+        const ringCount = window.VietaaMotion
+          ? window.VietaaMotion.getParticleBudget("flameRing")
+          : 2;
+        for (let i = 0; i < ringCount; i++) {
           const ring = document.createElement("div");
           ring.className = "flame-shockwave";
           const size = 20 + i * 10;
@@ -2446,7 +2464,9 @@ import { clamp, normalizeZero, parseStrictInt, factorPairs, fmtNum, formatEquati
         }
 
         // Create ember particles
-        const emberCount = 12;
+        const emberCount = window.VietaaMotion
+          ? window.VietaaMotion.getParticleBudget("flameEmber")
+          : 12;
         for (let i = 0; i < emberCount; i++) {
           const ember = document.createElement("div");
           ember.className = "flame-ember";

@@ -7,7 +7,7 @@ import {
   fmtNum,
   formatEquationPlain,
   MINUS,
-} from "./math-utils.js";
+} from "../www/js/math-utils.js";
 
 describe("clamp", () => {
   it("clamps values within [min, max]", () => {
