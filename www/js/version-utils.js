@@ -17,6 +17,12 @@ export function versionGreater(a, b) {
   return false;
 }
 
+export function sameMajorVersion(a, b) {
+  const left = parseVersion(a);
+  const right = parseVersion(b);
+  return (left[0] || 0) === (right[0] || 0);
+}
+
 export function getNewVersions(sinceVersion, versions) {
   if (!Array.isArray(versions)) return [];
   return versions.filter((entry) => (

@@ -4,7 +4,7 @@ import { createDefaultState, sanitizeState } from "./app-state.js";
 import { generateReminderCurvePath } from "./graph-utils.js";
 import { createSynthTonePlayer } from "./audio-utils.js";
 import { positionIndicator, syncSegmented } from "./ui-controls.js";
-import { parseVersion, versionGreater, getNewVersions } from "./version-utils.js";
+import { parseVersion, versionGreater, getNewVersions, sameMajorVersion } from "./version-utils.js";
 import { canonicalSnapshot, storageStateFingerprint, longestRecordedStreak, mergeSyncSnapshots } from "./sync-utils.js";
 import "./motion-quality.js";
 
@@ -33,6 +33,7 @@ import "./motion-quality.js";
       const UPDATE_STORAGE_KEY = "vietaa:update:cachedVersion";
       const UPDATE_HTML_KEY = "vietaa:update:cachedHtml";
       const UPDATE_MANIFEST_URL = "https://vietaa.pages.dev/version.json";
+      let localAppVersion = "";
       const APP_SHARE_URL = document.querySelector('link[rel="canonical"]')?.href || window.location.href;
 
       const I18N = {
@@ -88,14 +89,14 @@ import "./motion-quality.js";
 
           const cachedVersion = localStorage.getItem(UPDATE_STORAGE_KEY);
 
-          if (remoteVersion && remoteVersion !== cachedVersion) {
-            // New version available — show the green update button
+          if (remoteVersion && remoteVersion !== cachedVersion && sameMajorVersion(localAppVersion, remoteVersion)) {
+            // New version available within the same major — show the green update button
             if (el.btnUpdate) {
               el.btnUpdate.style.display = "flex";
               el.btnUpdate.classList.add("show-dot");
             }
           } else {
-            // Already up to date
+            // Already up to date or major version changed — do not offer update
             if (el.btnUpdate) el.btnUpdate.style.display = "none";
           }
           // Recalculate top bar layout since the update button may now
@@ -3718,12 +3719,17 @@ import "./motion-quality.js";
         }
       }
 
-      function init() {
+      async function init() {
         requestPersistentStorage();
         updateSyncControls();
         applyTheme();
         applyKeypadMode();
         syncSettingsControls();
+
+        // Load the local app version so the update check can compare major versions
+        const loadedVersion = await loadAppVersion();
+        if (loadedVersion) localAppVersion = loadedVersion;
+
         const dayStreak = calculateDayStreak();
         state.stats.streak = dayStreak;
         lastRenderedStreak = dayStreak;
@@ -3780,7 +3786,7 @@ import "./motion-quality.js";
 
       suppressLivePublish = true;
       try {
-        init();
+        await init();
       } finally {
         suppressLivePublish = false;
       }
