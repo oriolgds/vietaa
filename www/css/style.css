@@ -3413,9 +3413,13 @@
 
     html[data-motion-quality="performance"] .stage-card,
     html[data-motion-quality="performance"] .keypad-dock,
-    html[data-motion-quality="performance"] .drawer,
     html[data-motion-quality="performance"] .reminder-card {
       background: var(--glass-bg-strong);
+    }
+
+    html[data-motion-quality="performance"] .drawer {
+      background: var(--bg-elevated);
+      opacity: 1;
     }
 
     html[data-motion-quality="performance"] .stage-card,
