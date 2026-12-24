@@ -1,4 +1,11 @@
-import { clamp, normalizeZero, parseStrictInt, factorPairs, fmtNum, formatEquationPlain } from "./math-utils.js";
+import { clamp, normalizeZero, parseStrictInt, factorPairs, fmtNum, formatEquationPlain, formatEquationHTML, formatFactorizedHTML, formatDurationShort } from "./math-utils.js";
+import { generateEquation as generateEquationPure } from "./equation-generator.js";
+import { createDefaultState, sanitizeState } from "./app-state.js";
+import { generateReminderCurvePath } from "./graph-utils.js";
+import { createSynthTonePlayer } from "./audio-utils.js";
+import { positionIndicator, syncSegmented } from "./ui-controls.js";
+import { parseVersion, versionGreater, getNewVersions } from "./version-utils.js";
+import { canonicalSnapshot, storageStateFingerprint, longestRecordedStreak, mergeSyncSnapshots } from "./sync-utils.js";
 import "./motion-quality.js";
 
 (async () => {
@@ -22,73 +29,16 @@ import "./motion-quality.js";
       const SYNC_KDF_ITERATIONS = 600000;
       const REMINDER_SUBSCRIPTION_KEY = "vietaa:reminders:subscriptionId";
       const REMINDER_API_BASE = "/api/reminders";
-      const MINUS = "\u2212";
-
       /* --- Update system constants --- */
       const UPDATE_STORAGE_KEY = "vietaa:update:cachedVersion";
       const UPDATE_HTML_KEY = "vietaa:update:cachedHtml";
       const UPDATE_MANIFEST_URL = "https://vietaa.pages.dev/version.json";
       const APP_SHARE_URL = document.querySelector('link[rel="canonical"]')?.href || window.location.href;
 
-      const LEVEL_LIMITS = {
-        easy: 9,
-        medium: 15,
-        hard: 24,
-        extreme: 36
-      };
-
-      const LEVEL_PRODUCT_LIMITS = {
-        easy: 81,
-        medium: 100
-      };
-
       const I18N = {
         es: window.__I18N_ES || {},
         en: window.__I18N_EN || {}
       };
-
-      /* ============================================================
-         DEFAULT STATE & PERSISTENCE
-         ============================================================ */
-      function createDefaultState() {
-        return {
-          version: 2,
-          history: [],
-          stats: {
-            solved: 0,
-            attempts: 0,
-            firstTry: 0,
-            streak: 0,
-            bestStreak: 0,
-            totalTimeMs: 0,
-            perLevel: {
-              easy: { solved: 0, timeMs: 0 },
-              medium: { solved: 0, timeMs: 0 },
-              hard: { solved: 0, timeMs: 0 },
-              extreme: { solved: 0, timeMs: 0 }
-            },
-            dailyActivity: {}
-          },
-          settings: {
-            level: "medium",
-            includeZero: true,
-            includeDouble: true,
-            includeDiffSquares: true,
-            showTimer: false,
-            autoAdvance: false,
-            autoAdvanceMs: 1200,
-            showGraph: true,
-            sound: false,
-            customKeypad: "auto",
-            theme: "system",
-            lang: "es",
-            remindersEnabled: false,
-            reminderPromptDismissed: false
-          },
-          active: null,
-          eqCounter: 0
-        };
-      }
 
       /* ============================================================
          UPDATE SYSTEM — check / download / apply remote updates
@@ -219,85 +169,6 @@ import "./motion-quality.js";
           }
         }
         return streak;
-      }
-
-      function sanitizeState(raw) {
-        const def = createDefaultState();
-        if (!raw || typeof raw !== "object") return def;
-
-        const rs = raw.settings && typeof raw.settings === "object" ? raw.settings : {};
-        const validLevels = ["easy", "medium", "hard", "extreme"];
-        const validThemes = ["system", "dark", "light"];
-        const validKp = ["auto", "on", "off"];
-
-        const settings = {
-          level: validLevels.includes(rs.level) ? rs.level : def.settings.level,
-          includeZero: typeof rs.includeZero === "boolean" ? rs.includeZero : def.settings.includeZero,
-          includeDouble: typeof rs.includeDouble === "boolean" ? rs.includeDouble : def.settings.includeDouble,
-          includeDiffSquares: typeof rs.includeDiffSquares === "boolean" ? rs.includeDiffSquares : def.settings.includeDiffSquares,
-          showTimer: typeof rs.showTimer === "boolean" ? rs.showTimer : def.settings.showTimer,
-          autoAdvance: typeof rs.autoAdvance === "boolean" ? rs.autoAdvance : def.settings.autoAdvance,
-          autoAdvanceMs: clamp(rs.autoAdvanceMs, 800, 3000, def.settings.autoAdvanceMs),
-          showGraph: typeof rs.showGraph === "boolean" ? rs.showGraph : def.settings.showGraph,
-          sound: typeof rs.sound === "boolean" ? rs.sound : def.settings.sound,
-          customKeypad: validKp.includes(rs.customKeypad) ? rs.customKeypad : def.settings.customKeypad,
-          theme: validThemes.includes(rs.theme) ? rs.theme : def.settings.theme,
-          lang: rs.lang === "en" ? "en" : "es",
-          remindersEnabled: typeof rs.remindersEnabled === "boolean" ? rs.remindersEnabled : false,
-          reminderPromptDismissed: typeof rs.reminderPromptDismissed === "boolean" ? rs.reminderPromptDismissed : false
-        };
-
-        const st = raw.stats && typeof raw.stats === "object" ? raw.stats : {};
-        const pl = st.perLevel && typeof st.perLevel === "object" ? st.perLevel : {};
-        const daily = st.dailyActivity && typeof st.dailyActivity === "object" ? { ...st.dailyActivity } : {};
-
-        const stats = {
-          solved: Math.max(0, Math.floor(Number(st.solved) || 0)),
-          attempts: Math.max(0, Math.floor(Number(st.attempts) || 0)),
-          firstTry: Math.max(0, Math.floor(Number(st.firstTry) || 0)),
-          streak: Math.max(0, Math.floor(Number(st.streak) || 0)),
-          bestStreak: Math.max(0, Math.floor(Number(st.bestStreak) || 0)),
-          totalTimeMs: Math.max(0, Number(st.totalTimeMs) || 0),
-          perLevel: {
-            easy: { solved: Math.max(0, Math.floor(Number(pl.easy?.solved) || 0)), timeMs: Math.max(0, Number(pl.easy?.timeMs) || 0) },
-            medium: { solved: Math.max(0, Math.floor(Number(pl.medium?.solved) || 0)), timeMs: Math.max(0, Number(pl.medium?.timeMs) || 0) },
-            hard: { solved: Math.max(0, Math.floor(Number(pl.hard?.solved) || 0)), timeMs: Math.max(0, Number(pl.hard?.timeMs) || 0) },
-            extreme: { solved: Math.max(0, Math.floor(Number(pl.extreme?.solved) || 0)), timeMs: Math.max(0, Number(pl.extreme?.timeMs) || 0) }
-          },
-          dailyActivity: daily
-        };
-
-        const history = Array.isArray(raw.history)
-          ? raw.history.filter((h) => h && typeof h.a === "number" && typeof h.b === "number" && typeof h.r1 === "number" && typeof h.r2 === "number")
-          : [];
-
-        let active = null;
-        if (raw.active && typeof raw.active === "object") {
-          const ac = raw.active;
-          if (Number.isInteger(ac.a) && Number.isInteger(ac.b) && Number.isInteger(ac.r1) && Number.isInteger(ac.r2)) {
-            active = {
-              a: ac.a,
-              b: ac.b,
-              r1: ac.r1,
-              r2: ac.r2,
-              level: validLevels.includes(ac.level) ? ac.level : settings.level,
-              attempts: Math.max(0, Math.floor(Number(ac.attempts) || 0)),
-              hintStep: clamp(ac.hintStep, 0, 3, 0),
-              elapsedMs: Math.max(0, Number(ac.elapsedMs) || 0),
-              draftR1: typeof ac.draftR1 === "string" ? ac.draftR1.slice(0, 6) : "",
-              draftR2: typeof ac.draftR2 === "string" ? ac.draftR2.slice(0, 6) : ""
-            };
-          }
-        }
-
-        return {
-          version: 2,
-          history,
-          stats,
-          settings,
-          active,
-          eqCounter: Math.max(0, Math.floor(Number(raw.eqCounter) || history.length + (active ? 1 : 0)))
-        };
       }
 
       function loadState() {
@@ -514,120 +385,6 @@ import "./motion-quality.js";
           epoch: syncMeta.epoch,
           updatedAt: syncMeta.updatedAt
         };
-      }
-
-      function canonicalSnapshot(snapshot) {
-        const canonical = {
-          state: sanitizeState(snapshot.state),
-          epoch: Math.max(0, Number(snapshot.epoch) || 0),
-          updatedAt: Math.max(0, Number(snapshot.updatedAt) || 0)
-        };
-        canonical.state.active = null;
-        canonical.state.history.sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
-        canonical.state.stats.dailyActivity = Object.fromEntries(
-          Object.entries(canonical.state.stats.dailyActivity).sort(([a], [b]) => a.localeCompare(b))
-        );
-        return canonical;
-      }
-
-      function storageStateFingerprint(value) {
-        const canonical = sanitizeState(value);
-        canonical.active = null;
-        canonical.history.sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
-        canonical.stats.dailyActivity = Object.fromEntries(
-          Object.entries(canonical.stats.dailyActivity).sort(([a], [b]) => a.localeCompare(b))
-        );
-        return JSON.stringify(canonical);
-      }
-
-      function longestRecordedStreak(dailyActivity) {
-        const days = Object.keys(dailyActivity).filter((day) => dailyActivity[day] > 0).sort();
-        let longest = 0;
-        let currentLength = 0;
-        let previous = null;
-        for (const day of days) {
-          const date = new Date(`${day}T12:00:00Z`);
-          const previousDate = previous ? new Date(`${previous}T12:00:00Z`) : null;
-          if (previousDate && date - previousDate === 86400000) currentLength++;
-          else currentLength = 1;
-          longest = Math.max(longest, currentLength);
-          previous = day;
-        }
-        return longest;
-      }
-
-      function mergeSyncSnapshots(localSnapshot, remoteSnapshot, includeLocalOnEpochChange = false) {
-        const local = canonicalSnapshot(localSnapshot);
-        if (!remoteSnapshot) return local;
-        const remote = canonicalSnapshot(remoteSnapshot);
-        if (!includeLocalOnEpochChange && local.epoch !== remote.epoch) {
-          return local.epoch > remote.epoch ? local : remote;
-        }
-
-        const historyById = new Map();
-        for (const entry of [...local.state.history, ...remote.state.history]) {
-          const id = typeof entry.id === "string"
-            ? entry.id
-            : JSON.stringify([entry.a, entry.b, entry.ts, entry.status]);
-          if (!historyById.has(id)) historyById.set(id, entry);
-        }
-        const history = [...historyById.values()].sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
-        const solvedEntries = history.filter((entry) => entry.status === "correct" || entry.status === "hinted");
-        const summedAttempts = history.reduce((sum, entry) => sum + Math.max(0, Number(entry.attempts) || 0), 0);
-        const summedTime = history.reduce((sum, entry) => sum + Math.max(0, Number(entry.timeMs) || 0), 0);
-        const dailyActivity = { ...local.state.stats.dailyActivity };
-        for (const [day, count] of Object.entries(remote.state.stats.dailyActivity)) {
-          dailyActivity[day] = Math.max(Number(dailyActivity[day]) || 0, Number(count) || 0);
-        }
-
-        const perLevel = {};
-        for (const level of ["easy", "medium", "hard", "extreme"]) {
-          const entries = solvedEntries.filter((entry) => entry.level === level);
-          perLevel[level] = {
-            solved: Math.max(
-              entries.length,
-              local.state.stats.perLevel[level].solved,
-              remote.state.stats.perLevel[level].solved
-            ),
-            timeMs: Math.max(
-              entries.reduce((sum, entry) => sum + (Number(entry.timeMs) || 0), 0),
-              local.state.stats.perLevel[level].timeMs,
-              remote.state.stats.perLevel[level].timeMs
-            )
-          };
-        }
-
-        const stats = {
-          solved: Math.max(solvedEntries.length, local.state.stats.solved, remote.state.stats.solved),
-          attempts: Math.max(summedAttempts, local.state.stats.attempts, remote.state.stats.attempts),
-          firstTry: Math.max(
-            solvedEntries.filter((entry) => Number(entry.attempts) === 1).length,
-            local.state.stats.firstTry,
-            remote.state.stats.firstTry
-          ),
-          streak: 0,
-          bestStreak: Math.max(
-            longestRecordedStreak(dailyActivity),
-            local.state.stats.bestStreak,
-            remote.state.stats.bestStreak
-          ),
-          totalTimeMs: Math.max(summedTime, local.state.stats.totalTimeMs, remote.state.stats.totalTimeMs),
-          perLevel,
-          dailyActivity
-        };
-        const mergedState = sanitizeState({
-          ...local.state,
-          history,
-          stats,
-          settings: local.state.settings,
-          active: local.state.active,
-          eqCounter: Math.max(local.state.eqCounter, remote.state.eqCounter)
-        });
-        return canonicalSnapshot({
-          state: mergedState,
-          epoch: Math.max(local.epoch, remote.epoch),
-          updatedAt: Math.max(local.updatedAt, remote.updatedAt)
-        });
       }
 
       let syncMeta = loadSyncMeta();
@@ -1369,128 +1126,15 @@ import "./motion-quality.js";
       /* ============================================================
          MATH FORMATTING & VALIDATION
          ============================================================ */
-      function formatEquationHTML(a, b, hlA = false, hlB = false) {
-        const aClass = hlA ? "eq-coeff hl-a" : "eq-coeff";
-        const bClass = hlB ? "eq-coeff hl-b" : "eq-coeff";
-        let html = `<span class="eq-var">x</span><span class="eq-sup">2</span>`;
-
-        if (a !== 0) {
-          const op = a > 0 ? "+" : MINUS;
-          const absA = Math.abs(a);
-          const coeff = absA === 1 ? "" : String(absA);
-          html += `<span class="eq-op">${op}</span><span class="${aClass}">${coeff}<span class="eq-var">x</span></span>`;
-        }
-
-        if (b !== 0) {
-          const op = b > 0 ? "+" : MINUS;
-          html += `<span class="eq-op">${op}</span><span class="${bClass}">${Math.abs(b)}</span>`;
-        }
-
-        html += `<span class="eq-op">=</span><span>0</span>`;
-        return html;
-      }
-
-      function formatFactorizedHTML(r1, r2) {
-        const formatFactor = (r) => {
-          if (r === 0) return `<i>x</i>`;
-          if (r > 0) return `(<i>x</i> ${MINUS} ${r})`;
-          return `(<i>x</i> + ${Math.abs(r)})`;
-        };
-        if (r1 === 0 && r2 === 0) return `<i>x</i><sup>2</sup> = 0`;
-        if (r1 === r2) return `${formatFactor(r1)}<sup>2</sup> = 0`;
-        const [lo, hi] = r1 <= r2 ? [r1, r2] : [r2, r1];
-        if (lo === 0) return `<i>x</i>${formatFactor(hi)} = 0`;
-        if (hi === 0) return `<i>x</i>${formatFactor(lo)} = 0`;
-        return `${formatFactor(lo)}${formatFactor(hi)} = 0`;
-      }
-
       /* ============================================================
          INFINITE EQUATION GENERATOR
          ============================================================ */
-      function randInt(min, max) {
-        return Math.floor(Math.random() * (max - min + 1)) + min;
-      }
-
-      function pickCompositeBiased(maxAbs) {
-        // Favor integers with multiple small factors for Hard / Extreme levels
-        for (let i = 0; i < 6; i++) {
-          const v = randInt(2, maxAbs);
-          if (v % 2 === 0 || v % 3 === 0 || v % 5 === 0 || Math.random() < 0.35) {
-            return Math.random() < 0.5 ? -v : v;
-          }
-        }
-        const v = randInt(1, maxAbs);
-        return Math.random() < 0.5 ? -v : v;
-      }
-
       function generateEquation() {
-        const level = state.settings.level;
-        const maxAbs = LEVEL_LIMITS[level] || 15;
-        const maxProduct = LEVEL_PRODUCT_LIMITS[level];
-        const allowZero = state.settings.includeZero;
-        const allowDouble = state.settings.includeDouble;
-        const allowDiff = state.settings.includeDiffSquares;
-
-        for (let attempt = 0; attempt < 90; attempt++) {
-          let r1, r2;
-          const roll = Math.random();
-
-          if (allowZero && roll < 0.1) {
-            r1 = 0;
-            r2 = randInt(1, maxAbs) * (Math.random() < 0.5 ? -1 : 1);
-          } else if (allowDouble && roll < 0.18) {
-            const r = randInt(1, Math.min(maxAbs, 20)) * (Math.random() < 0.5 ? -1 : 1);
-            r1 = r;
-            r2 = r;
-          } else if (allowDiff && roll < 0.26) {
-            const k = randInt(2, Math.min(maxAbs, 20));
-            r1 = -k;
-            r2 = k;
-          } else if (level === "hard" || level === "extreme") {
-            r1 = pickCompositeBiased(maxAbs);
-            r2 = pickCompositeBiased(maxAbs);
-          } else {
-            r1 = randInt(1, maxAbs) * (Math.random() < 0.5 ? -1 : 1);
-            r2 = randInt(1, maxAbs) * (Math.random() < 0.5 ? -1 : 1);
-          }
-
-          if (!allowZero && (r1 === 0 || r2 === 0)) continue;
-          if (!allowDouble && r1 === r2) continue;
-          if (!allowDiff && r1 === -r2 && r1 !== 0) continue;
-          if (maxProduct !== undefined && Math.abs(r1 * r2) > maxProduct) continue;
-
-          if (r1 > r2) [r1, r2] = [r2, r1];
-          const pairKey = `${r1},${r2}`;
-          if (recentPairs.includes(pairKey)) continue;
-
-          recentPairs.push(pairKey);
-          if (recentPairs.length > 20) recentPairs.shift();
-
-          return {
-            r1: normalizeZero(r1),
-            r2: normalizeZero(r2),
-            a: normalizeZero(-(r1 + r2)),
-            b: normalizeZero(r1 * r2),
-            level,
-            attempts: 0,
-            hintStep: 0
-          };
-        }
-
-        // Guaranteed fallback
-        const r1 = randInt(1, Math.min(maxAbs, 9));
-        let r2 = randInt(1, Math.min(maxAbs, 9));
-        if (!allowDouble && r1 === r2) r2 = r1 === 1 ? 2 : r1 - 1;
-        const [lo, hi] = r1 <= r2 ? [r1, r2] : [r2, r1];
-        return {
-          r1: lo,
-          r2: hi,
-          a: -(lo + hi),
-          b: lo * hi,
-          level,
-          attempts: 0,
-          hintStep: 0
-        };
+        const equation = generateEquationPure(state.settings, recentPairs);
+        const pairKey = `${equation.r1},${equation.r2}`;
+        recentPairs.push(pairKey);
+        if (recentPairs.length > 20) recentPairs.shift();
+        return equation;
       }
 
       /* ============================================================
@@ -1761,28 +1405,6 @@ import "./motion-quality.js";
         }
       }
 
-      function parseVersion(v) {
-        return String(v || "0").split(".").map(Number);
-      }
-
-      function versionGreater(a, b) {
-        const pa = parseVersion(a);
-        const pb = parseVersion(b);
-        const len = Math.max(pa.length, pb.length);
-        for (let i = 0; i < len; i++) {
-          const x = pa[i] || 0;
-          const y = pb[i] || 0;
-          if (x > y) return true;
-          if (x < y) return false;
-        }
-        return false;
-      }
-
-      function getNewVersions(sinceVersion, versions) {
-        if (!versions || !versions.length) return [];
-        return versions.filter((v) => versionGreater(v.version, sinceVersion));
-      }
-
       function renderChangelog(newVersions) {
         const L = t().changelog || {};
         if (!el.changelogBody) return;
@@ -1857,29 +1479,6 @@ import "./motion-quality.js";
       /* ============================================================
          ANIMATED SLIDING-PILL SEGMENTED CONTROLS
          ============================================================ */
-      function positionIndicator(segEl) {
-        if (!segEl) return;
-        const indicator = segEl.querySelector(".seg-indicator");
-        const activeBtn = segEl.querySelector(".seg-btn.active");
-        if (!indicator || !activeBtn) return;
-        const width = activeBtn.offsetWidth;
-        const left = activeBtn.offsetLeft;
-        if (width === 0) return;
-        indicator.style.width = `${width}px`;
-        indicator.style.transform = `translate3d(${left}px, 0, 0)`;
-        indicator.style.opacity = "1";
-      }
-
-      function syncSegmented(segEl, value, dataKey) {
-        if (!segEl) return;
-        segEl.querySelectorAll(".seg-btn").forEach((btn) => {
-          const isMatch = btn.dataset[dataKey] === value;
-          btn.classList.toggle("active", isMatch);
-          btn.setAttribute("aria-pressed", String(isMatch));
-        });
-        positionIndicator(segEl);
-      }
-
       function updateAllIndicators() {
         [el.levelSeg, el.themeSeg, el.langSeg, el.keypadSeg, el.filterSeg].forEach(positionIndicator);
       }
@@ -1901,63 +1500,7 @@ import "./motion-quality.js";
         }
       }
 
-      function playSound(type) {
-        const ctx = getAudioContext();
-        if (!ctx) return;
-        try {
-          const now = ctx.currentTime;
-          if (type === "tick") {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = "sine";
-            osc.frequency.setValueAtTime(980, now);
-            osc.frequency.exponentialRampToValueAtTime(420, now + 0.024);
-            gain.gain.setValueAtTime(0.032, now);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.026);
-            osc.connect(gain).connect(ctx.destination);
-            osc.start(now);
-            osc.stop(now + 0.028);
-          } else if (type === "success") {
-            [523.25, 659.25, 783.99].forEach((freq, i) => {
-              const osc = ctx.createOscillator();
-              const gain = ctx.createGain();
-              osc.type = "sine";
-              const st = now + i * 0.048;
-              osc.frequency.setValueAtTime(freq, st);
-              gain.gain.setValueAtTime(0.0001, st);
-              gain.gain.linearRampToValueAtTime(0.04, st + 0.015);
-              gain.gain.exponentialRampToValueAtTime(0.0001, st + 0.34);
-              osc.connect(gain).connect(ctx.destination);
-              osc.start(st);
-              osc.stop(st + 0.36);
-            });
-          } else if (type === "error") {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = "triangle";
-            osc.frequency.setValueAtTime(190, now);
-            osc.frequency.exponentialRampToValueAtTime(132, now + 0.095);
-            gain.gain.setValueAtTime(0.045, now);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
-            osc.connect(gain).connect(ctx.destination);
-            osc.start(now);
-            osc.stop(now + 0.11);
-          } else if (type === "hint") {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = "sine";
-            osc.frequency.setValueAtTime(440, now);
-            osc.frequency.exponentialRampToValueAtTime(554.37, now + 0.12);
-            gain.gain.setValueAtTime(0.028, now);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
-            osc.connect(gain).connect(ctx.destination);
-            osc.start(now);
-            osc.stop(now + 0.15);
-          }
-        } catch (err) {
-          // Audio playback non-fatal
-        }
-      }
+      const playSound = createSynthTonePlayer({ getContext: getAudioContext });
 
       /* ============================================================
          TIMER & AUTO-ADVANCE
@@ -2804,17 +2347,6 @@ import "./motion-quality.js";
           .join("");
       }
 
-      function formatDurationShort(ms) {
-        if (!ms || ms <= 0) return "—";
-        const totalSec = Math.round(ms / 1000);
-        if (totalSec < 60) return `${(ms / 1000).toFixed(0)}s`;
-        const h = Math.floor(totalSec / 3600);
-        const m = Math.floor((totalSec % 3600) / 60);
-        const s = totalSec % 60;
-        if (h > 0) return `${h}h ${String(m).padStart(2, "0")}m`;
-        return `${m}m ${String(s).padStart(2, "0")}s`;
-      }
-
       function renderLevelStats() {
         const L = t();
         const perLevel = state.stats.perLevel || {};
@@ -3584,9 +3116,6 @@ import "./motion-quality.js";
         lastReminderFunctionSignature = selected.slice().sort().join(",");
 
         const randomBetween = (min, max) => min + Math.random() * (max - min);
-        const xMin = -4;
-        const xMax = 4;
-        const yLimit = 2.8;
         const samples = 240;
 
         curves.forEach((curve, index) => {
@@ -3595,50 +3124,12 @@ import "./motion-quality.js";
           const phase = randomBetween(-Math.PI, Math.PI);
           const amplitude = randomBetween(0.9, 1.65);
           const offset = randomBetween(-0.4, 0.4);
-          const evaluate = (x) => {
-            const value = x * frequency + phase;
-            switch (functionName) {
-              case "sin": return Math.sin(value) * amplitude + offset;
-              case "cos": return Math.cos(value) * amplitude + offset;
-              case "tan": return Math.tan(value) * amplitude * 0.55 + offset;
-              case "tanh": return Math.tanh(value) * amplitude + offset;
-              case "arctan": return Math.atan(value) * amplitude + offset;
-              case "reciprocal": return amplitude / (1 - (x * frequency) ** 2) + offset;
-              case "square": return 0.065 * value ** 2 * amplitude - 0.6 + offset;
-              case "cube": return 0.009 * value ** 3 * amplitude + offset;
-              case "sqrt": return Math.sqrt(value) * amplitude + offset;
-              case "log": return Math.log(value) * 0.75 * amplitude + offset;
-              case "exp": return Math.exp(value * 0.55) * 0.13 * amplitude - 0.3 + offset;
-              case "inverse": return amplitude / value + offset;
-              case "bell": return amplitude / (1 + value ** 2) - 0.35 + offset;
-              case "abs": return (Math.abs(value) - 2) * amplitude * 0.55 + offset;
-              case "cbrt": return Math.cbrt(value) * amplitude * 0.85 + offset;
-              case "asinh": return Math.asinh(value) * amplitude * 0.8 + offset;
-              case "sigmoid": return 2 / (1 + Math.exp(-value)) - 1 + offset;
-              case "cosh": return Math.cosh(value * 0.5) * 0.2 * amplitude - 0.4 + offset;
-              default: return 0;
-            }
-          };
-
-          let pathData = "";
-          let previousPoint = null;
-          for (let i = 0; i <= samples; i++) {
-            const x = xMin + (i / samples) * (xMax - xMin);
-            const y = evaluate(x);
-            if (!Number.isFinite(y) || Math.abs(y) > yLimit) {
-              previousPoint = null;
-              continue;
-            }
-
-            const point = {
-              x: ((x - xMin) / (xMax - xMin)) * 360,
-              y: 80 - y * 24
-            };
-            const command = previousPoint && Math.abs(point.y - previousPoint.y) < 28 ? "L" : "M";
-            pathData += `${command}${point.x.toFixed(2)} ${point.y.toFixed(2)} `;
-            previousPoint = point;
-          }
-
+          const pathData = generateReminderCurvePath(functionName, {
+            frequency,
+            phase,
+            amplitude,
+            offset,
+          }, samples);
           curve.setAttribute("d", pathData.trim());
           curve.setAttribute("data-function", functionName);
         });

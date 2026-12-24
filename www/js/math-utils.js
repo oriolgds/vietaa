@@ -83,3 +83,48 @@ export function formatEquationPlain(a, b) {
   }
   return `${s} = 0`;
 }
+
+export function formatEquationHTML(a, b, hlA = false, hlB = false) {
+  const aClass = hlA ? "eq-coeff hl-a" : "eq-coeff";
+  const bClass = hlB ? "eq-coeff hl-b" : "eq-coeff";
+  let html = `<span class="eq-var">x</span><span class="eq-sup">2</span>`;
+
+  if (a !== 0) {
+    const op = a > 0 ? "+" : MINUS;
+    const absA = Math.abs(a);
+    const coeff = absA === 1 ? "" : String(absA);
+    html += `<span class="eq-op">${op}</span><span class="${aClass}">${coeff}<span class="eq-var">x</span></span>`;
+  }
+
+  if (b !== 0) {
+    const op = b > 0 ? "+" : MINUS;
+    html += `<span class="eq-op">${op}</span><span class="${bClass}">${Math.abs(b)}</span>`;
+  }
+
+  return `${html}<span class="eq-op">=</span><span>0</span>`;
+}
+
+export function formatFactorizedHTML(r1, r2) {
+  const formatFactor = (r) => {
+    if (r === 0) return `<i>x</i>`;
+    if (r > 0) return `(<i>x</i> ${MINUS} ${r})`;
+    return `(<i>x</i> + ${Math.abs(r)})`;
+  };
+  if (r1 === 0 && r2 === 0) return `<i>x</i><sup>2</sup> = 0`;
+  if (r1 === r2) return `${formatFactor(r1)}<sup>2</sup> = 0`;
+  const [lo, hi] = r1 <= r2 ? [r1, r2] : [r2, r1];
+  if (lo === 0) return `<i>x</i>${formatFactor(hi)} = 0`;
+  if (hi === 0) return `<i>x</i>${formatFactor(lo)} = 0`;
+  return `${formatFactor(lo)}${formatFactor(hi)} = 0`;
+}
+
+export function formatDurationShort(ms) {
+  if (!ms || ms <= 0) return "—";
+  const totalSec = Math.round(ms / 1000);
+  if (totalSec < 60) return `${(ms / 1000).toFixed(0)}s`;
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  if (h > 0) return `${h}h ${String(m).padStart(2, "0")}m`;
+  return `${m}m ${String(s).padStart(2, "0")}s`;
+}
