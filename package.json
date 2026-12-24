@@ -2,6 +2,7 @@
   "type": "module",
   "scripts": {
     "test": "vitest run",
+    "bench:equations": "node scripts/benchmark-equations.js",
     "sync": "cap sync",
     "copy": "cap copy",
     "update": "cap update",

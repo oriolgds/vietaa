@@ -6,6 +6,9 @@ import {
   factorPairs,
   fmtNum,
   formatEquationPlain,
+  formatEquationHTML,
+  formatFactorizedHTML,
+  formatDurationShort,
   MINUS,
 } from "../www/js/math-utils.js";
 
@@ -207,5 +210,28 @@ describe("formatEquationPlain", () => {
   it("omits coefficient 1 for the linear term", () => {
     expect(formatEquationPlain(1, 0)).toBe("x² + x = 0");
     expect(formatEquationPlain(-1, 0)).toBe(`x² \u2212 x = 0`);
+  });
+});
+
+describe("HTML equation formatting", () => {
+  it("formats coefficients and roots in the app markup", () => {
+    expect(formatEquationHTML(-5, 6, true, false)).toContain("hl-a");
+    expect(formatFactorizedHTML(2, 3)).toBe("(<i>x</i> − 2)(<i>x</i> − 3) = 0");
+    expect(formatFactorizedHTML(-2, 3)).toBe("(<i>x</i> + 2)(<i>x</i> − 3) = 0");
+  });
+
+  it("handles repeated and zero roots", () => {
+    expect(formatFactorizedHTML(0, 0)).toBe("<i>x</i><sup>2</sup> = 0");
+    expect(formatFactorizedHTML(3, 3)).toBe("(<i>x</i> − 3)<sup>2</sup> = 0");
+    expect(formatFactorizedHTML(0, 4)).toBe("<i>x</i>(<i>x</i> − 4) = 0");
+  });
+});
+
+describe("duration formatting", () => {
+  it("formats seconds, minutes and hours", () => {
+    expect(formatDurationShort(0)).toBe("—");
+    expect(formatDurationShort(4500)).toBe("5s");
+    expect(formatDurationShort(65000)).toBe("1m 05s");
+    expect(formatDurationShort(3661000)).toBe("1h 01m");
   });
 });
