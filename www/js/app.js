@@ -1,3 +1,5 @@
+import { clamp, normalizeZero, parseStrictInt, factorPairs, fmtNum, formatEquationPlain } from "./math-utils.js";
+
 (async () => {
       "use strict";
 
@@ -216,12 +218,6 @@
           }
         }
         return streak;
-      }
-
-      function clamp(val, min, max, fallback) {
-        const n = Number(val);
-        if (!Number.isFinite(n)) return fallback;
-        return Math.min(max, Math.max(min, n));
       }
 
       function sanitizeState(raw) {
@@ -1372,15 +1368,6 @@
       /* ============================================================
          MATH FORMATTING & VALIDATION
          ============================================================ */
-      function normalizeZero(n) {
-        return Object.is(n, -0) || n === 0 ? 0 : n;
-      }
-
-      function fmtNum(n) {
-        const v = normalizeZero(n);
-        return v < 0 ? `${MINUS}${Math.abs(v)}` : String(v);
-      }
-
       function formatEquationHTML(a, b, hlA = false, hlB = false) {
         const aClass = hlA ? "eq-coeff hl-a" : "eq-coeff";
         const bClass = hlB ? "eq-coeff hl-b" : "eq-coeff";
@@ -1402,20 +1389,6 @@
         return html;
       }
 
-      function formatEquationPlain(a, b) {
-        let s = "x²";
-        if (a !== 0) {
-          const op = a > 0 ? " + " : ` ${MINUS} `;
-          const absA = Math.abs(a);
-          s += `${op}${absA === 1 ? "" : absA}x`;
-        }
-        if (b !== 0) {
-          const op = b > 0 ? " + " : ` ${MINUS} `;
-          s += `${op}${Math.abs(b)}`;
-        }
-        return `${s} = 0`;
-      }
-
       function formatFactorizedHTML(r1, r2) {
         const formatFactor = (r) => {
           if (r === 0) return `<i>x</i>`;
@@ -1428,27 +1401,6 @@
         if (lo === 0) return `<i>x</i>${formatFactor(hi)} = 0`;
         if (hi === 0) return `<i>x</i>${formatFactor(lo)} = 0`;
         return `${formatFactor(lo)}${formatFactor(hi)} = 0`;
-      }
-
-      function parseStrictInt(raw) {
-        const s = String(raw || "").trim().replace(/\u2212/g, "-");
-        if (!/^-?\d+$/.test(s)) return null;
-        const n = Number(s);
-        if (!Number.isSafeInteger(n) || Math.abs(n) > 99999) return null;
-        return normalizeZero(n);
-      }
-
-      function factorPairs(absB) {
-        const pairs = [];
-        const lim = Math.floor(Math.sqrt(absB));
-        for (let d = 1; d <= lim; d++) {
-          if (absB % d === 0) pairs.push([d, absB / d]);
-        }
-        if (pairs.length > 10) {
-          // Keep smallest 3 and largest 7 (closest to sqrt)
-          return [...pairs.slice(0, 3), ...pairs.slice(-7)];
-        }
-        return pairs;
       }
 
       /* ============================================================
