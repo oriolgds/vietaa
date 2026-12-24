@@ -23,6 +23,9 @@ window.__I18N_ES = {
   },
   historyBtn: "Historial",
   settingsAria: "Ajustes",
+  viewChangelog: "Ver historial de cambios",
+  showChangelogOnStartup: "Mostrar historial de cambios al iniciar",
+  showChangelogOnStartupDesc: "Mostrar el historial de cambios cuando haya una versión nueva",
   github: {
     title: "Ayuda a mejorar Vietaa",
     subtitle: "¡Todas las contribuciones son bienvenidas!",
