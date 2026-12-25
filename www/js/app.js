@@ -1434,14 +1434,17 @@ import "./motion-quality.js";
       const APP_PROMO_URL = "https://play.google.com/store/apps/details?id=dev.pages.vietaa";
 
       function isAndroidNative() {
-        return !!(window.Capacitor || (window.androidBridge && window.androidBridge.isAndroid)) ||
-          /Android/.test(navigator.userAgent);
+        return !!(window.Capacitor || (window.androidBridge && window.androidBridge.isAndroid));
+      }
+
+      function isAndroidWeb() {
+        return /Android/.test(navigator.userAgent) && !isAndroidNative();
       }
 
       function showAppPromo() {
         if (!el.appPromoModal) return;
         if (localStorage.getItem(APP_PROMO_KEY) === "true") return;
-        if (isAndroidNative()) return;
+        if (!isAndroidWeb()) return;
 
         const L = t().appPromo || {};
         if (el.appPromoTitle) el.appPromoTitle.textContent = L.title || "Get the official app";
