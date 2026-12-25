@@ -1,0 +1,8 @@
+# Native WebViews load these public release artifacts from a local app origin.
+/version.json
+  Access-Control-Allow-Origin: *
+  Cache-Control: no-store
+
+/releases/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=31536000, immutable

@@ -1,4 +1,6 @@
 /node_modules
 .env
+/release/
+/release-pages/
 android/key.properties
 android/app/release/mapping.txt

@@ -4,8 +4,10 @@ import { createDefaultState, sanitizeState } from "./app-state.js";
 import { generateReminderCurvePath } from "./graph-utils.js";
 import { createSynthTonePlayer } from "./audio-utils.js";
 import { positionIndicator, syncSegmented } from "./ui-controls.js";
-import { parseVersion, versionGreater, getNewVersions, sameMajorVersion } from "./version-utils.js";
+import { versionGreater, getNewVersions } from "./version-utils.js";
 import { canonicalSnapshot, storageStateFingerprint, longestRecordedStreak, mergeSyncSnapshots } from "./sync-utils.js";
+import { createNativeReleaseManager } from "./release-manager.js";
+import { LEGACY_UPDATE_KEYS } from "./release-utils.js";
 import "./motion-quality.js";
 
 (async () => {
@@ -29,11 +31,13 @@ import "./motion-quality.js";
       const SYNC_KDF_ITERATIONS = 600000;
       const REMINDER_SUBSCRIPTION_KEY = "vietaa:reminders:subscriptionId";
       const REMINDER_API_BASE = "/api/reminders";
-      /* --- Update system constants --- */
-      const UPDATE_STORAGE_KEY = "vietaa:update:cachedVersion";
-      const UPDATE_HTML_KEY = "vietaa:update:cachedHtml";
-      const UPDATE_MANIFEST_URL = "https://vietaa.pages.dev/version.json";
+      /* --- Native release update system --- */
       let localAppVersion = "";
+      let releaseManagerPromise = null;
+      let releaseManagerUnavailable = false;
+      let updateChecking = false;
+      let updateInstalling = false;
+      let pendingUpdate = null;
       const APP_SHARE_URL = document.querySelector('link[rel="canonical"]')?.href || window.location.href;
 
       const I18N = {
@@ -42,21 +46,53 @@ import "./motion-quality.js";
       };
 
       /* ============================================================
-         UPDATE SYSTEM — check / download / apply remote updates
+         UPDATE SYSTEM — verified native releases, never DOM replacement
          ============================================================ */
-      let updateChecking = false;
-
       function tUpdate() {
         return t().update;
+      }
+
+      function getReleaseManager() {
+        if (!window.Capacitor || !isNativeApp() || releaseManagerUnavailable) return Promise.resolve(null);
+        if (!releaseManagerPromise) {
+          releaseManagerPromise = createNativeReleaseManager().catch((error) => {
+            releaseManagerUnavailable = true;
+            console.warn("[vietaa] native release manager unavailable:", error);
+            return null;
+          });
+        }
+        return releaseManagerPromise;
+      }
+
+      function migrateLegacyUpdateData() {
+        for (const key of LEGACY_UPDATE_KEYS) {
+          try {
+            localStorage.removeItem(key);
+          } catch (error) {
+            // Storage can be unavailable in hardened WebViews; startup must continue.
+          }
+        }
+      }
+
+      function setUpdateControlsBusy(busy) {
+        updateInstalling = busy;
+        [el.btnUpdateUpgrade, el.btnUpdateClose, el.btnCloseUpdate, el.btnUpdate].forEach((button) => {
+          if (button) button.disabled = busy;
+        });
       }
 
       function showUpdateModal() {
         if (!el.updateModal || !el.btnUpdate) return;
         const L = tUpdate();
-        if (el.updateTitle) el.updateTitle.textContent = L.title;
-        if (el.updateBody) el.updateBody.textContent = L.body;
+        if (!updateInstalling) {
+          if (el.updateTitle) el.updateTitle.textContent = L.title;
+          if (el.updateBody) el.updateBody.textContent = L.body;
+          if (el.updateStatus) el.updateStatus.textContent = "";
+          if (el.updateProgress) el.updateProgress.style.display = "none";
+          if (el.btnUpdateUpgrade) el.btnUpdateUpgrade.textContent = L.upgrade;
+        }
         if (el.btnUpdateClose) el.btnUpdateClose.textContent = L.close;
-        if (el.btnUpdateUpgrade) el.btnUpdateUpgrade.textContent = L.upgrade;
+        setUpdateControlsBusy(updateInstalling);
         el.updateModal.classList.add("open");
         el.backdrop.classList.add("open");
         el.body.classList.add("scroll-locked");
@@ -66,7 +102,7 @@ import "./motion-quality.js";
       }
 
       function hideUpdateModal() {
-        if (!el.updateModal) return;
+        if (!el.updateModal || updateInstalling) return;
         el.updateModal.classList.remove("open");
         el.backdrop.classList.remove("open");
         el.body.classList.remove("scroll-locked");
@@ -76,34 +112,18 @@ import "./motion-quality.js";
       }
 
       async function checkForUpdate() {
-        // Update button/modal only make sense on native builds; skip on web
-        if (!window.Capacitor) return;
-        if (updateChecking) return;
+        if (!window.Capacitor || !isNativeApp() || updateChecking) return;
         updateChecking = true;
-
         try {
-          const manifestRes = await fetch(UPDATE_MANIFEST_URL, { cache: "no-cache" });
-          if (!manifestRes.ok) throw new Error("manifest fetch failed");
-          const manifest = await manifestRes.json();
-          const remoteVersion = String(manifest.version || "");
-
-          const cachedVersion = localStorage.getItem(UPDATE_STORAGE_KEY);
-
-          if (remoteVersion && remoteVersion !== localAppVersion && remoteVersion !== cachedVersion && sameMajorVersion(localAppVersion, remoteVersion)) {
-            // New version available within the same major — show the green update button
-            if (el.btnUpdate) {
-              el.btnUpdate.style.display = "flex";
-              el.btnUpdate.classList.add("show-dot");
-            }
-          } else {
-            // Already up to date or major version changed — do not offer update
-            if (el.btnUpdate) el.btnUpdate.style.display = "none";
+          const manager = await getReleaseManager();
+          const result = manager ? await manager.checkForUpdate(localAppVersion) : null;
+          pendingUpdate = result;
+          if (el.btnUpdate) {
+            el.btnUpdate.style.display = result && !updateInstalling ? "flex" : "none";
+            el.btnUpdate.classList.toggle("show-dot", Boolean(result));
           }
-          // Recalculate top bar layout since the update button may now
-          // occupy space (dynamic button).
-          requestAnimationFrame(() => applyTopbarLayout());
         } catch (err) {
-          // Silent fail — user may be offline; bundled app still works
+          // Offline and unsupported-manifest failures leave the current release usable.
           console.warn("[vietaa] update check failed:", err);
         } finally {
           updateChecking = false;
@@ -111,62 +131,77 @@ import "./motion-quality.js";
         }
       }
 
-      async function applyUpdate() {
-        if (!el.btnUpdateUpgrade) return;
-        const L = tUpdate();
+      async function reportStartupHealth() {
+        try {
+          const manager = await getReleaseManager();
+          if (manager) await manager.reportStartupHealthy();
+        } catch (error) {
+          // The native startup watchdog remains responsible for recovery.
+          console.warn("[vietaa] startup health report failed:", error);
+        }
+      }
 
-        // Show "checking" state on the upgrade button while we download
-        const origLabel = el.btnUpdateUpgrade.textContent;
-        el.btnUpdateUpgrade.textContent = L.checking;
-        el.btnUpdateUpgrade.disabled = true;
+      async function applyUpdate() {
+        if (!el.btnUpdateUpgrade || updateInstalling) return;
+        const L = tUpdate();
+        setUpdateControlsBusy(true);
+        if (el.updateTitle) el.updateTitle.textContent = L.installTitle || L.title;
+        if (el.updateBody) el.updateBody.textContent = L.downloading;
+        if (el.updateStatus) el.updateStatus.textContent = L.downloading;
+        if (el.updateProgress) {
+          el.updateProgress.style.display = "block";
+          el.updateProgress.value = 0;
+          el.updateProgress.setAttribute("aria-label", L.progressLabel || L.downloading);
+        }
+        if (el.btnUpdateUpgrade) el.btnUpdateUpgrade.textContent = L.downloadingShort || L.checking;
 
         try {
-          const manifestRes = await fetch(UPDATE_MANIFEST_URL, { cache: "no-cache" });
-          if (!manifestRes.ok) throw new Error("manifest fetch failed");
-          const manifest = await manifestRes.json();
-          const htmlUrl = manifest.htmlUrl;
+          const manager = await getReleaseManager();
+          if (!manager) throw new Error(L.nativeUnavailable || L.installFailed);
+          let result = pendingUpdate;
+          if (!result) result = await manager.checkForUpdate(localAppVersion);
+          if (!result) throw new Error(L.upToDate);
+          pendingUpdate = result;
 
-          if (!htmlUrl) throw new Error("no htmlUrl in manifest");
-
-          const htmlRes = await fetch(htmlUrl, { cache: "no-cache" });
-          if (!htmlRes.ok) throw new Error("html fetch failed");
-          const html = await htmlRes.text();
-
-          // Cache the remote HTML and version in localStorage
-          localStorage.setItem(UPDATE_HTML_KEY, html);
-          localStorage.setItem(UPDATE_STORAGE_KEY, String(manifest.version || ""));
-
-          hideUpdateModal();
-
-          // Apply the update by replacing the current document with the cached remote HTML.
-          // Inject a <base> tag so relative URLs resolve against the remote origin (not
-          // the bundled file:// base), then force a viewport/layout recalculation after
-          // document.close() so the Android WebView picks up the new meta viewport.
-          const baseOrigin = manifest.htmlUrl.replace(/\/[^/]*$/, "");
-          const htmlWithBase = html.replace(
-            /<head[^>]*>/i,
-            (match) => `${match}<base href="${baseOrigin}/">`
-          );
-
-          document.open();
-          document.write(htmlWithBase);
-          document.close();
-
-          // Force the WebView to re-evaluate the viewport meta tag and relayout.
-          requestAnimationFrame(() => {
-            window.dispatchEvent(new Event("resize"));
-            document.documentElement.style.width = "100vw";
-            document.documentElement.style.height = "100vh";
-            setTimeout(() => {
-              document.documentElement.style.width = "";
-              document.documentElement.style.height = "";
-            }, 0);
+          const staged = await manager.stageRelease(result.manifest, (progress) => {
+            if (progress.phase === "writing") {
+              if (el.updateBody) el.updateBody.textContent = L.validating;
+              if (el.updateStatus) el.updateStatus.textContent = `${L.validating} ${progress.written}/${progress.total}`;
+              return;
+            }
+            if (progress.total) {
+              const percent = Math.min(99, Math.round((progress.loaded / progress.total) * 100));
+              if (el.updateProgress) el.updateProgress.value = percent;
+              if (el.updateBody) el.updateBody.textContent = `${L.downloading} ${percent}%`;
+              if (el.updateStatus) el.updateStatus.textContent = `${L.downloading} ${percent}%`;
+            }
           });
+
+          if (el.updateBody) el.updateBody.textContent = L.validating;
+          if (el.updateStatus) el.updateStatus.textContent = L.validating;
+          if (el.btnUpdateUpgrade) el.btnUpdateUpgrade.textContent = L.activating;
+          await manager.activate(staged.releaseId);
+
+          // The native plugin performs a full WebView navigation to the new entrypoint.
+          // Keep this drawer and its confirmation visible until that navigation replaces it.
+          if (el.updateBody) el.updateBody.textContent = L.restarting;
+          if (el.updateStatus) el.updateStatus.textContent = L.restarting;
+          if (el.updateProgress) el.updateProgress.value = 100;
+          if (el.btnUpdateUpgrade) el.btnUpdateUpgrade.textContent = L.restarting;
+          const activatedId = staged.releaseId;
+          setTimeout(() => {
+            if (!updateInstalling || pendingUpdate?.manifest.id !== activatedId) return;
+            setUpdateControlsBusy(false);
+            if (el.updateBody) el.updateBody.textContent = L.restartFailed || L.installFailed;
+            if (el.updateStatus) el.updateStatus.textContent = L.restartFailed || L.installFailed;
+          }, 20000);
         } catch (err) {
           console.warn("[vietaa] apply update failed:", err);
-          el.btnUpdateUpgrade.textContent = origLabel;
-          el.btnUpdateUpgrade.disabled = false;
-          // Optionally show a toast here; for now just fail silently
+          setUpdateControlsBusy(false);
+          if (el.updateBody) el.updateBody.textContent = L.installFailed || L.failed;
+          if (el.updateStatus) el.updateStatus.textContent = err.message || L.failed;
+          if (el.updateProgress) el.updateProgress.style.display = "none";
+          if (el.btnUpdateUpgrade) el.btnUpdateUpgrade.textContent = L.retry || L.upgrade;
         }
       }
 
@@ -1140,6 +1175,8 @@ import "./motion-quality.js";
         btnUpdateUpgrade: document.getElementById("btn-update-upgrade"),
         updateTitle: document.getElementById("update-title"),
         updateBody: document.getElementById("update-body"),
+        updateStatus: document.getElementById("update-status"),
+        updateProgress: document.getElementById("update-progress"),
         appPromoModal: document.getElementById("app-promo-modal"),
         appPromoTitle: document.getElementById("app-promo-title"),
         appPromoBody: document.getElementById("app-promo-body"),
@@ -2911,6 +2948,7 @@ import "./motion-quality.js";
       }
 
       function closeAllDrawers() {
+        if (updateInstalling && activeDrawerId === "update-modal") return;
         const closingReminderPrompt = activeDrawerId === "reminder-modal" && !state.settings.remindersEnabled;
         if (activeDrawerId === "reminder-modal" && reminderCountdownInterval !== null) {
           clearInterval(reminderCountdownInterval);
@@ -3627,7 +3665,6 @@ import "./motion-quality.js";
       if (el.btnUpdateClose) el.btnUpdateClose.addEventListener("click", hideUpdateModal);
       if (el.btnUpdateUpgrade) {
         el.btnUpdateUpgrade.addEventListener("click", async () => {
-          hideUpdateModal();
           await applyUpdate();
         });
       }
@@ -3743,6 +3780,7 @@ import "./motion-quality.js";
       }
 
       async function init() {
+        migrateLegacyUpdateData();
         requestPersistentStorage();
         updateSyncControls();
         applyTheme();
@@ -3784,11 +3822,12 @@ import "./motion-quality.js";
         }
 
         applyLang();
+        await reportStartupHealth();
 
         // Apply top bar layout once the DOM is painted (fonts may affect widths)
         requestAnimationFrame(() => applyTopbarLayout());
 
-        // Check for a newer web version on vietaa.pages.dev (non-blocking)
+        // Check for a compatible native release (non-blocking)
         checkForUpdate();
 
         // Show changelog for versions newer than last seen
