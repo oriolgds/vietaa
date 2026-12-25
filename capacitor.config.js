@@ -1,8 +1,7 @@
-const { existsSync, readFileSync } = require('node:fs');
-const path = require('node:path');
+import { existsSync, readFileSync } from 'node:fs';
 
-const config = require('./capacitor.config.json');
-const propertiesPath = path.join(__dirname, 'android', 'key.properties');
+const config = JSON.parse(readFileSync(new URL('./capacitor.config.json', import.meta.url), 'utf8'));
+const propertiesPath = new URL('./android/key.properties', import.meta.url);
 
 if (existsSync(propertiesPath)) {
   const properties = {};
@@ -39,4 +38,4 @@ if (existsSync(propertiesPath)) {
   }
 }
 
-module.exports = config;
+export default config;
