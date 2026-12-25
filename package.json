@@ -1,4 +1,6 @@
 {
+  "name": "vietaa",
+  "version": "3.3",
   "type": "module",
   "scripts": {
     "test": "vitest run",

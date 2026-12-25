@@ -1,6 +1,17 @@
 {
   "versions": [
     {
+      "version": "3.3",
+      "date": "2026-12-25",
+      "bugFixes": [
+        "Update button no longer shows on first open when the local version already matches the web version",
+        "Fixed page load after update: equations render correctly and viewport width is set properly without needing to restart the app",
+        "Download on Google Play modal no longer shows on Android (it only appears on the web)"
+      ],
+      "improvements": [],
+      "improvementsEs": []
+    },
+    {
       "version": "3.2",
       "date": "2026-12-24",
       "bugFixes": [],
