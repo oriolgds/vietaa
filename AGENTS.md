@@ -152,6 +152,57 @@ Never assume that editing `www/` automatically updates an already installed nati
 
 ---
 
+## Command Execution Restrictions
+
+**Do NOT run compilation, build, packaging, or deployment commands unless the user explicitly requests them.**
+
+The project uses a lightweight vanilla JavaScript architecture. Most changes do not require compilation.
+
+### Allowed Commands
+
+The following commands are explicitly allowed:
+
+- `npm run test` — Run the automated Vitest test suite.
+- `npm run sync` — Synchronize the canonical web assets and Capacitor configuration with native projects, when necessary.
+
+### Prohibited Commands
+
+Never execute the following commands unless explicitly requested by the user:
+
+- `npm run build`
+- `npm run android:build`
+- `npm run android:build:sync`
+- `npm run android:run`
+- `npm run ios:run`
+- `npx cap build`
+- `npx cap run`
+- `npx cap open`
+- Gradle build commands (`gradle`, `./gradlew assemble`, `./gradlew bundle`, etc.).
+- Xcode build commands (`xcodebuild`).
+- Compilation, bundling, minification, packaging, APK/AAB generation, or IPA generation commands.
+- Deployment commands, including Cloudflare deployment and publishing commands.
+- Any equivalent command that triggers a build or deployment indirectly.
+
+### Development Workflow
+
+1. Implement changes directly in the canonical source files.
+2. Run `npm run test` to validate changes when appropriate.
+3. Run `npm run sync` only when Capacitor synchronization is necessary.
+4. Do not build, compile, package, launch, or deploy the application.
+5. Report any validation that would require a prohibited command as not performed.
+
+### Important Clarifications
+
+- `npm run sync` is allowed, even though Capacitor may perform native integration tasks during synchronization.
+- Do not use alternative commands to bypass these restrictions.
+- Do not execute build commands simply to verify that code compiles.
+- Do not automatically build Android or iOS after synchronization.
+- If a task genuinely requires compilation or deployment to complete, explain why and ask for explicit permission first.
+
+**Default behavior: edit → test → sync if necessary → report.**
+
+Never initiate a build or deployment on your own.
+
 ## Mandatory Development Workflow
 
 Follow this workflow for every implementation task.
