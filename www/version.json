@@ -1,6 +1,6 @@
 {
-  "version": "3.2",
-  "versionCode": 19,
+  "version": "3.3",
+  "versionCode": 20,
   "htmlUrl": "https://vietaa.pages.dev/index.html",
   "note": "Source of truth for app releases. Android reads version and versionCode from here; the web app reads version for update and changelog checks."
 }

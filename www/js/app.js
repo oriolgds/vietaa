@@ -89,7 +89,7 @@ import "./motion-quality.js";
 
           const cachedVersion = localStorage.getItem(UPDATE_STORAGE_KEY);
 
-          if (remoteVersion && remoteVersion !== cachedVersion && sameMajorVersion(localAppVersion, remoteVersion)) {
+          if (remoteVersion && remoteVersion !== localAppVersion && remoteVersion !== cachedVersion && sameMajorVersion(localAppVersion, remoteVersion)) {
             // New version available within the same major — show the green update button
             if (el.btnUpdate) {
               el.btnUpdate.style.display = "flex";
@@ -138,10 +138,30 @@ import "./motion-quality.js";
 
           hideUpdateModal();
 
-          // Apply the update by replacing the current document with the cached remote HTML
+          // Apply the update by replacing the current document with the cached remote HTML.
+          // Inject a <base> tag so relative URLs resolve against the remote origin (not
+          // the bundled file:// base), then force a viewport/layout recalculation after
+          // document.close() so the Android WebView picks up the new meta viewport.
+          const baseOrigin = manifest.htmlUrl.replace(/\/[^/]*$/, "");
+          const htmlWithBase = html.replace(
+            /<head[^>]*>/i,
+            (match) => `${match}<base href="${baseOrigin}/">`
+          );
+
           document.open();
-          document.write(html);
+          document.write(htmlWithBase);
           document.close();
+
+          // Force the WebView to re-evaluate the viewport meta tag and relayout.
+          requestAnimationFrame(() => {
+            window.dispatchEvent(new Event("resize"));
+            document.documentElement.style.width = "100vw";
+            document.documentElement.style.height = "100vh";
+            setTimeout(() => {
+              document.documentElement.style.width = "";
+              document.documentElement.style.height = "";
+            }, 0);
+          });
         } catch (err) {
           console.warn("[vietaa] apply update failed:", err);
           el.btnUpdateUpgrade.textContent = origLabel;
@@ -1421,7 +1441,7 @@ import "./motion-quality.js";
       function showAppPromo() {
         if (!el.appPromoModal) return;
         if (localStorage.getItem(APP_PROMO_KEY) === "true") return;
-        if (!isAndroidNative()) return;
+        if (isAndroidNative()) return;
 
         const L = t().appPromo || {};
         if (el.appPromoTitle) el.appPromoTitle.textContent = L.title || "Get the official app";
