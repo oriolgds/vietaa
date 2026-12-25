@@ -3505,3 +3505,153 @@
     html[data-reduced-motion="true"] .fx-ring {
       display: none;
     }
+
+
+    /* ============================================================
+       WINTER CARD ACCENTS — lightweight CSS-only seasonal garnish
+       ============================================================ */
+    .stage-card {
+      --winter-ice: rgba(178, 222, 255, 0.88);
+      --winter-ice-soft: rgba(178, 222, 255, 0.42);
+    }
+
+    .winter-snow,
+    .winter-icicles {
+      position: absolute;
+      inset-inline: 0;
+      pointer-events: none;
+      z-index: 2;
+      overflow: hidden;
+    }
+
+    .winter-snow {
+      top: 0;
+      height: 54px;
+      mask-image: linear-gradient(to bottom, #000 0%, #000 52%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 52%, transparent 100%);
+    }
+
+    .winter-snowflake {
+      position: absolute;
+      top: -8px;
+      left: var(--snow-x);
+      width: var(--snow-size);
+      height: var(--snow-size);
+      border-radius: 50%;
+      opacity: var(--snow-opacity, 0.72);
+      background: rgba(226, 244, 255, 0.96);
+      box-shadow: 0 0 7px rgba(151, 211, 255, 0.42);
+      transform: translate3d(0, -8px, 0);
+      animation: winter-snowfall var(--snow-duration) linear var(--snow-delay) infinite;
+      will-change: transform;
+    }
+
+    .winter-snowflake:nth-child(3n) {
+      border-radius: 1px;
+      transform: rotate(45deg);
+      box-shadow: 0 0 5px rgba(151, 211, 255, 0.35);
+    }
+
+    .snowflake-1  { --snow-x: 5%;  --snow-size: 3px; --snow-duration: 5.8s; --snow-delay: -3.2s; --snow-opacity: .55; }
+    .snowflake-2  { --snow-x: 14%; --snow-size: 2px; --snow-duration: 7.1s; --snow-delay: -1.4s; --snow-opacity: .78; }
+    .snowflake-3  { --snow-x: 23%; --snow-size: 4px; --snow-duration: 6.4s; --snow-delay: -5.1s; --snow-opacity: .62; }
+    .snowflake-4  { --snow-x: 32%; --snow-size: 2px; --snow-duration: 5.4s; --snow-delay: -2.6s; --snow-opacity: .7; }
+    .snowflake-5  { --snow-x: 41%; --snow-size: 3px; --snow-duration: 7.6s; --snow-delay: -6.2s; --snow-opacity: .58; }
+    .snowflake-6  { --snow-x: 50%; --snow-size: 2px; --snow-duration: 6.1s; --snow-delay: -0.8s; --snow-opacity: .82; }
+    .snowflake-7  { --snow-x: 59%; --snow-size: 4px; --snow-duration: 7.3s; --snow-delay: -4.5s; --snow-opacity: .6; }
+    .snowflake-8  { --snow-x: 68%; --snow-size: 2px; --snow-duration: 5.9s; --snow-delay: -2.1s; --snow-opacity: .76; }
+    .snowflake-9  { --snow-x: 77%; --snow-size: 3px; --snow-duration: 6.8s; --snow-delay: -5.7s; --snow-opacity: .64; }
+    .snowflake-10 { --snow-x: 86%; --snow-size: 2px; --snow-duration: 5.6s; --snow-delay: -1.8s; --snow-opacity: .8; }
+    .snowflake-11 { --snow-x: 93%; --snow-size: 3px; --snow-duration: 7.8s; --snow-delay: -6.8s; --snow-opacity: .56; }
+    .snowflake-12 { --snow-x: 98%; --snow-size: 2px; --snow-duration: 6.5s; --snow-delay: -3.7s; --snow-opacity: .72; }
+
+    @keyframes winter-snowfall {
+      0% { transform: translate3d(0, -8px, 0); }
+      45% { transform: translate3d(7px, 24px, 0); }
+      100% { transform: translate3d(-4px, 64px, 0); }
+    }
+
+    .winter-icicles {
+      top: auto;
+      bottom: 0;
+      height: 28px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-around;
+      padding-inline: 7%;
+      overflow: visible;
+      opacity: .92;
+    }
+
+    .winter-icicle {
+      position: relative;
+      display: block;
+      flex: 0 0 var(--icicle-width);
+      height: var(--icicle-height);
+      margin-top: -1px;
+      border-radius: 0 0 55% 55%;
+      background: linear-gradient(90deg, rgba(160, 211, 245, .16), rgba(226, 245, 255, .76) 48%, rgba(147, 203, 241, .25));
+      clip-path: polygon(0 0, 100% 0, 82% 68%, 50% 100%, 20% 66%);
+      filter: drop-shadow(0 2px 3px rgba(115, 184, 231, .16));
+      transform-origin: top center;
+      animation: icicle-shimmer var(--icicle-speed) ease-in-out var(--icicle-delay) infinite alternate;
+      will-change: transform, opacity;
+    }
+
+    .winter-icicle::after {
+      content: "";
+      position: absolute;
+      inset: 0 35% 35% 25%;
+      background: linear-gradient(180deg, rgba(255,255,255,.82), transparent);
+      border-radius: inherit;
+    }
+
+    .icicle-1  { --icicle-width: 8px; --icicle-height: 15px; --icicle-speed: 3.8s; --icicle-delay: -.6s; }
+    .icicle-2  { --icicle-width: 5px; --icicle-height: 22px; --icicle-speed: 4.4s; --icicle-delay: -2.2s; }
+    .icicle-3  { --icicle-width: 7px; --icicle-height: 12px; --icicle-speed: 3.5s; --icicle-delay: -1.4s; }
+    .icicle-4  { --icicle-width: 9px; --icicle-height: 25px; --icicle-speed: 4.8s; --icicle-delay: -3s; }
+    .icicle-5  { --icicle-width: 5px; --icicle-height: 17px; --icicle-speed: 3.9s; --icicle-delay: -.2s; }
+    .icicle-6  { --icicle-width: 7px; --icicle-height: 21px; --icicle-speed: 4.2s; --icicle-delay: -2.6s; }
+    .icicle-7  { --icicle-width: 5px; --icicle-height: 13px; --icicle-speed: 3.6s; --icicle-delay: -1.8s; }
+    .icicle-8  { --icicle-width: 9px; --icicle-height: 24px; --icicle-speed: 4.6s; --icicle-delay: -3.4s; }
+    .icicle-9  { --icicle-width: 6px; --icicle-height: 16px; --icicle-speed: 3.7s; --icicle-delay: -.9s; }
+    .icicle-10 { --icicle-width: 8px; --icicle-height: 20px; --icicle-speed: 4.3s; --icicle-delay: -2.9s; }
+
+    @keyframes icicle-shimmer {
+      from { transform: rotate(-1.5deg) scaleY(.96); opacity: .78; }
+      to { transform: rotate(1.5deg) scaleY(1.04); opacity: 1; }
+    }
+
+    /* Decorative layers stay subtle on low-power and reduced-motion devices. */
+    html[data-motion-quality="balanced"] .winter-snowflake {
+      animation-duration: calc(var(--snow-duration) * 1.35);
+      box-shadow: none;
+    }
+
+    html[data-motion-quality="performance"] .winter-snowflake,
+    html[data-motion-quality="performance"] .winter-icicle {
+      animation: none;
+      will-change: auto;
+    }
+
+    html[data-motion-quality="performance"] .winter-snowflake {
+      opacity: .38;
+      transform: translate3d(0, 13px, 0);
+    }
+
+    html[data-motion-quality="performance"] .winter-icicle {
+      opacity: .55;
+    }
+
+    html[data-reduced-motion="true"] .winter-snowflake,
+    html[data-reduced-motion="true"] .winter-icicle {
+      animation: none !important;
+      will-change: auto;
+    }
+
+    @media (max-width: 480px) {
+      .winter-snow { height: 42px; }
+      .winter-icicles { height: 23px; padding-inline: 4%; }
+      .winter-icicle { opacity: .78; }
+      .winter-snowflake { box-shadow: none; }
+    }
