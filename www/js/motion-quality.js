@@ -107,6 +107,12 @@ export function processPerformanceWindow(state, metrics, now = 0, options = {}) 
   return next;
 }
 
+export function ambientAnimationAllowed(ceiling = "balanced") {
+  // Transient adaptive downgrades must not freeze ambient effects; only the
+  // hardware-derived ceiling (weak device or reduced motion at startup) does.
+  return ceiling !== "performance";
+}
+
 const PARTICLE_BUDGETS = Object.freeze({
   enhanced: Object.freeze({ success: 14, flameEmber: 12, flameRing: 2 }),
   balanced: Object.freeze({ success: 8, flameEmber: 5, flameRing: 1 }),
@@ -254,7 +260,7 @@ function createController() {
     },
     shouldAnimate: (effect) => {
       if (reducedQuery && reducedQuery.matches) return false;
-      if (effect === "ambient") return adaptation.profile !== "performance";
+      if (effect === "ambient") return ambientAnimationAllowed(adaptation.ceiling);
       if (effect === "shockwave") return adaptation.profile !== "performance";
       if (effect === "continuousFlame") return adaptation.profile !== "performance";
       return true;

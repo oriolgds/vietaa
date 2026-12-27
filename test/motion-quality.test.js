@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  ambientAnimationAllowed,
   analyzeFrameWindows,
   createAdaptationState,
   deriveInitialProfile,
@@ -45,6 +46,19 @@ describe("adaptive motion capability scoring", () => {
       hardwareConcurrency: 12,
       reducedMotion: true,
     })).toBe("performance");
+  });
+});
+
+describe("ambient animation gating", () => {
+  it("keeps ambient effects running through transient profile downgrades", () => {
+    expect(ambientAnimationAllowed("enhanced")).toBe(true);
+    expect(ambientAnimationAllowed("balanced")).toBe(true);
+  });
+
+  it("disables ambient effects only at the performance ceiling", () => {
+    expect(ambientAnimationAllowed("performance")).toBe(false);
+    expect(ambientAnimationAllowed()).toBe(true);
+    expect(ambientAnimationAllowed(undefined)).toBe(true);
   });
 });
 
