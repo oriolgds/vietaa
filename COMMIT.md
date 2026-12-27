@@ -70,7 +70,49 @@ If the current branch already is a suitable non-default branch for this exact ta
 6. Do not run builds, compilation, packaging, deployment, or unapproved validation commands.
 7. If tests fail, report the failure. Do not claim they passed. Do not commit known-broken changes unless the user explicitly instructs the agent to proceed despite the failure.
 
-### 5. Create a focused commit
+### 5. Review the changelog and version metadata
+
+Before committing, always inspect both canonical release metadata files, even when the task appears unrelated:
+
+- `www/changelog.json`
+- `www/version.json`
+
+Do not look for root-level copies; these files live in `www/`. Read their current contents and inspect relevant recent history before deciding whether either file needs an update.
+
+#### Changelog rules
+
+- The changelog is a user-facing release history. Update it when the task introduces a meaningful user-visible feature, improvement, or bug fix.
+- Do not add entries for documentation-only changes, tests-only changes, internal refactors, developer tooling, or other changes that do not affect users.
+- Use the existing `versions` array structure and preserve its newest-first ordering.
+- Use the current `version` from `www/version.json` for the changelog entry. Do not invent or increment a version just to create a changelog entry.
+- If an entry for that version already exists, add the new user-facing items to that entry without duplicating existing notes. If it does not exist, add a new entry at the beginning of `versions`.
+- Follow the existing entry shape: `version`, `date` (`YYYY-MM-DD`), `bugFixes`, `bugFixesEs`, `improvements`, and `improvementsEs`. Keep all four category arrays present on new entries, including empty arrays when a category has no items.
+- Write concise release notes in English and provide matching Spanish translations. Keep the English and Spanish arrays aligned item-for-item and in the same order.
+- Put bug fixes in `bugFixes` / `bugFixesEs`; put new features and improvements in `improvements` / `improvementsEs`.
+- Describe the user benefit, not internal implementation details, commit hashes, ticket IDs, or developer activity. Combine closely related changes into a clear item rather than listing every tiny code edit.
+- Do not rewrite or remove historical entries unless the task explicitly asks for changelog maintenance.
+- If it is unclear whether a change is user-visible, prefer leaving the changelog untouched and mention the decision in the final report.
+
+#### Version metadata rules
+
+- Inspect the complete `www/version.json` object and preserve its existing fields and formatting.
+- A standalone `COMMIT` request is not a release request. Do not bump `version`, `versionCode`, or `minimumNativeVersion` merely because code has changed or a commit is being created.
+- Change `version` only when the user explicitly requests a versioned release or the task clearly includes preparing one. Follow the repository's existing release documentation and recent version-update commits.
+- Treat `versionCode` as native application release metadata. Increment it only when the planned native release requires it, following the repository's release guidance; do not change it for an ordinary web-only change or just to match a changelog entry.
+- Change `minimumNativeVersion` only when the minimum compatible native binary genuinely changes. Do not use it as a general version counter.
+- A web/OTA version change may leave `versionCode` unchanged when consistent with the repository's release process. Use `docs/ota-updates.md`, `docs/f-droid.md`, and recent diffs as the source of truth.
+- If a release/version decision is ambiguous, do not guess or silently bump values. Leave metadata unchanged and call out the decision needed in the final report.
+
+#### Use Git history as a reference
+
+- Review recent commit messages before writing the commit message and PR title/body.
+- When touching release metadata, inspect relevant historical diffs (especially prior `www/changelog.json` and `www/version.json` updates) to understand the established versioning and changelog conventions.
+- Reuse the repository's established tone and level of detail, but make the new commit message specific to the actual change. Do not blindly copy vague historical messages.
+- The commit history is a reference for consistency, not permission to repeat past mistakes or override current documentation.
+
+Any changelog or version metadata changes that are necessary must be included in the intended staged diff and reviewed carefully alongside the implementation. Do not generate release archives, run release-generation scripts, build, or deploy as part of this step.
+
+### 6. Create a focused commit
 
 - Use a concise imperative commit message.
 - Follow Conventional Commit style when appropriate, for example:
@@ -84,14 +126,14 @@ If the current branch already is a suitable non-default branch for this exact ta
 - Never rewrite history or force-push.
 - After committing, inspect `git status` and the new commit to confirm that the commit contains only the intended changes.
 
-### 6. Push the branch
+### 7. Push the branch
 
 - Push the dedicated branch to the repository's configured `origin` remote and set its upstream when needed.
 - Use a normal push only.
 - Never force-push.
 - If authentication, permissions, network access, or branch protection prevents pushing, stop and report the exact blocker. Do not claim the branch was pushed.
 
-### 7. Open a pull request with GitHub CLI
+### 8. Open a pull request with GitHub CLI
 
 Use the GitHub CLI (`gh`) to create the pull request after the branch has been pushed.
 
