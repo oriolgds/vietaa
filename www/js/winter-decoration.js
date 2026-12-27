@@ -292,7 +292,6 @@ function createController() {
     if (document.documentElement.dataset.snowSolved !== solvedKey) {
       document.documentElement.dataset.snowSolved = solvedKey;
     }
-    if (nextCount === previousCount && nextLevel === previousLevel) return;
     if (leveledUp) burstUntil = performance.now() + 2400;
     ensureFlakeCount();
     syncLoop();
