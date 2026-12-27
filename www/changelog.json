@@ -1,6 +1,18 @@
 {
   "versions": [
     {
+      "version": "3.18",
+      "date": "2026-12-27",
+      "bugFixes": [],
+      "bugFixesEs": [],
+      "improvements": [
+        "Improved performance across the app for faster equation solving and smoother navigation."
+      ],
+      "improvementsEs": [
+        "Se ha mejorado el rendimiento de toda la aplicación para resolver ecuaciones más rápido y navegar con mayor fluidez."
+      ]
+    },
+    {
       "version": "3.17",
       "date": "2026-12-27",
       "bugFixes": [
