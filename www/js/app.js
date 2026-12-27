@@ -3041,8 +3041,38 @@ import "./motion-quality.js";
         }
       }
 
+      async function nativeDownloadStreakCard() {
+        const filesystem = capacitorPlugin("Filesystem");
+        if (!filesystem || !filesystem.writeFile) return false;
+        try {
+          const base64 = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(reader.result.split(",")[1]);
+            reader.onerror = reject;
+            reader.readAsDataURL(streakShareCardBlob);
+          });
+          await filesystem.writeFile({
+            path: `vietaa-streak-${streakShareCardCount}.png`,
+            data: base64,
+            directory: "DATA",
+          });
+          el.streakShareStatus.textContent = (t() || {}).streakShare?.downloaded || "";
+          return true;
+        } catch (err) {
+          console.error("[vietaa] native streak card download failed:", err);
+          return false;
+        }
+      }
+
       function downloadStreakShareCard() {
         if (!streakShareCardBlob) return;
+        if (isNativeApp()) {
+          nativeDownloadStreakCard().catch((err) => {
+            console.error("[vietaa] streak card download failed:", err);
+            el.streakShareStatus.textContent = (t() || {}).streakShare?.imageError || "";
+          });
+          return;
+        }
         try {
           const url = URL.createObjectURL(streakShareCardBlob);
           const link = document.createElement("a");
@@ -3059,10 +3089,51 @@ import "./motion-quality.js";
         }
       }
 
+      async function nativeShareStreakCard() {
+        const share = capacitorPlugin("Share");
+        const filesystem = capacitorPlugin("Filesystem");
+        if (!share || !share.share || !filesystem || !filesystem.writeFile) return false;
+        try {
+          const base64 = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(reader.result.split(",")[1]);
+            reader.onerror = reject;
+            reader.readAsDataURL(streakShareCardBlob);
+          });
+          const fileName = `vietaa-streak-${streakShareCardCount}.png`;
+          await filesystem.writeFile({
+            path: fileName,
+            data: base64,
+            directory: "DATA",
+          });
+          const { uri } = await filesystem.getUri({ path: fileName, directory: "DATA" });
+          const L = (t() || {}).streakShare || {};
+          const shareText = typeof L.message === "function" ? L.message(streakShareCardCount) : "";
+          await share.share({
+            title: L.title || "",
+            text: shareText,
+            url: uri,
+          });
+          el.streakShareStatus.textContent = L.shared || "";
+          return true;
+        } catch (err) {
+          console.error("[vietaa] native streak share failed:", err);
+          return false;
+        }
+      }
+
       async function shareStreakCard() {
         if (!streakShareCardBlob) return;
         const L = (t() || {}).streakShare || {};
         const shareText = typeof L.message === "function" ? L.message(streakShareCardCount) : "";
+
+        if (isNativeApp()) {
+          const shared = await nativeShareStreakCard();
+          if (!shared) {
+            el.streakShareStatus.textContent = L.shareError || "";
+          }
+          return;
+        }
 
         if (!navigator.share) {
           el.streakShareStatus.textContent = L.shareFallback || "";

@@ -1,6 +1,18 @@
 {
   "versions": [
     {
+      "version": "3.15",
+      "date": "2026-12-27",
+      "bugFixes": [
+        "Fixed streak sharing and image download in the Android app"
+      ],
+      "bugFixesEs": [
+        "Corregido el uso compartido de racha y la descarga de imagen en la app para Android"
+      ],
+      "improvements": [],
+      "improvementsEs": []
+    },
+    {
       "version": "3.14",
       "date": "2026-12-28",
       "bugFixes": [
