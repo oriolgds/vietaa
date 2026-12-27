@@ -5,6 +5,7 @@ import androidx.activity.EdgeToEdge;
 import com.getcapacitor.Bridge;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.ServerPath;
+import com.getcapacitor.share.Share;
 
 public class MainActivity extends BridgeActivity {
 
@@ -12,6 +13,7 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         // Register before BridgeActivity creates its plugin manager and bridge.
         registerPlugin(ReleaseManagerPlugin.class);
+        registerPlugin(Share.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }
