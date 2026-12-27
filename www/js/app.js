@@ -1172,6 +1172,9 @@ import "./motion-quality.js";
         githubSubtitle: document.getElementById("github-subtitle"),
         githubDescription: document.getElementById("github-description"),
         githubRepoLabel: document.getElementById("github-repo-label"),
+        githubAboutTitle: document.getElementById("github-about-title"),
+        githubAboutDesc: document.getElementById("github-about-desc"),
+        githubInstagramLabel: document.getElementById("github-instagram-label"),
         btnCloseGithub: document.getElementById("btn-close-github"),
         btnSettings: document.getElementById("btn-settings"),
         backdrop: document.getElementById("drawer-backdrop"),
@@ -1426,6 +1429,9 @@ import "./motion-quality.js";
         el.githubSubtitle.textContent = github.subtitle || "";
         el.githubDescription.textContent = github.description || "";
         el.githubRepoLabel.textContent = github.viewRepository || "";
+        el.githubAboutTitle.textContent = github.aboutAuthor || "";
+        el.githubAboutDesc.textContent = github.aboutAuthorDesc || "";
+        el.githubInstagramLabel.textContent = github.instagram || "";
         el.btnCloseGithub.setAttribute("aria-label", github.close || "");
         const sync = L.sync || {};
         document.getElementById("sec-sync").textContent = sync.section || "";

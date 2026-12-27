@@ -31,7 +31,10 @@ window.__I18N_ES = {
     subtitle: "¡Todas las contribuciones son bienvenidas!",
     description: "¿Tienes una idea o has encontrado un error? Abre una incidencia, sugiere una mejora o contribuye con código. Cada aporte ayuda a mejorar Vietaa.",
     viewRepository: "Contribuir en GitHub",
-    close: "Cerrar GitHub"
+    close: "Cerrar GitHub",
+    aboutAuthor: "Sobre el autor",
+    aboutAuthorDesc: "Hola, soy Oriol, el desarrollador detrás de Vietaa. Sígueme en Instagram:",
+    instagram: "Seguir en Instagram"
   },
   levelNames: {
     easy: "Básico (|r| ≤ 9; |b| ≤ 81)",

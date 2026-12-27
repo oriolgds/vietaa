@@ -1,6 +1,30 @@
 {
   "versions": [
     {
+      "version": "3.13",
+      "date": "2026-12-27",
+      "bugFixes": [],
+      "improvements": [
+        "Add Instagram link with animated gradient glow to the About the author section in the GitHub drawer",
+        "Add animated gradient glow to the GitHub repository button"
+      ],
+      "improvementsEs": [
+        "Añade un enlace de Instagram con resplandor de gradiente animado a la sección Sobre el autor en el panel de GitHub",
+        "Añade un resplandor de gradiente animado al botón del repositorio de GitHub"
+      ]
+    },
+    {
+      "version": "3.12",
+      "date": "2026-12-27",
+      "bugFixes": [],
+      "improvements": [
+        "Internal release and version bump"
+      ],
+      "improvementsEs": [
+        "Publicación interna e incremento de versión"
+      ]
+    },
+    {
       "version": "3.11",
       "date": "2026-12-27",
       "bugFixes": [],
