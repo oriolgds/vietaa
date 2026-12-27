@@ -563,6 +563,7 @@ import "./motion-quality.js";
       }
 
       function updateStateFromSync(snapshot) {
+        const previousStreak = state.stats.streak;
         const currentActive = state.active;
         const currentSettings = state.settings;
         state = sanitizeState(snapshot.state);
@@ -598,6 +599,7 @@ import "./motion-quality.js";
         applyTheme();
         syncSettingsControls();
         applyLang();
+        if (previousStreak !== state.stats.streak) prepareStreakShareCard();
         if (activeDrawerId === "history-drawer") renderHistory();
         if (progressChanged && state.settings.remindersEnabled) {
           syncReminderState().catch((error) => {
@@ -1101,6 +1103,7 @@ import "./motion-quality.js";
       let lastRenderedStreak = state.stats.streak;
       let streakShareCardBlob = null;
       let streakShareCardCount = 0;
+      let streakShareCardPreparationId = 0;
       let activeDrawerId = null;
       let isKeypadActive = false;
       let reminderPublicKey = null;
@@ -2361,6 +2364,7 @@ import "./motion-quality.js";
       }
 
       function recordDailyActivity() {
+        const previousStreak = state.stats.streak;
         const key = todayKey(0);
         const isFirstOfDay = !state.stats.dailyActivity[key] || state.stats.dailyActivity[key] === 0;
         state.stats.dailyActivity[key] = (state.stats.dailyActivity[key] || 0) + 1;
@@ -2368,6 +2372,7 @@ import "./motion-quality.js";
         state.stats.streak = newStreak;
         if (newStreak > state.stats.bestStreak) state.stats.bestStreak = newStreak;
         updateStreakOdometer(newStreak);
+        if (newStreak !== previousStreak) prepareStreakShareCard();
         
         // Trigger spectacular flame ignite animation on first solve of the day
         if (isFirstOfDay) {
@@ -2797,6 +2802,7 @@ import "./motion-quality.js";
             recentPairs = [];
             state.stats.streak = 0;
             updateStreakOdometer(0);
+            prepareStreakShareCard();
             renderHistory();
             renderClearControls();
             syncMeta.epoch = Math.max(Date.now(), syncMeta.epoch + 1);
@@ -3015,27 +3021,34 @@ import "./motion-quality.js";
 
       async function prepareStreakShareCard() {
         const L = (t() || {}).streakShare || {};
+        const count = Math.max(0, Math.floor(Number(state.stats.streak) || 0));
+        const preparationId = ++streakShareCardPreparationId;
         el.btnShareStreak.disabled = true;
         el.btnDownloadStreak.disabled = true;
         el.streakShareStatus.textContent = L.preparing || "";
-        streakShareCardBlob = null;
-        streakShareCardCount = Math.max(0, Math.floor(Number(state.stats.streak) || 0));
-        el.streakSharePreview.alt = typeof L.alt === "function" ? L.alt(streakShareCardCount) : "";
+        el.streakSharePreview.alt = typeof L.alt === "function" ? L.alt(count) : "";
 
         try {
           const quote = await getRandomQuote();
-          const canvas = createStreakShareCanvas(streakShareCardCount, quote);
-          el.streakSharePreview.src = canvas.toDataURL("image/png");
-          streakShareCardBlob = await new Promise((resolve, reject) => {
-            canvas.toBlob((blob) => {
-              if (blob) resolve(blob);
+          if (preparationId !== streakShareCardPreparationId) return;
+          const canvas = createStreakShareCanvas(count, quote);
+          const dataUrl = canvas.toDataURL("image/png");
+          const blob = await new Promise((resolve, reject) => {
+            canvas.toBlob((result) => {
+              if (result) resolve(result);
               else reject(new Error("Canvas could not create a PNG blob"));
             }, "image/png");
           });
+          if (preparationId !== streakShareCardPreparationId) return;
+          streakShareCardBlob = blob;
+          streakShareCardCount = count;
+          el.streakSharePreview.src = dataUrl;
+          el.streakSharePreview.alt = typeof L.alt === "function" ? L.alt(count) : "";
           el.btnShareStreak.disabled = false;
           el.btnDownloadStreak.disabled = false;
           el.streakShareStatus.textContent = L.ready;
         } catch (err) {
+          if (preparationId !== streakShareCardPreparationId) return;
           console.error("[vietaa] streak card generation failed:", err);
           el.streakShareStatus.textContent = L.imageError;
         }
@@ -3104,9 +3117,9 @@ import "./motion-quality.js";
           await filesystem.writeFile({
             path: fileName,
             data: base64,
-            directory: "DATA",
+            directory: "CACHE",
           });
-          const { uri } = await filesystem.getUri({ path: fileName, directory: "DATA" });
+          const { uri } = await filesystem.getUri({ path: fileName, directory: "CACHE" });
           const L = (t() || {}).streakShare || {};
           const shareText = typeof L.message === "function" ? L.message(streakShareCardCount) : "";
           await share.share({
@@ -3621,9 +3634,11 @@ import "./motion-quality.js";
       el.langSeg.addEventListener("click", (e) => {
         const btn = e.target.closest(".seg-btn");
         if (!btn) return;
+        const languageChanged = state.settings.lang !== btn.dataset.langVal;
         state.settings.lang = btn.dataset.langVal;
         applyLang();
         saveState();
+        if (languageChanged) prepareStreakShareCard();
         if (state.settings.remindersEnabled) {
           syncReminderState().catch((err) => {
             console.error("[vietaa] reminder language sync failed:", err);
@@ -3810,7 +3825,6 @@ import "./motion-quality.js";
       // Drawers
       el.streakPill.addEventListener("click", () => {
         openDrawer(el.streakShareModal, el.streakPill);
-        prepareStreakShareCard();
       });
       el.btnHistory.addEventListener("click", () => {
         renderHistory();
@@ -3947,6 +3961,8 @@ import "./motion-quality.js";
         if (e.key !== STORAGE_KEY || !e.newValue) return;
         try {
           const incoming = sanitizeState(JSON.parse(e.newValue));
+          const previousStreak = state.stats.streak;
+          const previousLang = state.settings.lang;
           state.history = incoming.history;
           state.stats = incoming.stats;
           state.settings = incoming.settings;
@@ -3961,6 +3977,7 @@ import "./motion-quality.js";
           applyKeypadMode();
           syncSettingsControls();
           applyLang();
+          if (previousStreak !== dayStreak || previousLang !== state.settings.lang) prepareStreakShareCard();
           syncReminderState().catch((err) => {
             console.error("[vietaa] cross-tab reminder sync failed:", err);
             setReminderStatus(err.message || t().reminders.syncFailed);
@@ -4065,6 +4082,8 @@ import "./motion-quality.js";
           settleTopbar();
         }, 220);
         window.addEventListener("load", settleTopbar, { once: true });
+
+        await prepareStreakShareCard();
       }
 
       // Debug: expose flame ignite trigger globally for testing

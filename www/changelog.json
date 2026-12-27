@@ -1,6 +1,22 @@
 {
   "versions": [
     {
+      "version": "3.17",
+      "date": "2026-12-27",
+      "bugFixes": [
+        "Fixed Android streak sharing so the generated image appears in the share sheet"
+      ],
+      "bugFixesEs": [
+        "Corregido el uso compartido de rachas en Android para que la imagen generada aparezca en la hoja de compartir"
+      ],
+      "improvements": [
+        "Prepare the streak share image during startup so the modal opens with the image ready"
+      ],
+      "improvementsEs": [
+        "Prepara la imagen para compartir la racha durante el inicio para que el modal se abra con la imagen lista"
+      ]
+    },
+    {
       "version": "3.16",
       "date": "2026-12-28",
       "bugFixes": [
