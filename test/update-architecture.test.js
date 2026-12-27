@@ -13,6 +13,7 @@ describe("OTA architecture regressions", () => {
     expect(app).not.toMatch(/localStorage\.setItem\(UPDATE_HTML_KEY/);
     expect(app).toContain("createNativeReleaseManager");
     expect(app).toContain("reportStartupHealth");
+    expect(app).not.toContain("registerPlugin(");
   });
 
   it("selects a verified release before both native first navigations", () => {
@@ -46,6 +47,10 @@ describe("OTA architecture regressions", () => {
     expect(app).toContain("manualUpdateCheck");
     expect(app).toContain("btnManualUpdate");
     expect(app).toContain("fetchUpdateState");
+    expect(app).toContain('capacitorPlugin("LocalNotifications"');
+    const manager = read("www/js/release-manager.js");
+    expect(manager).toContain('capacitorPlugin("ReleaseManager"');
+    expect(manager).toContain('capacitorPlugin("Filesystem"');
     expect(en).toContain("checkNow");
     expect(es).toContain("checkNow");
   });

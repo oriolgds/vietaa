@@ -211,6 +211,32 @@ describe("native release manager", () => {
     expect(plugin.markHealthy).toHaveBeenCalledTimes(1);
   });
 
+  it("resolves plugins from Capacitor.Plugins when registerPlugin is unavailable", async () => {
+    const fixtureValue = fixture();
+    const filesystem = filesystemFake();
+    const plugin = pluginFake();
+    const capacitor = {
+      getPlatform: () => "android",
+      Plugins: { ReleaseManager: plugin, Filesystem: filesystem },
+    };
+    const fetchImpl = vi.fn(async (url) => {
+      if (url === RELEASE_MANIFEST_URL) return response(fixtureValue.manifest);
+      if (url === fixtureValue.manifest.bundleUrl) return response(fixtureValue.archive, true);
+      throw new Error(`Unexpected URL ${url}`);
+    });
+    const manager = await NativeReleaseManager.create({ capacitor, fetchImpl, storage: { removeItem() {} } });
+    const staged = await manager.stageRelease(fixtureValue.manifest);
+    expect(staged.releaseId).toBe(fixtureValue.manifest.id);
+    expect(plugin.validateRelease).toHaveBeenCalledWith({ releaseId: staged.releaseId });
+  });
+
+  it("reports native_unavailable when the bridge exposes no plugins", async () => {
+    await expect(NativeReleaseManager.create({ capacitor: { getPlatform: () => "android" } }))
+      .rejects.toMatchObject({ code: "native_unavailable" });
+    await expect(NativeReleaseManager.create({}))
+      .rejects.toMatchObject({ code: "native_unavailable" });
+  });
+
   it("migrates only obsolete update keys and preserves user data", () => {
     const fixtureValue = fixture();
     const { manager, values } = managerFor(fixtureValue);

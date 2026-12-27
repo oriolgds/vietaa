@@ -1,3 +1,4 @@
+import { capacitorPlugin } from "./capacitor-utils.js";
 import {
   LEGACY_UPDATE_KEYS,
   RELEASE_MANIFEST_URL,
@@ -96,11 +97,11 @@ export class NativeReleaseManager {
 
   static async create(options = {}) {
     const manager = new NativeReleaseManager(options);
-    if (!manager.capacitor || typeof manager.capacitor.registerPlugin !== "function") {
+    if (!manager.capacitor) {
       throw new ReleaseError("native_unavailable", "The native release manager is not available.");
     }
-    manager.plugin = manager.plugin ?? manager.capacitor.registerPlugin("ReleaseManager");
-    manager.filesystem = manager.filesystem ?? manager.capacitor.registerPlugin("Filesystem");
+    manager.plugin = manager.plugin ?? capacitorPlugin("ReleaseManager", manager.capacitor);
+    manager.filesystem = manager.filesystem ?? capacitorPlugin("Filesystem", manager.capacitor);
     if (!manager.plugin || !manager.filesystem) {
       throw new ReleaseError("native_unavailable", "Native release plugins are not available.");
     }

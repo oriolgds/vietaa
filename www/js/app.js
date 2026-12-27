@@ -6,6 +6,7 @@ import { createSynthTonePlayer } from "./audio-utils.js";
 import { positionIndicator, syncSegmented } from "./ui-controls.js";
 import { versionGreater, getNewVersions } from "./version-utils.js";
 import { canonicalSnapshot, storageStateFingerprint, longestRecordedStreak, mergeSyncSnapshots } from "./sync-utils.js";
+import { capacitorPlugin } from "./capacitor-utils.js";
 import { createNativeReleaseManager } from "./release-manager.js";
 import { LEGACY_UPDATE_KEYS } from "./release-utils.js";
 import { burstWinterSnow, initWinterDecoration, setWinterSnowProgress } from "./winter-decoration.js";
@@ -3230,8 +3231,8 @@ import "./motion-quality.js";
       }
 
       function getNativeLocalNotifications() {
-        if (!isNativeApp() || typeof window.Capacitor.registerPlugin !== "function") return null;
-        return window.Capacitor.registerPlugin("LocalNotifications");
+        if (!isNativeApp()) return null;
+        return capacitorPlugin("LocalNotifications", window.Capacitor);
       }
 
       async function scheduleNativeReminder(enable, requestPermission = false) {

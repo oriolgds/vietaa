@@ -81,6 +81,8 @@ The custom plugin is registered in app source, not in generated Capacitor plugin
 
 Both platforms use Capacitor's existing local scheme handler and bridge. The plugin does not replace the WebView or duplicate application business logic.
 
+The injected native bridge exposes plugin proxies at `Capacitor.Plugins.<name>`; it does not provide `Capacitor.registerPlugin`. `www/js/capacitor-utils.js` resolves plugins through `Capacitor.registerPlugin` when a runtime provides it and falls back to `Capacitor.Plugins` on the injected bridge. The same resolver is used for `ReleaseManager`, `Filesystem`, and `LocalNotifications`.
+
 After changing canonical files in `www/`, use the normal Capacitor synchronization workflow when preparing a native build. Generated `android/app/src/main/assets/public/` and `ios/App/App/public/` copies are not edited manually.
 
 ## Migration and data
