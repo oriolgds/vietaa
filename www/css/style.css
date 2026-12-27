@@ -1943,6 +1943,102 @@
     .github-repo-link {
       align-self: flex-start;
       text-decoration: none;
+      background: linear-gradient(45deg, #24292e 0%, #24292e 25%, #24292e 50%, #24292e 75%, #24292e 100%);
+      background-size: 200% 200%;
+      color: #fff;
+      box-shadow: 0 0 12px rgba(36, 41, 46, 0.5);
+      position: relative;
+      overflow: hidden;
+      animation: github-gradient 4s ease infinite;
+    }
+
+    .github-repo-link svg {
+      color: #fff;
+    }
+
+    .github-repo-link::after {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      background: linear-gradient(45deg, #586069, #3d4247, #24292e, #24292e, #24292e);
+      background-size: 200% 200%;
+      z-index: -1;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      border-radius: inherit;
+      animation: github-gradient 4s ease infinite;
+    }
+
+    .github-repo-link:hover::after,
+    .github-repo-link:focus-visible::after {
+      opacity: 1;
+    }
+
+    .github-about-section {
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--glass-border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .github-about-title {
+      margin: 0;
+      font-size: 1rem;
+      color: var(--ink);
+    }
+
+    .github-about-desc {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+    }
+
+    .github-instagram-link {
+      align-self: flex-start;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+      background-size: 200% 200%;
+      color: #fff;
+      box-shadow: 0 0 12px rgba(188, 24, 136, 0.5);
+      position: relative;
+      overflow: hidden;
+      animation: insta-gradient 3s ease infinite;
+    }
+
+    .github-instagram-link::after {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+      background-size: 200% 200%;
+      z-index: -1;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      border-radius: inherit;
+      animation: insta-gradient 3s ease infinite;
+    }
+
+    .github-instagram-link:hover::after,
+    .github-instagram-link:focus-visible::after {
+      opacity: 1;
+    }
+
+    @keyframes insta-gradient {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes github-gradient {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
     }
 
     @keyframes sync-icon-spin {
