@@ -19,6 +19,12 @@ export function snowLevelForSolved(solved = 0) {
   return level;
 }
 
+export function isSnowSeasonActive(date = new Date()) {
+  const month = date.getMonth();
+  const day = date.getDate();
+  return (month === 11 && day >= 21) || (month === 0 && day <= 8);
+}
+
 export function snowParticleTarget(profile = "balanced", level = 0) {
   const normalizedProfile = PROFILE_SNOW_COUNTS[profile] ? profile : "balanced";
   const safeLevel = Math.max(0, Math.min(SNOW_LEVEL_THRESHOLDS.length - 1, Math.floor(Number(level) || 0)));
@@ -104,9 +110,11 @@ function createController() {
   let level = 0;
   let burstUntil = 0;
   let destroyed = false;
+  let seasonWasActive = null;
+  let seasonTimer = null;
 
   const profile = () => window.VietaaMotion?.getProfile?.() || "balanced";
-  const canAnimate = () => !document.hidden &&
+  const canAnimate = () => isSnowSeasonActive() && !document.hidden &&
     !(reducedMotionQuery && reducedMotionQuery.matches) &&
     (window.VietaaMotion?.shouldAnimate?.("ambient") ?? true);
 
@@ -168,6 +176,18 @@ function createController() {
     flake.drawSize = fresh.drawSize;
     flake.rotation = fresh.rotation;
     flake.rotationSpeed = fresh.rotationSpeed;
+  }
+
+  function applySeason(force = false) {
+    const active = isSnowSeasonActive();
+    const changed = seasonWasActive !== active;
+    seasonWasActive = active;
+    canvas.style.display = active ? "" : "none";
+    const seasonKey = active ? "active" : "inactive";
+    if (document.documentElement.dataset.snowSeason !== seasonKey) {
+      document.documentElement.dataset.snowSeason = seasonKey;
+    }
+    if (force || changed) syncLoop();
   }
 
   function resize() {
@@ -285,7 +305,7 @@ function createController() {
 
   resize();
   setSolvedCount(0);
-  syncLoop();
+  applySeason(true);
 
   window.addEventListener("resize", resize);
   window.addEventListener("orientationchange", resize);
@@ -307,12 +327,15 @@ function createController() {
     });
   }
 
+  seasonTimer = window.setInterval(() => applySeason(false), 30000);
+
   return {
     setSolvedCount,
     burst,
     destroy() {
       destroyed = true;
       stop();
+      if (seasonTimer !== null) window.clearInterval(seasonTimer);
       window.removeEventListener("resize", resize);
       window.removeEventListener("orientationchange", resize);
       document.removeEventListener("visibilitychange", onVisibilityChange);

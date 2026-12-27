@@ -34,4 +34,19 @@ describe("OTA architecture regressions", () => {
     expect(script).toContain("validateExtractedRelease");
     expect(script).toContain("bundleUrl");
   });
+
+  it("exposes a manual native update check in settings", () => {
+    const html = read("www/index.html");
+    const app = read("www/js/app.js");
+    const en = read("www/js/lang/en.js");
+    const es = read("www/js/lang/es.js");
+    expect(html).toContain('id="sec-update"');
+    expect(html).toContain('id="btn-manual-update"');
+    expect(html).toContain('id="manual-update-status"');
+    expect(app).toContain("manualUpdateCheck");
+    expect(app).toContain("btnManualUpdate");
+    expect(app).toContain("fetchUpdateState");
+    expect(en).toContain("checkNow");
+    expect(es).toContain("checkNow");
+  });
 });

@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   SNOW_LEVEL_THRESHOLDS,
+  isSnowSeasonActive,
   snowLevelForSolved,
   snowParticleTarget,
 } from "../www/js/winter-decoration.js";
@@ -26,6 +27,17 @@ describe("winter page snowfall", () => {
     expect(snowLevelForSolved(35)).toBe(4);
     expect(snowLevelForSolved(500)).toBe(4);
     expect(snowLevelForSolved(Number.NaN)).toBe(0);
+  });
+
+  it("only enables snowfall from December 21 through January 8", () => {
+    expect(isSnowSeasonActive(new Date(2025, 10, 30))).toBe(false);
+    expect(isSnowSeasonActive(new Date(2025, 11, 20))).toBe(false);
+    expect(isSnowSeasonActive(new Date(2025, 11, 21))).toBe(true);
+    expect(isSnowSeasonActive(new Date(2025, 11, 31))).toBe(true);
+    expect(isSnowSeasonActive(new Date(2026, 0, 1))).toBe(true);
+    expect(isSnowSeasonActive(new Date(2026, 0, 8))).toBe(true);
+    expect(isSnowSeasonActive(new Date(2026, 0, 9))).toBe(false);
+    expect(isSnowSeasonActive(new Date(2026, 1, 14))).toBe(false);
   });
 
   it("scales the snowfall budget by motion profile and accumulation level", () => {
@@ -58,6 +70,8 @@ describe("winter page snowfall", () => {
     expect(css).not.toContain(".stage-card-shell");
     expect(winter).toContain("GRAVITY");
     expect(winter).toContain("window.innerWidth");
+    expect(winter).toContain("isSnowSeasonActive");
+    expect(winter).toContain("canvas.style.display");
     expect(winter).not.toContain("surfaceYAt");
     expect(winter).not.toContain("stage-card");
   });

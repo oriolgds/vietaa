@@ -201,6 +201,7 @@ export class NativeReleaseManager {
         }
         await removeDirectory(this.filesystem, finalPath, this.storageDirectory);
       }
+      await this.filesystem.mkdir({ path: `${RELEASE_ROOT}/releases`, directory: this.storageDirectory, recursive: true });
       await this.filesystem.rename({
         from: stagingPath,
         to: finalPath,

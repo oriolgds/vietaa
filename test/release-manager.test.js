@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
-import { NativeReleaseManager } from "../www/js/release-manager.js";
+import { NativeReleaseManager, RELEASE_ROOT } from "../www/js/release-manager.js";
 import { RELEASE_MANIFEST_URL, base64ToBytes, crc32 } from "../www/js/release-utils.js";
 
 const encoder = new TextEncoder();
@@ -101,6 +101,9 @@ function filesystemFake() {
     },
     async writeFile({ path, data }) { files.set(path, base64ToBytes(data)); },
     async rename({ from, to }) {
+      const directoryExists = (path) => directories.has(path) || [...directories].some((dir) => dir.startsWith(`${path}/`));
+      const parent = to.includes("/") ? to.slice(0, to.lastIndexOf("/")) : "";
+      if (parent && !directoryExists(parent)) throw new Error(`Missing directory ${parent}`);
       for (const [path, data] of [...files]) {
         if (path.startsWith(`${from}/`)) {
           files.delete(path);
@@ -161,6 +164,7 @@ describe("native release manager", () => {
     expect(staged.releaseId).toBe(fixtureValue.manifest.id);
     expect(plugin.validateRelease).toHaveBeenCalledWith({ releaseId: staged.releaseId });
     expect(plugin.activate).not.toHaveBeenCalled();
+    expect(filesystem.directories.has(`${RELEASE_ROOT}/releases`)).toBe(true);
     expect([...filesystem.directories].some((path) => path.endsWith(`/releases/${staged.releaseId}`))).toBe(true);
     await manager.activate(staged.releaseId);
     expect(plugin.activate).toHaveBeenCalledWith({ releaseId: staged.releaseId });

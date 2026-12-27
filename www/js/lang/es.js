@@ -187,6 +187,11 @@ window.__I18N_ES = {
   daysShort: ["D", "L", "M", "X", "J", "V", "S"],
   triesShort: (n) => `${n} int.`,
   update: {
+    section: "Actualización",
+    label: "Buscar actualizaciones",
+    settingsDesc: "Comprueba manualmente si hay una nueva versión compatible.",
+    checkNow: "Buscar ahora",
+    available: "Hay una actualización disponible.",
     title: "Actualización disponible",
     body: "Hay una nueva versión de Vietaa. ¿Quieres actualizar ahora?",
     upgrade: "Actualizar",

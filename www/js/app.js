@@ -80,6 +80,7 @@ import "./motion-quality.js";
         [el.btnUpdateUpgrade, el.btnUpdateClose, el.btnCloseUpdate, el.btnUpdate].forEach((button) => {
           if (button) button.disabled = busy;
         });
+        updateManualUpdateControls();
       }
 
       function showUpdateModal() {
@@ -112,22 +113,75 @@ import "./motion-quality.js";
         resumeAutoAdvance();
       }
 
+      function updateUpdateButton(result) {
+        if (!el.btnUpdate) return;
+        el.btnUpdate.style.display = result && !updateInstalling ? "flex" : "none";
+        el.btnUpdate.classList.toggle("show-dot", Boolean(result));
+      }
+
+      async function fetchUpdateState() {
+        const manager = await getReleaseManager();
+        if (!manager) return { result: null, managerAvailable: false };
+        const result = await manager.checkForUpdate(localAppVersion);
+        pendingUpdate = result;
+        updateUpdateButton(result);
+        return { result, managerAvailable: true };
+      }
+
       async function checkForUpdate() {
-        if (!window.Capacitor || !isNativeApp() || updateChecking) return;
+        if (!window.Capacitor || !isNativeApp() || updateChecking) return null;
         updateChecking = true;
         try {
-          const manager = await getReleaseManager();
-          const result = manager ? await manager.checkForUpdate(localAppVersion) : null;
-          pendingUpdate = result;
-          if (el.btnUpdate) {
-            el.btnUpdate.style.display = result && !updateInstalling ? "flex" : "none";
-            el.btnUpdate.classList.toggle("show-dot", Boolean(result));
-          }
+          const { result } = await fetchUpdateState();
+          return result;
         } catch (err) {
           // Offline and unsupported-manifest failures leave the current release usable.
           console.warn("[vietaa] update check failed:", err);
+          return null;
         } finally {
           updateChecking = false;
+          requestAnimationFrame(() => applyTopbarLayout());
+          updateManualUpdateControls();
+        }
+      }
+
+      function setManualUpdateStatus(message) {
+        if (el.manualUpdateStatus) el.manualUpdateStatus.textContent = message || "";
+      }
+
+      function updateManualUpdateControls() {
+        const available = isNativeApp();
+        if (el.secUpdate) el.secUpdate.style.display = available ? "" : "none";
+        if (el.updateSettingRow) el.updateSettingRow.style.display = available ? "" : "none";
+        if (el.btnManualUpdate) el.btnManualUpdate.disabled = !available || updateChecking || updateInstalling;
+      }
+
+      async function manualUpdateCheck() {
+        const L = tUpdate() || {};
+        if (!isNativeApp()) {
+          setManualUpdateStatus(L.nativeUnavailable || L.failed || "");
+          return;
+        }
+        if (updateChecking || updateInstalling) return;
+        updateChecking = true;
+        updateManualUpdateControls();
+        setManualUpdateStatus(L.checking || "");
+        try {
+          const { result, managerAvailable } = await fetchUpdateState();
+          if (!managerAvailable) throw new Error(L.nativeUnavailable || L.failed || "Native updates are unavailable.");
+          if (result) {
+            setManualUpdateStatus(L.available || L.title || "");
+            closeAllDrawers();
+            showUpdateModal();
+          } else {
+            setManualUpdateStatus(L.upToDate || "");
+          }
+        } catch (error) {
+          console.warn("[vietaa] manual update check failed:", error);
+          setManualUpdateStatus(error?.message || L.failed || "");
+        } finally {
+          updateChecking = false;
+          updateManualUpdateControls();
           requestAnimationFrame(() => applyTopbarLayout());
         }
       }
@@ -1125,6 +1179,10 @@ import "./motion-quality.js";
         btnSyncJoin: document.getElementById("btn-sync-join"),
         syncStatusIcon: document.getElementById("sync-status-icon"),
         syncStatusText: document.getElementById("sync-status-text"),
+        secUpdate: document.getElementById("sec-update"),
+        updateSettingRow: document.getElementById("update-setting-row"),
+        btnManualUpdate: document.getElementById("btn-manual-update"),
+        manualUpdateStatus: document.getElementById("manual-update-status"),
         btnViewChangelog: document.getElementById("btn-view-changelog"),
         mSolved: document.getElementById("m-solved"),
         mFirst: document.getElementById("m-first"),
@@ -1418,6 +1476,13 @@ import "./motion-quality.js";
         document.getElementById("kp-auto").textContent = L.kpAuto;
         document.getElementById("kp-on").textContent = L.kpOn;
         document.getElementById("kp-off").textContent = L.kpOff;
+
+        const updateStrings = L.update || {};
+        document.getElementById("sec-update").textContent = updateStrings.section || "";
+        document.getElementById("lbl-manual-update").textContent = updateStrings.label || "";
+        document.getElementById("desc-manual-update").textContent = updateStrings.settingsDesc || "";
+        if (el.btnManualUpdate) el.btnManualUpdate.textContent = updateStrings.checkNow || updateStrings.upgrade || "";
+        updateManualUpdateControls();
 
         // Changelog on startup setting
         document.getElementById("lbl-view-changelog").textContent = L.viewChangelog || "View changelog";
@@ -3620,6 +3685,11 @@ import "./motion-quality.js";
         el.btnViewChangelog.addEventListener("click", () => {
           closeAllDrawers();
           showChangelogModal();
+        });
+      }
+      if (el.btnManualUpdate) {
+        el.btnManualUpdate.addEventListener("click", () => {
+          manualUpdateCheck();
         });
       }
       el.btnGithub.addEventListener("click", () => {
