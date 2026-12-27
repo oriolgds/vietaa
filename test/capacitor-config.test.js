@@ -31,6 +31,8 @@ describe("Capacitor config", () => {
       const configUrl = pathToFileURL(path.join(fixtureRoot, "capacitor.config.js")).href;
       const { default: config } = await import(configUrl);
 
+      expect(config.loggingBehavior).toBe("none");
+      expect(config.android.webContentsDebuggingEnabled).toBe(false);
       expect(config.android.buildOptions).toEqual({
         keystorePath: "/tmp/upload-test.jks",
         keystorePassword: "store-test-password",

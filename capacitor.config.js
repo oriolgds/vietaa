@@ -1,6 +1,13 @@
 import { existsSync, readFileSync } from 'node:fs';
 
 const config = JSON.parse(readFileSync(new URL('./capacitor.config.json', import.meta.url), 'utf8'));
+
+config.loggingBehavior = 'none';
+config.android = {
+  ...config.android,
+  webContentsDebuggingEnabled: false,
+};
+
 const propertiesPath = new URL('./android/key.properties', import.meta.url);
 
 if (existsSync(propertiesPath)) {
