@@ -8,6 +8,7 @@ import { versionGreater, getNewVersions } from "./version-utils.js";
 import { canonicalSnapshot, storageStateFingerprint, longestRecordedStreak, mergeSyncSnapshots } from "./sync-utils.js";
 import { createNativeReleaseManager } from "./release-manager.js";
 import { LEGACY_UPDATE_KEYS } from "./release-utils.js";
+import { burstWinterSnow, initWinterDecoration, setWinterSnowProgress } from "./winter-decoration.js";
 import "./motion-quality.js";
 
 (async () => {
@@ -264,6 +265,7 @@ import "./motion-quality.js";
       let suppressLivePublish = false;
 
       function saveState() {
+        setWinterSnowProgress(state.stats.solved);
         try {
           if (current && status === "active") {
             state.active = {
@@ -1190,6 +1192,9 @@ import "./motion-quality.js";
         changelogBody: document.getElementById("changelog-body"),
         btnChangelogClose: document.getElementById("btn-changelog-close")
       };
+
+      initWinterDecoration();
+      setWinterSnowProgress(state.stats.solved);
 
       const t = () => I18N[state.settings.lang] || I18N.es;
 
@@ -2323,6 +2328,7 @@ import "./motion-quality.js";
 
           renderParabola(true, true);
           triggerSuccessFX();
+          burstWinterSnow();
           playSound("success");
           if (navigator.vibrate) navigator.vibrate([10, 24, 14]);
 

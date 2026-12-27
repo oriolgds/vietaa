@@ -252,7 +252,7 @@ Web Push runs through a Cloudflare Worker. When enabled on the web, the Worker s
 
 ### Cloudflare setup
 
-For ordinary web/PWA deployments, the Pages project deploys this repository with `www/` as its static output directory and keeps the root `functions/` directory available for Pages Functions. Native OTA releases additionally require `npm run release:pages` and deploying its generated `release-pages/` directory so the public manifest and versioned archives are present; see the [OTA update guide](docs/ota-updates.md).
+For web/PWA and native OTA deployments, set the Cloudflare Pages build command to `npm run release:pages` and the output directory to `release-pages`. This generates the complete application, public release manifest, and versioned archives while keeping the root `functions/` directory available for Pages Functions; see the [OTA update guide](docs/ota-updates.md).
 
 1. Create a KV namespace and copy its returned ID into `workers/wrangler.toml`:
 

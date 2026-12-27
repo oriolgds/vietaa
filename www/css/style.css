@@ -356,6 +356,13 @@
       background-size: 180px 180px;
     }
 
+    .xmas-snow-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
     /* ============================================================
        PRIMARY VIEWPORT SHELL
        ============================================================ */
