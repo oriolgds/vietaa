@@ -3,12 +3,22 @@ import {
   clamp,
   normalizeZero,
   parseStrictInt,
+  parseStrictRat,
   factorPairs,
   fmtNum,
   formatEquationPlain,
   formatEquationHTML,
   formatFactorizedHTML,
   formatDurationShort,
+  formatRat,
+  isRat,
+  makeRat,
+  ratAdd,
+  ratEq,
+  ratMul,
+  ratNeg,
+  ratSqrt,
+  ratToNumber,
   MINUS,
 } from "../www/js/math-utils.js";
 
@@ -224,6 +234,61 @@ describe("HTML equation formatting", () => {
     expect(formatFactorizedHTML(0, 0)).toBe("<i>x</i><sup>2</sup> = 0");
     expect(formatFactorizedHTML(3, 3)).toBe("(<i>x</i> − 3)<sup>2</sup> = 0");
     expect(formatFactorizedHTML(0, 4)).toBe("<i>x</i>(<i>x</i> − 4) = 0");
+  });
+});
+
+describe("rational numbers", () => {
+  it("makeRat reduces fractions and normalizes signs", () => {
+    expect(makeRat(2, 4)).toEqual({ n: 1, d: 2 });
+    expect(makeRat(-2, -4)).toEqual({ n: 1, d: 2 });
+    expect(makeRat(0, 7)).toEqual({ n: 0, d: 1 });
+    expect(makeRat(3, 0)).toBeNull();
+    expect(makeRat(1.5, 2)).toBeNull();
+  });
+
+  it("performs exact rational arithmetic", () => {
+    expect(ratAdd({ n: 1, d: 2 }, { n: 1, d: 3 })).toEqual({ n: 5, d: 6 });
+    expect(ratMul({ n: 1, d: 2 }, { n: 2, d: 3 })).toEqual({ n: 1, d: 3 });
+    expect(ratNeg({ n: 3, d: 4 })).toEqual({ n: -3, d: 4 });
+    expect(ratEq({ n: 2, d: 4 }, { n: 1, d: 2 })).toBe(true);
+    expect(ratEq(2, { n: 4, d: 2 })).toBe(true);
+    expect(ratToNumber({ n: 1, d: 4 })).toBe(0.25);
+  });
+
+  it("ratSqrt only resolves perfect-square rationals", () => {
+    expect(ratSqrt({ n: 1, d: 4 })).toEqual({ n: 1, d: 2 });
+    expect(ratSqrt({ n: 2, d: 9 })).toBeNull();
+    expect(ratSqrt({ n: -1, d: 4 })).toBeNull();
+  });
+
+  it("parseStrictRat accepts integers and fractions", () => {
+    expect(parseStrictRat("3")).toEqual({ n: 3, d: 1 });
+    expect(parseStrictRat("-3/4")).toEqual({ n: -3, d: 4 });
+    expect(parseStrictRat("−1/2")).toEqual({ n: -1, d: 2 });
+    expect(parseStrictRat("2/4")).toEqual({ n: 1, d: 2 });
+    expect(parseStrictRat("1/0")).toBeNull();
+    expect(parseStrictRat("1/2/3")).toBeNull();
+    expect(parseStrictRat("0.5")).toBeNull();
+    expect(parseStrictRat("")).toBeNull();
+    expect(parseStrictRat("abc")).toBeNull();
+  });
+
+  it("formats rationals for display", () => {
+    expect(formatRat({ n: 3, d: 1 })).toBe("3");
+    expect(formatRat({ n: -1, d: 2 })).toBe("−1/2");
+    expect(fmtNum({ n: 2, d: 3 })).toBe("2/3");
+    expect(fmtNum({ n: 4, d: 2 })).toBe("2");
+    expect(isRat({ n: 1, d: 2 })).toBe(true);
+    expect(isRat(3)).toBe(false);
+  });
+
+  it("renders fractional coefficients and roots", () => {
+    expect(formatEquationPlain({ n: -3, d: 4 }, { n: 1, d: 8 }))
+      .toBe("x² − (3/4)x + 1/8 = 0");
+    expect(formatEquationHTML({ n: -3, d: 4 }, { n: 1, d: 8 })).toContain("eq-frac");
+    expect(formatFactorizedHTML({ n: 1, d: 2 }, { n: 1, d: 3 })).toContain("eq-frac");
+    expect(formatFactorizedHTML({ n: 2, d: 1 }, { n: 3, d: 1 }))
+      .toBe("(<i>x</i> − 2)(<i>x</i> − 3) = 0");
   });
 });
 

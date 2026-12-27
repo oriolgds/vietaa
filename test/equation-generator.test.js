@@ -5,6 +5,15 @@ import {
   LEVEL_PRODUCT_LIMITS,
   normalizeZero,
 } from "../www/js/equation-generator.js";
+import {
+  isRat,
+  ratAdd,
+  ratCmp,
+  ratEq,
+  ratMul,
+  ratNeg,
+  ratToNumber,
+} from "../www/js/math-utils.js";
 
 function createSettings(overrides = {}) {
   return {
@@ -69,6 +78,41 @@ describe("equation generator", () => {
       const equation = generateEquation(createSettings(), recentPairs);
       expect(`${equation.r1},${equation.r2}`).not.toBe("-3,4");
     }
+  });
+
+  it("generates ordered rational roots that satisfy Vieta relations", () => {
+    for (const level of ["fraction", "boss"]) {
+      for (let i = 0; i < 200; i++) {
+        const equation = generateEquation(createSettings({ level }), []);
+        expect(isRat(equation.r1)).toBe(true);
+        expect(isRat(equation.r2)).toBe(true);
+        expect(ratCmp(equation.r1, equation.r2)).toBeLessThanOrEqual(0);
+        expect(ratEq(equation.a, ratNeg(ratAdd(equation.r1, equation.r2)))).toBe(true);
+        expect(ratEq(equation.b, ratMul(equation.r1, equation.r2))).toBe(true);
+        expect(equation.level).toBe(level);
+      }
+    }
+  });
+
+  it("produces fractions in the fraction level and larger values in boss", () => {
+    let sawFraction = false;
+    for (let i = 0; i < 200; i++) {
+      const equation = generateEquation(createSettings({ level: "fraction" }), []);
+      if (equation.r1.d !== 1 || equation.r2.d !== 1) sawFraction = true;
+      expect(Math.abs(ratToNumber(equation.r1))).toBeLessThanOrEqual(10);
+      expect(Math.abs(ratToNumber(equation.r2))).toBeLessThanOrEqual(10);
+    }
+    expect(sawFraction).toBe(true);
+
+    let sawBig = false;
+    for (let i = 0; i < 200; i++) {
+      const equation = generateEquation(createSettings({ level: "boss" }), []);
+      if (Math.abs(ratToNumber(equation.r1)) > 10 || Math.abs(ratToNumber(equation.r2)) > 10 ||
+          Math.abs(ratToNumber(equation.a)) > 10 || Math.abs(ratToNumber(equation.b)) > 10) {
+        sawBig = true;
+      }
+    }
+    expect(sawBig).toBe(true);
   });
 
   it("supports a seeded random source for deterministic tests", () => {

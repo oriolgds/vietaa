@@ -37,7 +37,9 @@ window.__I18N_ES = {
     easy: "Básico (|r| ≤ 9; |b| ≤ 81)",
     medium: "Medio (|r| ≤ 15; |b| ≤ 100)",
     hard: "Difícil (|r| ≤ 24)",
-    extreme: "Extremo (|r| ≤ 36)"
+    extreme: "Extremo (|r| ≤ 36)",
+    fraction: "Fracciones (den ≤ 8)",
+    boss: "Jefe · fracciones grandes (|r| ≤ 48)"
   },
   hint: "Pista",
   skip: "Omitir",
@@ -56,6 +58,7 @@ window.__I18N_ES = {
   solvedTries: (n, sec) => `Resuelto · ${n} intentos · ${sec} s`,
   missingBoth: "Introduce x₁ y x₂.",
   invalidInt: "Entero requerido.",
+  invalidRat: "Fracción inválida (ej. 3/4).",
   signsInverted: "Signos invertidos. Prueba (−x₁, −x₂).",
   skippedTag: "Omitida",
   revealedTag: "Mostrada",
@@ -167,7 +170,7 @@ window.__I18N_ES = {
   graphHidden: "y = x² + ax + b · oculta hasta resolver",
   refEyebrow: "Fundamento",
   refTitle: "Relaciones de Vieta",
-  refBody: "Al factorizar una cuadrática mónica con raíces enteras y expandir el producto, los coeficientes quedan determinados directamente por la suma y el producto de las raíces.",
+  refBody: "Al factorizar una cuadrática mónica con raíces racionales y expandir el producto, los coeficientes quedan determinados directamente por la suma y el producto de las raíces.",
   refMatrixEyebrow: "Matriz de signos",
   thCond: "Condición",
   thRoots: "Raíces",

@@ -1,5 +1,5 @@
-import { clamp, normalizeZero, parseStrictInt, factorPairs, fmtNum, formatEquationPlain, formatEquationHTML, formatFactorizedHTML, formatDurationShort } from "./math-utils.js";
-import { generateEquation as generateEquationPure } from "./equation-generator.js";
+import { clamp, parseStrictInt, parseStrictRat, factorPairs, fmtNum, formatEquationPlain, formatEquationHTML, formatFactorizedHTML, formatDurationShort, isRat, ratAdd, ratAbs, ratCmp, ratEq, ratKey, ratMul, ratNeg, ratSqrt, ratSign, ratIsZero, ratToNumber, toRat } from "./math-utils.js";
+import { generateEquation as generateEquationPure, isFractionLevel } from "./equation-generator.js";
 import { createDefaultState, sanitizeState } from "./app-state.js";
 import { generateReminderCurvePath } from "./graph-utils.js";
 import { createSynthTonePlayer } from "./audio-utils.js";
@@ -150,6 +150,21 @@ import "./motion-quality.js";
         if (el.manualUpdateStatus) el.manualUpdateStatus.textContent = message || "";
       }
 
+      function setUpdateProgress(percent) {
+        if (!el.updateProgress) return;
+        if (percent === null) {
+          el.updateProgress.classList.add("is-indeterminate");
+          el.updateProgress.removeAttribute("aria-valuenow");
+          if (el.updateProgressValue) el.updateProgressValue.textContent = "";
+          return;
+        }
+        el.updateProgress.classList.remove("is-indeterminate");
+        const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+        el.updateProgress.style.setProperty("--pct", `${clamped}%`);
+        el.updateProgress.setAttribute("aria-valuenow", String(clamped));
+        if (el.updateProgressValue) el.updateProgressValue.textContent = `${clamped}%`;
+      }
+
       function updateManualUpdateControls() {
         const available = isNativeApp();
         if (el.secUpdate) el.secUpdate.style.display = available ? "" : "none";
@@ -205,8 +220,8 @@ import "./motion-quality.js";
         if (el.updateBody) el.updateBody.textContent = L.downloading;
         if (el.updateStatus) el.updateStatus.textContent = L.downloading;
         if (el.updateProgress) {
-          el.updateProgress.style.display = "block";
-          el.updateProgress.value = 0;
+          el.updateProgress.style.display = "flex";
+          setUpdateProgress(0);
           el.updateProgress.setAttribute("aria-label", L.progressLabel || L.downloading);
         }
         if (el.btnUpdateUpgrade) el.btnUpdateUpgrade.textContent = L.downloadingShort || L.checking;
@@ -223,11 +238,12 @@ import "./motion-quality.js";
             if (progress.phase === "writing") {
               if (el.updateBody) el.updateBody.textContent = L.validating;
               if (el.updateStatus) el.updateStatus.textContent = `${L.validating} ${progress.written}/${progress.total}`;
+              setUpdateProgress(null);
               return;
             }
             if (progress.total) {
               const percent = Math.min(99, Math.round((progress.loaded / progress.total) * 100));
-              if (el.updateProgress) el.updateProgress.value = percent;
+              setUpdateProgress(percent);
               if (el.updateBody) el.updateBody.textContent = `${L.downloading} ${percent}%`;
               if (el.updateStatus) el.updateStatus.textContent = `${L.downloading} ${percent}%`;
             }
@@ -242,7 +258,7 @@ import "./motion-quality.js";
           // Keep this drawer and its confirmation visible until that navigation replaces it.
           if (el.updateBody) el.updateBody.textContent = L.restarting;
           if (el.updateStatus) el.updateStatus.textContent = L.restarting;
-          if (el.updateProgress) el.updateProgress.value = 100;
+          if (el.updateProgress) setUpdateProgress(100);
           if (el.btnUpdateUpgrade) el.btnUpdateUpgrade.textContent = L.restarting;
           const activatedId = staged.releaseId;
           setTimeout(() => {
@@ -571,7 +587,7 @@ import "./motion-quality.js";
         }
         recentPairs = [];
         for (const entry of state.history.slice(0, 20)) {
-          recentPairs.push(entry.r1 <= entry.r2 ? `${entry.r1},${entry.r2}` : `${entry.r2},${entry.r1}`);
+          recentPairs.push(rootPairKey(entry.r1, entry.r2));
         }
         lastRenderedStreak = state.stats.streak;
         el.streakOdo.innerHTML = `<span class="odometer-slot">${state.stats.streak}</span>`;
@@ -700,15 +716,17 @@ import "./motion-quality.js";
 
       function sanitizeLiveSnapshot(raw) {
         if (!raw || typeof raw !== "object") throw new Error("Invalid live sync state.");
-        const validLevels = ["easy", "medium", "hard", "extreme"];
+        const validLevels = ["easy", "medium", "hard", "extreme", "fraction", "boss"];
         const validStatuses = ["active", "correct", "revealed", "skipped"];
+        const isScalar = (x) => Number.isSafeInteger(x) || isRat(x);
         let liveCurrent = null;
         if (raw.current !== null) {
           const item = raw.current;
-          if (!item || !Number.isSafeInteger(item.a) || !Number.isSafeInteger(item.b) ||
-              !Number.isSafeInteger(item.r1) || !Number.isSafeInteger(item.r2) ||
-              item.a !== -(item.r1 + item.r2) || item.b !== item.r1 * item.r2 ||
-              !validLevels.includes(item.level)) {
+          if (!item || !isScalar(item.a) || !isScalar(item.b) ||
+              !isScalar(item.r1) || !isScalar(item.r2) ||
+              !validLevels.includes(item.level) ||
+              !ratEq(item.a, ratNeg(ratAdd(item.r1, item.r2))) ||
+              !ratEq(item.b, ratMul(item.r1, item.r2))) {
             throw new Error("Invalid live equation.");
           }
           liveCurrent = {
@@ -727,8 +745,8 @@ import "./motion-quality.js";
         return {
           current: liveCurrent,
           status: liveCurrent && validStatuses.includes(raw.status) ? raw.status : "active",
-          draftR1: sanitizeInputValue(typeof raw.draftR1 === "string" ? raw.draftR1 : ""),
-          draftR2: sanitizeInputValue(typeof raw.draftR2 === "string" ? raw.draftR2 : ""),
+          draftR1: sanitizeInputValue(typeof raw.draftR1 === "string" ? raw.draftR1 : "", cleanedSettings.level),
+          draftR2: sanitizeInputValue(typeof raw.draftR2 === "string" ? raw.draftR2 : "", cleanedSettings.level),
           elapsedMs: Math.max(0, Number(raw.elapsedMs) || 0),
           eqCounter: Math.max(0, Math.floor(Number(raw.eqCounter) || 0)),
           settings: getLiveExerciseSettings(cleanedSettings)
@@ -802,10 +820,10 @@ import "./motion-quality.js";
         const beforeSettings = JSON.stringify(getLiveExerciseSettings());
         const sameQuestion = current && snapshot.current &&
           state.eqCounter === snapshot.eqCounter &&
-          current.a === snapshot.current.a &&
-          current.b === snapshot.current.b &&
-          current.r1 === snapshot.current.r1 &&
-          current.r2 === snapshot.current.r2;
+          ratEq(current.a, snapshot.current.a) &&
+          ratEq(current.b, snapshot.current.b) &&
+          ratEq(current.r1, snapshot.current.r1) &&
+          ratEq(current.r2, snapshot.current.r2);
         const previousStatus = status;
         suppressLivePublish = true;
         try {
@@ -866,7 +884,7 @@ import "./motion-quality.js";
               document.getElementById("factor-check").style.display = "none";
               const line = status === "skipped"
                 ? t().skippedLine(fmtNum(current.r1), fmtNum(current.r2))
-                : t().revealedLine(fmtNum(current.r1), fmtNum(current.r2), fmtNum(-current.a), fmtNum(current.b));
+                : t().revealedLine(fmtNum(current.r1), fmtNum(current.r2), fmtNum(ratNeg(current.a)), fmtNum(current.b));
               showFeedback("neutral", `<div class="feedback-head"><span class="tabular">${line}</span></div>`);
               renderParabola(true, false);
             }
@@ -1092,8 +1110,7 @@ import "./motion-quality.js";
 
       /* Seed recentPairs from stored history */
       for (const h of state.history.slice(0, 20)) {
-        const pair = h.r1 <= h.r2 ? `${h.r1},${h.r2}` : `${h.r2},${h.r1}`;
-        recentPairs.push(pair);
+        recentPairs.push(rootPairKey(h.r1, h.r2));
       }
 
       /* ============================================================
@@ -1184,6 +1201,7 @@ import "./motion-quality.js";
         updateSettingRow: document.getElementById("update-setting-row"),
         btnManualUpdate: document.getElementById("btn-manual-update"),
         manualUpdateStatus: document.getElementById("manual-update-status"),
+        updateProgressValue: document.getElementById("update-progress-value"),
         btnViewChangelog: document.getElementById("btn-view-changelog"),
         mSolved: document.getElementById("m-solved"),
         mFirst: document.getElementById("m-first"),
@@ -1263,10 +1281,17 @@ import "./motion-quality.js";
       /* ============================================================
          INFINITE EQUATION GENERATOR
          ============================================================ */
+      function rootPairKey(r1, r2) {
+        const a = toRat(r1);
+        const b = toRat(r2);
+        if (!a || !b) return `${r1},${r2}`;
+        const [lo, hi] = ratCmp(a, b) <= 0 ? [a, b] : [b, a];
+        return `${ratKey(lo)},${ratKey(hi)}`;
+      }
+
       function generateEquation() {
         const equation = generateEquationPure(state.settings, recentPairs);
-        const pairKey = `${equation.r1},${equation.r2}`;
-        recentPairs.push(pairKey);
+        recentPairs.push(rootPairKey(equation.r1, equation.r2));
         if (recentPairs.length > 20) recentPairs.shift();
         return equation;
       }
@@ -1318,8 +1343,9 @@ import "./motion-quality.js";
         } else {
           el.input1.removeAttribute("readonly");
           el.input2.removeAttribute("readonly");
-          el.input1.setAttribute("inputmode", "numeric");
-          el.input2.setAttribute("inputmode", "numeric");
+          const frac = isFractionLevel(state.settings.level);
+          el.input1.setAttribute("inputmode", frac ? "text" : "numeric");
+          el.input2.setAttribute("inputmode", frac ? "text" : "numeric");
         }
         syncSegmented(el.keypadSeg, state.settings.customKeypad, "kpMode");
       }
@@ -1891,14 +1917,18 @@ import "./motion-quality.js";
         }
 
         const { a, b, r1, r2 } = current;
-        const vx = -a / 2;
-        const vy = vx * vx + a * vx + b;
+        const aN = ratToNumber(a);
+        const bN = ratToNumber(b);
+        const r1N = ratToNumber(r1);
+        const r2N = ratToNumber(r2);
+        const vx = -aN / 2;
+        const vy = vx * vx + aN * vx + bN;
         el.graphCaption.textContent = `y = ${formatEquationPlain(a, b).replace(" = 0", "")}`;
 
-        const spanX = Math.max(6, Math.abs(r2 - r1) * 1.45, Math.abs(vx) * 2.2);
-        const xCenter = (r1 + r2) / 2;
-        let xMin = Math.min(xCenter - spanX * 0.62, r1 - 2.5, -1.5);
-        let xMax = Math.max(xCenter + spanX * 0.62, r2 + 2.5, 1.5);
+        const spanX = Math.max(6, Math.abs(r2N - r1N) * 1.45, Math.abs(vx) * 2.2);
+        const xCenter = (r1N + r2N) / 2;
+        let xMin = Math.min(xCenter - spanX * 0.62, r1N - 2.5, -1.5);
+        let xMax = Math.max(xCenter + spanX * 0.62, r2N + 2.5, 1.5);
         if (xMax - xMin < 4) {
           xMin -= 2;
           xMax += 2;
@@ -1908,7 +1938,7 @@ import "./motion-quality.js";
         const yEdge = Math.max(
           2,
           Math.abs(vy) * 1.3,
-          Math.abs(b) <= Math.abs(vy) * 2.6 + 6 ? Math.abs(b) : Math.abs(vy) * 1.4 + 4
+          Math.abs(bN) <= Math.abs(vy) * 2.6 + 6 ? Math.abs(bN) : Math.abs(vy) * 1.4 + 4
         );
         const yMin = Math.min(vy - yEdge * 0.28, -yEdge * 0.22);
         const yMax = Math.max(yEdge * 0.88, Math.abs(vy) * 0.35 + 3);
@@ -1925,7 +1955,7 @@ import "./motion-quality.js";
         let prevPt = null;
         for (let i = 0; i <= samples; i++) {
           const x = xMin + (xRange * i) / samples;
-          const y = x * x + a * x + b;
+          const y = x * x + aN * x + bN;
           const px = toX(x);
           const py = Math.max(-24, Math.min(H + 24, toY(y)));
           pathD += i === 0 ? `M ${px.toFixed(1)} ${py.toFixed(1)}` : ` L ${px.toFixed(1)} ${py.toFixed(1)}`;
@@ -1937,18 +1967,18 @@ import "./motion-quality.js";
         const y0 = Math.max(padY, Math.min(H - padY, toY(0)));
         const pvx = toX(vx);
         const pvy = Math.max(padY, Math.min(H - padY, toY(vy)));
-        const pr1 = toX(r1);
-        const pr2 = toX(r2);
+        const pr1 = toX(r1N);
+        const pr2 = toX(r2N);
         const rootCls = isCorrect ? "graph-label root" : "graph-label root revealed";
         const rootColor = isCorrect ? "var(--success)" : "var(--accent)";
 
-        const yInterceptVisible = b >= yMin && b <= yMax && x0 >= padX && x0 <= W - padX;
-        const yIntSVG = yInterceptVisible && b !== 0
-          ? `<circle cx="${x0.toFixed(1)}" cy="${toY(b).toFixed(1)}" r="2.8" fill="var(--amber)" class="graph-dot-enter" style="animation-delay:380ms" />`
+        const yInterceptVisible = bN >= yMin && bN <= yMax && x0 >= padX && x0 <= W - padX;
+        const yIntSVG = yInterceptVisible && bN !== 0
+          ? `<circle cx="${x0.toFixed(1)}" cy="${toY(bN).toFixed(1)}" r="2.8" fill="var(--amber)" class="graph-dot-enter" style="animation-delay:380ms" />`
           : "";
 
         let rootsSVG = "";
-        if (r1 === r2) {
+        if (ratEq(r1, r2)) {
           rootsSVG = `
             <circle cx="${pr1.toFixed(1)}" cy="${y0.toFixed(1)}" r="7" fill="${rootColor}" fill-opacity="0.18" class="graph-dot-enter" style="animation-delay:420ms" />
             <circle cx="${pr1.toFixed(1)}" cy="${y0.toFixed(1)}" r="4" fill="${rootColor}" class="graph-dot-enter" style="animation-delay:420ms" />
@@ -2071,37 +2101,51 @@ import "./motion-quality.js";
         if (!current || current.hintStep <= 0) return;
         const L = t();
         const { a, b } = current;
-        const target = -a;
+        const aR = toRat(a);
+        const bR = toRat(b);
+        const target = ratNeg(aR);
         const lines = [];
 
         // Highlight a & b cleanly on equation
         el.eqDisplay.innerHTML = formatEquationHTML(a, b, current.hintStep >= 1, current.hintStep >= 1);
 
         if (current.hintStep >= 1) {
-          lines.push(`<div class="hint-step-row"><span class="hint-num">01</span><span class="tabular">${L.hintStep1(fmtNum(target), fmtNum(b))}</span></div>`);
+          lines.push(`<div class="hint-step-row"><span class="hint-num">01</span><span class="tabular">${L.hintStep1(fmtNum(target), fmtNum(bR))}</span></div>`);
         }
 
         if (current.hintStep >= 2) {
           let cue = "";
-          if (b === 0 && a === 0) cue = L.hintSignZeroBoth;
-          else if (b === 0) cue = L.hintSignZero(fmtNum(target));
-          else if (a === 0 && b < 0) cue = L.hintSignDiffSq(Math.round(Math.sqrt(-b)));
-          else if (b > 0 && target > 0) cue = L.hintSignPosPos;
-          else if (b > 0 && target < 0) cue = L.hintSignNegNeg;
-          else if (b < 0 && target > 0) cue = L.hintSignOppPos;
-          else if (b < 0 && target < 0) cue = L.hintSignOppNeg;
+          const bZero = ratIsZero(bR);
+          const aZero = ratIsZero(aR);
+          const bNeg = ratSign(bR) < 0;
+          const tPos = ratSign(target) > 0;
+          const tNeg = ratSign(target) < 0;
+          if (bZero && aZero) cue = L.hintSignZeroBoth;
+          else if (bZero) cue = L.hintSignZero(fmtNum(target));
+          else if (aZero && bNeg) {
+            const k = ratSqrt(ratNeg(bR));
+            cue = k ? L.hintSignDiffSq(fmtNum(k)) : L.hintSignOppZero;
+          }
+          else if (!bNeg && tPos) cue = L.hintSignPosPos;
+          else if (!bNeg && tNeg) cue = L.hintSignNegNeg;
+          else if (bNeg && tPos) cue = L.hintSignOppPos;
+          else if (bNeg && tNeg) cue = L.hintSignOppNeg;
           else cue = L.hintSignOppZero;
           lines.push(`<div class="hint-step-row"><span class="hint-num">02</span><span>${cue}</span></div>`);
         }
 
         if (current.hintStep >= 3) {
-          if (b === 0) {
+          if (ratIsZero(bR)) {
             lines.push(`<div class="hint-step-row"><span class="hint-num">03</span><span>${L.hintZeroCue}</span></div>`);
-          } else if (a === 0 && b < 0) {
-            lines.push(`<div class="hint-step-row"><span class="hint-num">03</span><span>${L.hintDiffCue(Math.abs(b))}</span></div>`);
-          } else {
-            const list = factorPairs(Math.abs(b)).map(([p, q]) => `${p}·${q}`).join("  ·  ");
+          } else if (ratIsZero(aR) && ratSign(bR) < 0) {
+            lines.push(`<div class="hint-step-row"><span class="hint-num">03</span><span>${L.hintDiffCue(fmtNum(ratAbs(bR)))}</span></div>`);
+          } else if (bR.d === 1) {
+            const list = factorPairs(Math.abs(bR.n)).map(([p, q]) => `${p}·${q}`).join("  ·  ");
             lines.push(`<div class="hint-step-row"><span class="hint-num">03</span><span class="factor-pairs-line">${L.hintFactorsPrefix} ${list}</span></div>`);
+          } else {
+            const numList = factorPairs(Math.abs(bR.n)).map(([p, q]) => `${p}·${q}`).join(" · ");
+            const denList = factorPairs(bR.d).map(([p, q]) => `${p}·${q}`).join(" · ");
+            lines.push(`<div class="hint-step-row"><span class="hint-num">03</span><span class="factor-pairs-line">${L.hintFactorsPrefix} ${Math.abs(bR.n)}: ${numList} / ${bR.d}: ${denList}</span></div>`);
           }
         }
 
@@ -2127,11 +2171,24 @@ import "./motion-quality.js";
         el.stageCard.classList.remove("state-wrong");
       }
 
-      function sanitizeInputValue(raw) {
-        let s = String(raw || "").replace(/\u2212/g, "-").replace(/[^0-9-]/g, "");
-        const isNeg = s.startsWith("-");
-        const digits = s.replace(/-/g, "").slice(0, 5);
-        return isNeg ? `-${digits}` : digits;
+      function sanitizeInputValue(raw, level = state.settings.level) {
+        const allowFrac = isFractionLevel(level);
+        const s = String(raw || "").replace(/\u2212/g, "-");
+        if (!allowFrac) {
+          const clean = s.replace(/[^0-9-]/g, "");
+          const isNeg = clean.startsWith("-");
+          const digits = clean.replace(/-/g, "").slice(0, 5);
+          return isNeg ? `-${digits}` : digits;
+        }
+        const clean = s.replace(/[^0-9/-]/g, "");
+        const isNeg = clean.startsWith("-");
+        const body = isNeg ? clean.slice(1) : clean;
+        const slash = body.indexOf("/");
+        const num = (slash < 0 ? body : body.slice(0, slash)).replace(/-/g, "").slice(0, 5);
+        if (num === "") return isNeg ? "-" : "";
+        if (slash < 0) return `${isNeg ? "-" : ""}${num}`;
+        const den = body.slice(slash + 1).replace(/[^0-9]/g, "").slice(0, 5);
+        return `${isNeg ? "-" : ""}${num}/${den}`;
       }
 
       function updatePrimaryButton() {
@@ -2165,6 +2222,7 @@ import "./motion-quality.js";
         }
         current = eqObj;
         status = "active";
+        el.body.classList.toggle("fraction-mode", isFractionLevel(current.level));
 
         const applyContent = () => {
           el.eqDisplay.innerHTML = formatEquationHTML(current.a, current.b, current.hintStep >= 1, current.hintStep >= 1);
@@ -2340,10 +2398,11 @@ import "./motion-quality.js";
           return;
         }
 
-        const u = parseStrictInt(r1Raw);
-        const v = parseStrictInt(r2Raw);
+        const fracMode = isFractionLevel(current.level);
+        const u = fracMode ? parseStrictRat(r1Raw) : parseStrictInt(r1Raw);
+        const v = fracMode ? parseStrictRat(r2Raw) : parseStrictInt(r2Raw);
         if (u === null || v === null) {
-          showFeedback("wrong", `<div class="feedback-head">${L.invalidInt}</div>`);
+          showFeedback("wrong", `<div class="feedback-head">${fracMode ? L.invalidRat : L.invalidInt}</div>`);
           el.stageCard.classList.remove("shake");
           void el.stageCard.offsetWidth;
           el.stageCard.classList.add("shake");
@@ -2355,8 +2414,8 @@ import "./motion-quality.js";
         state.stats.attempts += 1;
 
         const isCorrect =
-          (u === current.r1 && v === current.r2) ||
-          (u === current.r2 && v === current.r1);
+          (ratEq(u, current.r1) && ratEq(v, current.r2)) ||
+          (ratEq(u, current.r2) && ratEq(v, current.r1));
 
         if (isCorrect) {
           const elapsedMs = Math.max(0, Math.round(getElapsedMs()));
@@ -2432,21 +2491,21 @@ import "./motion-quality.js";
           playSound("error");
           if (navigator.vibrate) navigator.vibrate(28);
 
-          const S = normalizeZero(u + v);
-          const P = normalizeZero(u * v);
-          const T = normalizeZero(-current.a);
+          const S = ratAdd(u, v);
+          const P = ratMul(u, v);
+          const T = ratNeg(current.a);
           const B = current.b;
 
           const exactNegated =
-            (u === -current.r1 && v === -current.r2) ||
-            (u === -current.r2 && v === -current.r1);
+            (ratEq(u, ratNeg(current.r1)) && ratEq(v, ratNeg(current.r2))) ||
+            (ratEq(u, ratNeg(current.r2)) && ratEq(v, ratNeg(current.r1)));
 
           let detail;
           if (exactNegated) {
             detail = L.signsInverted;
           } else {
-            const sumPart = S === T ? `x₁ + x₂ = ${fmtNum(S)} ✓` : `x₁ + x₂ = ${fmtNum(S)} ≠ ${fmtNum(T)}`;
-            const prodPart = P === B ? `x₁·x₂ = ${fmtNum(P)} ✓` : `x₁·x₂ = ${fmtNum(P)} ≠ ${fmtNum(B)}`;
+            const sumPart = ratEq(S, T) ? `x₁ + x₂ = ${fmtNum(S)} ✓` : `x₁ + x₂ = ${fmtNum(S)} ≠ ${fmtNum(T)}`;
+            const prodPart = ratEq(P, B) ? `x₁·x₂ = ${fmtNum(P)} ✓` : `x₁·x₂ = ${fmtNum(P)} ≠ ${fmtNum(B)}`;
             detail = `${sumPart}  ·  ${prodPart}`;
           }
 
@@ -2486,7 +2545,7 @@ import "./motion-quality.js";
 
         const line = kind === "skipped"
           ? L.skippedLine(fmtNum(current.r1), fmtNum(current.r2))
-          : L.revealedLine(fmtNum(current.r1), fmtNum(current.r2), fmtNum(-current.a), fmtNum(current.b));
+          : L.revealedLine(fmtNum(current.r1), fmtNum(current.r2), fmtNum(ratNeg(current.a)), fmtNum(current.b));
 
         showFeedback("neutral", `<div class="feedback-head"><span class="tabular">${line}</span></div>`);
         renderParabola(true, false);
@@ -2553,7 +2612,7 @@ import "./motion-quality.js";
           saveState();
           return;
         }
-        if (/^[0-9]$/.test(key)) {
+        if (/^[0-9/]$/.test(key)) {
           const nextVal = sanitizeInputValue(inp.value + key);
           if (nextVal !== inp.value) {
             inp.value = nextVal;
@@ -2603,7 +2662,9 @@ import "./motion-quality.js";
           { key: "easy", label: "I" },
           { key: "medium", label: "II" },
           { key: "hard", label: "III" },
-          { key: "extreme", label: "IV" }
+          { key: "extreme", label: "IV" },
+          { key: "fraction", label: "V" },
+          { key: "boss", label: "VI" }
         ];
         const maxSolved = Math.max(1, ...levels.map((lv) => perLevel[lv.key]?.solved || 0));
         el.levelStatsAttempts.textContent = L.triesShort(state.stats.attempts || 0);
@@ -3465,6 +3526,7 @@ import "./motion-quality.js";
         if (!lvl || lvl === state.settings.level) return;
         state.settings.level = lvl;
         syncSegmented(el.levelSeg, lvl, "level");
+        applyKeypadMode();
         playSound("tick");
         goNext();
       });
@@ -3914,10 +3976,18 @@ import "./motion-quality.js";
         showAppPromo();
 
         // Ensure floating segmented pill positions settle cleanly after fonts load
+        const settleTopbar = () => requestAnimationFrame(() => applyTopbarLayout());
         if (document.fonts && document.fonts.ready) {
-          document.fonts.ready.then(() => updateAllIndicators());
+          document.fonts.ready.then(() => {
+            updateAllIndicators();
+            settleTopbar();
+          });
         }
-        setTimeout(updateAllIndicators, 220);
+        setTimeout(() => {
+          updateAllIndicators();
+          settleTopbar();
+        }, 220);
+        window.addEventListener("load", settleTopbar, { once: true });
       }
 
       // Debug: expose flame ignite trigger globally for testing

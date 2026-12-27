@@ -247,6 +247,9 @@
               <button class="seg-btn active" type="button" data-level="medium" aria-pressed="true" title="Medio (|r| ≤ 15; |b| ≤ 100)">II</button>
               <button class="seg-btn" type="button" data-level="hard" aria-pressed="false" title="Difícil (|r| ≤ 24)">III</button>
               <button class="seg-btn" type="button" data-level="extreme" aria-pressed="false" title="Extremo (|r| ≤ 36)">IV</button>
+              <span class="seg-divider" aria-hidden="true"></span>
+              <button class="seg-btn boss" type="button" data-level="fraction" aria-pressed="false" title="Fracciones (den ≤ 8)">V</button>
+              <button class="seg-btn boss" type="button" data-level="boss" aria-pressed="false" title="Jefe · fracciones grandes (|r| ≤ 48)">VI</button>
             </div>
 
             <div class="card-meta">
@@ -412,6 +415,7 @@
 
         <button class="kp-key" type="button" data-kp="neg" aria-label="Cambiar signo">±</button>
         <button class="kp-key" type="button" data-kp="0">0</button>
+        <button class="kp-key kp-frac" type="button" data-kp="/" aria-label="Fracción">/</button>
         <button class="kp-key" type="button" data-kp="back" aria-label="Borrar">⌫</button>
       </div>
     </main>
@@ -425,7 +429,7 @@
           <div class="ref-eyebrow" id="ref-eyebrow">Fundamento</div>
           <h2 class="ref-h2" id="ref-title">Relaciones de Vieta</h2>
           <p class="ref-copy" id="ref-body">
-            Al factorizar una cuadrática mónica con raíces enteras y expandir el producto, los coeficientes quedan determinados directamente por la suma y el producto de las raíces.
+            Al factorizar una cuadrática mónica con raíces racionales y expandir el producto, los coeficientes quedan determinados directamente por la suma y el producto de las raíces.
           </p>
           <div class="identity-box">
             <div><i>x</i><sup>2</sup> + <i>ax</i> + <i>b</i> = (<i>x</i> &minus; <i>x</i><sub>1</sub>)(<i>x</i> &minus; <i>x</i><sub>2</sub>)</div>
@@ -901,7 +905,13 @@
     <div class="drawer-body">
       <p class="drawer-sub" id="update-body">Hay una nueva versión de Vietaa disponible. ¿Quieres actualizar ahora?</p>
       <p class="drawer-sub" id="update-status" role="status" aria-live="polite"></p>
-      <progress id="update-progress" max="100" value="0" aria-label="Progreso de la actualización" style="display:none;width:100%;"></progress>
+      <div class="update-progress" id="update-progress" role="progressbar" aria-label="Progreso de la actualización" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="display:none;">
+        <div class="update-progress-track" aria-hidden="true">
+          <div class="update-progress-fill"></div>
+          <div class="update-progress-sheen"></div>
+        </div>
+        <span class="update-progress-value" id="update-progress-value">0%</span>
+      </div>
     </div>
     <div class="drawer-footer">
       <button class="glass-btn" id="btn-update-close" type="button">Cerrar</button>

@@ -50,6 +50,38 @@ describe("application state", () => {
     });
   });
 
+  it("preserves rational active equations and history entries", () => {
+    const state = sanitizeState({
+      settings: { level: "fraction" },
+      active: {
+        a: { n: -5, d: 12 },
+        b: { n: 1, d: 24 },
+        r1: { n: 1, d: 3 },
+        r2: { n: 1, d: 8 },
+        level: "fraction",
+        attempts: 1,
+        hintStep: 0,
+        elapsedMs: 900,
+        draftR1: "1/3",
+        draftR2: "1/8",
+      },
+      history: [{ a: { n: -5, d: 12 }, b: { n: 1, d: 24 }, r1: { n: 1, d: 3 }, r2: { n: 1, d: 8 } }],
+    });
+    expect(state.settings.level).toBe("fraction");
+    expect(state.active.r1).toEqual({ n: 1, d: 3 });
+    expect(state.active.a).toEqual({ n: -5, d: 12 });
+    expect(state.history).toHaveLength(1);
+    expect(state.stats.perLevel.fraction).toBeDefined();
+    expect(state.stats.perLevel.boss).toBeDefined();
+  });
+
+  it("rejects malformed rational active equations", () => {
+    const state = sanitizeState({
+      active: { a: { n: 1, d: 0 }, b: 2, r1: 1, r2: 2, level: "boss" },
+    });
+    expect(state.active).toBeNull();
+  });
+
   it("defaults showChangelogOnStartup to true", () => {
     const state = createDefaultState();
     expect(state.settings.showChangelogOnStartup).toBe(true);

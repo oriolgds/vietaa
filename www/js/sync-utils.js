@@ -65,7 +65,7 @@ export function mergeSyncSnapshots(localSnapshot, remoteSnapshot, includeLocalOn
   }
 
   const perLevel = {};
-  for (const level of ["easy", "medium", "hard", "extreme"]) {
+  for (const level of ["easy", "medium", "hard", "extreme", "fraction", "boss"]) {
     const entries = solvedEntries.filter((entry) => entry.level === level);
     perLevel[level] = {
       solved: Math.max(entries.length, local.state.stats.perLevel[level].solved, remote.state.stats.perLevel[level].solved),

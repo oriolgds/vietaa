@@ -1,4 +1,4 @@
-import { clamp } from "./math-utils.js";
+import { clamp, isRat, makeRat } from "./math-utils.js";
 
 export function createDefaultState() {
   return {
@@ -16,6 +16,8 @@ export function createDefaultState() {
         medium: { solved: 0, timeMs: 0 },
         hard: { solved: 0, timeMs: 0 },
         extreme: { solved: 0, timeMs: 0 },
+        fraction: { solved: 0, timeMs: 0 },
+        boss: { solved: 0, timeMs: 0 },
       },
       dailyActivity: {},
     },
@@ -46,7 +48,7 @@ export function sanitizeState(raw) {
   if (!raw || typeof raw !== "object") return def;
 
   const rs = raw.settings && typeof raw.settings === "object" ? raw.settings : {};
-  const validLevels = ["easy", "medium", "hard", "extreme"];
+  const validLevels = ["easy", "medium", "hard", "extreme", "fraction", "boss"];
   const validThemes = ["system", "dark", "light"];
   const validKp = ["auto", "on", "off"];
 
@@ -83,29 +85,42 @@ export function sanitizeState(raw) {
       medium: { solved: Math.max(0, Math.floor(Number(pl.medium?.solved) || 0)), timeMs: Math.max(0, Number(pl.medium?.timeMs) || 0) },
       hard: { solved: Math.max(0, Math.floor(Number(pl.hard?.solved) || 0)), timeMs: Math.max(0, Number(pl.hard?.timeMs) || 0) },
       extreme: { solved: Math.max(0, Math.floor(Number(pl.extreme?.solved) || 0)), timeMs: Math.max(0, Number(pl.extreme?.timeMs) || 0) },
+      fraction: { solved: Math.max(0, Math.floor(Number(pl.fraction?.solved) || 0)), timeMs: Math.max(0, Number(pl.fraction?.timeMs) || 0) },
+      boss: { solved: Math.max(0, Math.floor(Number(pl.boss?.solved) || 0)), timeMs: Math.max(0, Number(pl.boss?.timeMs) || 0) },
     },
     dailyActivity: daily,
   };
 
+  const isScalar = (x) => typeof x === "number" || isRat(x);
   const history = Array.isArray(raw.history)
-    ? raw.history.filter((h) => h && typeof h.a === "number" && typeof h.b === "number" && typeof h.r1 === "number" && typeof h.r2 === "number")
+    ? raw.history.filter((h) => h && isScalar(h.a) && isScalar(h.b) && isScalar(h.r1) && isScalar(h.r2))
     : [];
+
+  const normScalar = (x) => {
+    if (typeof x === "number" && Number.isInteger(x)) return x;
+    if (isRat(x)) return makeRat(x.n, x.d);
+    return null;
+  };
 
   let active = null;
   if (raw.active && typeof raw.active === "object") {
     const ac = raw.active;
-    if (Number.isInteger(ac.a) && Number.isInteger(ac.b) && Number.isInteger(ac.r1) && Number.isInteger(ac.r2)) {
+    const a = normScalar(ac.a);
+    const b = normScalar(ac.b);
+    const r1 = normScalar(ac.r1);
+    const r2 = normScalar(ac.r2);
+    if (a !== null && b !== null && r1 !== null && r2 !== null) {
       active = {
-        a: ac.a,
-        b: ac.b,
-        r1: ac.r1,
-        r2: ac.r2,
+        a,
+        b,
+        r1,
+        r2,
         level: validLevels.includes(ac.level) ? ac.level : settings.level,
         attempts: Math.max(0, Math.floor(Number(ac.attempts) || 0)),
         hintStep: clamp(ac.hintStep, 0, 3, 0),
         elapsedMs: Math.max(0, Number(ac.elapsedMs) || 0),
-        draftR1: typeof ac.draftR1 === "string" ? ac.draftR1.slice(0, 6) : "",
-        draftR2: typeof ac.draftR2 === "string" ? ac.draftR2.slice(0, 6) : "",
+        draftR1: typeof ac.draftR1 === "string" ? ac.draftR1.slice(0, 12) : "",
+        draftR2: typeof ac.draftR2 === "string" ? ac.draftR2.slice(0, 12) : "",
       };
     }
   }

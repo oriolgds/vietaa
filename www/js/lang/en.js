@@ -37,7 +37,9 @@ window.__I18N_EN = {
     easy: "Basic (|r| ≤ 9; |b| ≤ 81)",
     medium: "Medium (|r| ≤ 15; |b| ≤ 100)",
     hard: "Hard (|r| ≤ 24)",
-    extreme: "Extreme (|r| ≤ 36)"
+    extreme: "Extreme (|r| ≤ 36)",
+    fraction: "Fractions (den ≤ 8)",
+    boss: "Boss · large fractions (|r| ≤ 48)"
   },
   hint: "Hint",
   skip: "Skip",
@@ -56,6 +58,7 @@ window.__I18N_EN = {
   solvedTries: (n, sec) => `Solved · ${n} attempts · ${sec} s`,
   missingBoth: "Enter both x₁ and x₂.",
   invalidInt: "Integer required.",
+  invalidRat: "Invalid fraction (e.g. 3/4).",
   signsInverted: "Signs inverted. Try (−x₁, −x₂).",
   skippedTag: "Skipped",
   revealedTag: "Revealed",
@@ -167,7 +170,7 @@ window.__I18N_EN = {
   graphHidden: "y = x² + ax + b · hidden until solved",
   refEyebrow: "Foundation",
   refTitle: "Vieta's Formulas",
-  refBody: "Expanding a monic quadratic factored over integer roots maps its coefficients directly to the sum and product of the roots.",
+  refBody: "Expanding a monic quadratic factored over rational roots maps its coefficients directly to the sum and product of the roots.",
   refMatrixEyebrow: "Sign matrix",
   thCond: "Condition",
   thRoots: "Roots",

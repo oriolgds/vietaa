@@ -54,4 +54,17 @@ describe("OTA architecture regressions", () => {
     expect(en).toContain("checkNow");
     expect(es).toContain("checkNow");
   });
+
+  it("renders the install progress as an animated accessible bar", () => {
+    const html = read("www/index.html");
+    const app = read("www/js/app.js");
+    const css = read("www/css/style.css");
+    expect(html).toContain('id="update-progress"');
+    expect(html).toContain('role="progressbar"');
+    expect(html).toContain("update-progress-fill");
+    expect(html).toContain("update-progress-sheen");
+    expect(app).toContain("setUpdateProgress");
+    expect(css).toContain("@keyframes update-progress-flow");
+    expect(css).toContain("is-indeterminate");
+  });
 });
