@@ -1,6 +1,102 @@
 {
   "versions": [
     {
+      "version": "3.11",
+      "date": "2026-12-27",
+      "bugFixes": [],
+      "improvements": [
+        "Handle existing release directories during staging to avoid failures when a release directory is already present"
+      ],
+      "improvementsEs": [
+        "Maneja directorios de publicación existentes durante el staging para evitar fallos cuando ya existe un directorio de publicación"
+      ]
+    },
+    {
+      "version": "3.10",
+      "date": "2026-12-27",
+      "bugFixes": [],
+      "improvements": [
+        "Add rational levels and boss levels with exact rational arithmetic and fraction-aware answers",
+        "Add animated, accessible OTA progress bar and fix top-bar layout settling after load"
+      ],
+      "improvementsEs": [
+        "Añade niveles racionales y niveles jefe con aritmética racional exacta y respuestas conscientes de fracciones",
+        "Añade una barra de progreso OTA animada y accesible, y corrige el asentamiento de la barra superior tras la carga"
+      ]
+    },
+    {
+      "version": "3.9",
+      "date": "2026-12-27",
+      "bugFixes": [],
+      "improvements": [
+        "Test OTA updates and internal release improvements"
+      ],
+      "improvementsEs": [
+        "Prueba actualizaciones OTA y mejoras internas de publicaciones"
+      ]
+    },
+    {
+      "version": "3.8",
+      "date": "2026-12-27",
+      "bugFixes": [
+        "Fix Capacitor OTA update bugs"
+      ],
+      "bugFixesEs": [
+        "Corrige errores de actualizaciones OTA en Capacitor"
+      ],
+      "improvements": [],
+      "improvementsEs": []
+    },
+    {
+      "version": "3.7",
+      "date": "2026-12-27",
+      "bugFixes": [],
+      "improvements": [
+        "Add support for manual OTA updates"
+      ],
+      "improvementsEs": [
+        "Añade soporte para actualizaciones OTA manuales"
+      ]
+    },
+    {
+      "version": "3.6",
+      "date": "2026-12-27",
+      "bugFixes": [],
+      "improvements": [
+        "Add adaptive winter snowfall decoration that scales with solved equations and motion settings"
+      ],
+      "improvementsEs": [
+        "Añade decoración de nevada invernal adaptable que se escala con las ecuaciones resueltas y la configuración de movimiento"
+      ]
+    },
+    {
+      "version": "3.5",
+      "date": "2026-12-27",
+      "bugFixes": [],
+      "improvements": [
+        "Internal release and version bump"
+      ],
+      "improvementsEs": [
+        "Publicación interna e incremento de versión"
+      ]
+    },
+    {
+      "version": "3.4",
+      "date": "2026-12-25",
+      "bugFixes": [
+        "Only show the app promo modal for Android web users, not desktop or native Android"
+      ],
+      "bugFixesEs": [
+        "Solo muestra el modal de promoción de la app para usuarios de Android en la web, no en escritorio ni Android nativo"
+      ],
+      "improvements": [
+        "Add atomic native OTA release updates"
+      ],
+      "improvementsEs": [
+        "Añade actualizaciones OTA nativas atómicas"
+      ]
+    },
+    {
       "version": "3.3",
       "date": "2026-12-25",
       "bugFixes": [
