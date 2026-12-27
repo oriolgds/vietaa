@@ -91,17 +91,23 @@ function filesystemFake() {
     error.code = "NOT_FOUND";
     return error;
   };
+  const directoryExists = (path) => directories.has(path) || [...directories].some((dir) => dir.startsWith(`${path}/`));
   return {
     files,
     directories,
-    async mkdir({ path }) { directories.add(path); },
+    async mkdir({ path }) {
+      if (directoryExists(path)) {
+        throw new Error(`Directory at '/data/user/0/dev.pages.vietaa/files/${path}/' already exists, cannot be overwritten.`);
+      }
+      directories.add(path);
+    },
     async stat({ path }) {
-      if (files.has(path) || directories.has(path) || [...directories].some((dir) => dir.startsWith(`${path}/`))) return {};
+      if (files.has(path)) return { type: "file" };
+      if (directoryExists(path)) return { type: "directory" };
       throw missing();
     },
     async writeFile({ path, data }) { files.set(path, base64ToBytes(data)); },
     async rename({ from, to }) {
-      const directoryExists = (path) => directories.has(path) || [...directories].some((dir) => dir.startsWith(`${path}/`));
       const parent = to.includes("/") ? to.slice(0, to.lastIndexOf("/")) : "";
       if (parent && !directoryExists(parent)) throw new Error(`Missing directory ${parent}`);
       for (const [path, data] of [...files]) {
@@ -168,6 +174,17 @@ describe("native release manager", () => {
     expect([...filesystem.directories].some((path) => path.endsWith(`/releases/${staged.releaseId}`))).toBe(true);
     await manager.activate(staged.releaseId);
     expect(plugin.activate).toHaveBeenCalledWith({ releaseId: staged.releaseId });
+  });
+
+  it("stages a release when the releases directory already exists", async () => {
+    const fixtureValue = fixture();
+    const { manager, plugin } = managerFor(fixtureValue);
+    await manager.stageRelease(fixtureValue.manifest);
+    await expect(manager.stageRelease(fixtureValue.manifest)).resolves.toMatchObject({
+      releaseId: fixtureValue.manifest.id,
+      existing: false,
+    });
+    expect(plugin.validateRelease).toHaveBeenCalledTimes(2);
   });
 
   it("leaves the active release untouched after an interrupted download", async () => {

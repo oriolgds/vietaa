@@ -41,6 +41,11 @@ async function pathExists(filesystem, path, directory) {
   }
 }
 
+async function ensureDirectory(filesystem, path, directory) {
+  if (await pathExists(filesystem, path, directory)) return;
+  await filesystem.mkdir({ path, directory, recursive: true });
+}
+
 async function removeDirectory(filesystem, path, directory) {
   if (!await pathExists(filesystem, path, directory)) return;
   await filesystem.rmdir({ path, directory, recursive: true });
@@ -170,7 +175,7 @@ export class NativeReleaseManager {
     const finalPath = `${RELEASE_ROOT}/releases/${manifest.id}`;
     let renamed = false;
     try {
-      await this.filesystem.mkdir({ path: stagingPath, directory: this.storageDirectory, recursive: true });
+      await ensureDirectory(this.filesystem, stagingPath, this.storageDirectory);
       if (!this.fetchImpl) throw new ReleaseError("offline", "Network access is unavailable.");
       const response = await this.fetchImpl(manifest.bundleUrl, { cache: "no-store", redirect: "error" });
       if (!response.ok) throw new ReleaseError("download_failed", "Unable to download the complete release archive.");
@@ -202,7 +207,7 @@ export class NativeReleaseManager {
         }
         await removeDirectory(this.filesystem, finalPath, this.storageDirectory);
       }
-      await this.filesystem.mkdir({ path: `${RELEASE_ROOT}/releases`, directory: this.storageDirectory, recursive: true });
+      await ensureDirectory(this.filesystem, `${RELEASE_ROOT}/releases`, this.storageDirectory);
       await this.filesystem.rename({
         from: stagingPath,
         to: finalPath,
