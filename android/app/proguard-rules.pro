@@ -19,3 +19,6 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Capacitor invokes the custom release plugin methods reflectively.
+-keep class dev.pages.vietaa.ReleaseManagerPlugin { *; }

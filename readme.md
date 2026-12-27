@@ -237,6 +237,7 @@ npx cap sync
 - **iOS** &mdash; Run `npx cap open ios` (or open `ios/App/App.xcodeproj` in Xcode) on macOS to build and sign the app.
 
 If you update branding assets, run `node scripts/sync-icons.js` to keep platform icon assets aligned.
+For complete native OTA release generation and rollback behavior, see the [OTA update guide](docs/ota-updates.md).
 For F-Droid preparation and submission, see the [publishing guide](docs/f-droid.md).
 
 ---
@@ -251,7 +252,7 @@ Web Push runs through a Cloudflare Worker. When enabled on the web, the Worker s
 
 ### Cloudflare setup
 
-The Pages project must deploy this repository with `www/` as its static output directory and keep the root `functions/` directory available for Pages Functions.
+For ordinary web/PWA deployments, the Pages project deploys this repository with `www/` as its static output directory and keeps the root `functions/` directory available for Pages Functions. Native OTA releases additionally require `npm run release:pages` and deploying its generated `release-pages/` directory so the public manifest and versioned archives are present; see the [OTA update guide](docs/ota-updates.md).
 
 1. Create a KV namespace and copy its returned ID into `workers/wrangler.toml`:
 

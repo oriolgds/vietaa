@@ -9,6 +9,8 @@
     "copy": "cap copy",
     "update": "cap update",
     "icons:sync": "node scripts/sync-icons.js",
+    "release:generate": "node scripts/generate-release.js",
+    "release:pages": "node scripts/generate-release.js --pages-output release-pages",
     "android:sync": "cap sync android",
     "android:open": "cap open android",
     "android:run": "cap run android",
