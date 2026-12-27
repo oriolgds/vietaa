@@ -67,4 +67,31 @@ describe("OTA architecture regressions", () => {
     expect(css).toContain("@keyframes update-progress-flow");
     expect(css).toContain("is-indeterminate");
   });
+
+  it("shares native streak cards from the FileProvider cache root", () => {
+    const app = read("www/js/app.js");
+    const start = app.indexOf("async function nativeShareStreakCard()");
+    const end = app.indexOf("async function shareStreakCard()", start);
+    const nativeShare = app.slice(start, end);
+    expect(start).toBeGreaterThanOrEqual(0);
+    expect(end).toBeGreaterThan(start);
+    expect(nativeShare.match(/directory: "CACHE"/g)).toHaveLength(2);
+    expect(nativeShare).not.toContain('directory: "DATA"');
+  });
+
+  it("prepares the streak card during initialization instead of modal opening", () => {
+    const app = read("www/js/app.js");
+    const initStart = app.indexOf("async function init()");
+    const initEnd = app.indexOf("// Debug: expose flame ignite", initStart);
+    const init = app.slice(initStart, initEnd);
+    const clickStart = app.indexOf('el.streakPill.addEventListener("click"');
+    const clickEnd = app.indexOf("el.btnHistory.addEventListener", clickStart);
+    const clickHandler = app.slice(clickStart, clickEnd);
+    expect(initStart).toBeGreaterThanOrEqual(0);
+    expect(initEnd).toBeGreaterThan(initStart);
+    expect(init).toContain("await prepareStreakShareCard();");
+    expect(clickStart).toBeGreaterThanOrEqual(0);
+    expect(clickEnd).toBeGreaterThan(clickStart);
+    expect(clickHandler).not.toContain("prepareStreakShareCard");
+  });
 });
