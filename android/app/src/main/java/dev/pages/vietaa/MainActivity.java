@@ -5,15 +5,15 @@ import androidx.activity.EdgeToEdge;
 import com.getcapacitor.Bridge;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.ServerPath;
-import com.getcapacitor.share.Share;
 
 public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         // Register before BridgeActivity creates its plugin manager and bridge.
+        // Official npm plugins (Share, Filesystem, LocalNotifications) are
+        // auto-registered from assets/capacitor.plugins.json by BridgeActivity.
         registerPlugin(ReleaseManagerPlugin.class);
-        registerPlugin(Share.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }

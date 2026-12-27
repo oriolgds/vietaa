@@ -1,8 +1,22 @@
 {
   "versions": [
     {
+      "version": "3.16",
+      "date": "2026-12-28",
+      "bugFixes": [
+        "Fixed the winter snow animation stopping when changing level difficulty",
+        "Fixed the Android release build failure caused by the obsolete Share plugin registration in MainActivity"
+      ],
+      "bugFixesEs": [
+        "Corregida la animación de nieve invernal que se detenía al cambiar de nivel de dificultad",
+        "Corregido el fallo de compilación de Android causado por el registro obsoleto del plugin Share en MainActivity"
+      ],
+      "improvements": [],
+      "improvementsEs": []
+    },
+    {
       "version": "3.15",
-      "date": "2026-12-27",
+      "date": "2026-12-28",
       "bugFixes": [
         "Fixed streak sharing and image download in the Android app"
       ],
