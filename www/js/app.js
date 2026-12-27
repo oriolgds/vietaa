@@ -1175,9 +1175,11 @@ import "./motion-quality.js";
         githubSubtitle: document.getElementById("github-subtitle"),
         githubDescription: document.getElementById("github-description"),
         githubRepoLabel: document.getElementById("github-repo-label"),
+        githubRepoLink: document.getElementById("github-repo-link"),
         githubAboutTitle: document.getElementById("github-about-title"),
         githubAboutDesc: document.getElementById("github-about-desc"),
         githubInstagramLabel: document.getElementById("github-instagram-label"),
+        githubInstagramLink: document.getElementById("github-instagram-link"),
         btnCloseGithub: document.getElementById("btn-close-github"),
         btnSettings: document.getElementById("btn-settings"),
         backdrop: document.getElementById("drawer-backdrop"),
@@ -2063,6 +2065,61 @@ import "./motion-quality.js";
             }
           ).onfinish = () => spark.remove();
         }
+      }
+
+      /* ============================================================
+         INSTAGRAM CLICK PARTICLE BURST
+         ============================================================ */
+      function burstParticles(anchor, colors, className) {
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+        const rect = anchor.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const maxDist = Math.max(rect.width, rect.height) * 1.5;
+        const count = 24;
+
+        for (let i = 0; i < count; i++) {
+          const particle = document.createElement("span");
+          particle.className = className;
+          particle.style.cssText = `
+            position: fixed;
+            left: ${cx}px;
+            top: ${cy}px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: ${colors[i % colors.length]};
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+            transition: transform 2.5s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 2.5s ease-out;
+          `;
+
+          document.body.appendChild(particle);
+          void particle.offsetHeight;
+
+          const angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 0.9;
+          const dist = maxDist * (0.3 + Math.random() * 0.7);
+          const endX = Math.cos(angle) * dist;
+          const endY = Math.sin(angle) * dist + dist * 0.5;
+
+          requestAnimationFrame(() => {
+            particle.style.transform = `translate(calc(-50% + ${endX}px), calc(-50% + ${endY}px)) scale(0.2)`;
+            particle.style.opacity = "0";
+          });
+
+          setTimeout(() => particle.remove(), 2600);
+        }
+      }
+
+      function burstInstagramParticles(anchor) {
+        burstParticles(anchor, ["#f09433", "#e6683c", "#dc2743", "#cc2366", "#bc1888"], "ig-particle");
+      }
+
+      function burstGitHubParticles(anchor) {
+        burstParticles(anchor, ["#e6edf3", "#8b949e", "#6e7681", "#484f58", "#30363d"], "gh-particle");
       }
 
       /* ============================================================
@@ -3849,6 +3906,30 @@ import "./motion-quality.js";
       el.btnGithub.addEventListener("click", () => {
         openDrawer(el.githubDrawer, el.btnGithub);
       });
+      const igLink = document.getElementById("github-instagram-link");
+      if (igLink) {
+        igLink.addEventListener("click", (e) => {
+          e.preventDefault();
+          playSound("chime");
+          burstInstagramParticles(e.currentTarget);
+          const href = e.currentTarget.getAttribute("href");
+          setTimeout(() => {
+            window.open(href, "_blank", "noopener,noreferrer");
+          }, 600);
+        }, { passive: false });
+      }
+      const ghLink = document.getElementById("github-repo-link");
+      if (ghLink) {
+        ghLink.addEventListener("click", (e) => {
+          e.preventDefault();
+          playSound("chime");
+          burstGitHubParticles(e.currentTarget);
+          const href = e.currentTarget.getAttribute("href");
+          setTimeout(() => {
+            window.open(href, "_blank", "noopener,noreferrer");
+          }, 600);
+        }, { passive: false });
+      }
       el.btnReminderSettings.addEventListener("click", () => {
         if (state.settings.remindersEnabled) disableReminders();
         else showReminderModal();

@@ -1105,6 +1105,20 @@
       height: 3px;
     }
 
+    .ig-particle {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .gh-particle {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
     .equation-viewport {
       position: relative;
       width: 100%;
@@ -2027,6 +2041,14 @@
     .github-instagram-link:hover::after,
     .github-instagram-link:focus-visible::after {
       opacity: 1;
+    }
+
+    .github-instagram-link:hover,
+    .github-instagram-link:focus-visible {
+      background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+      background-size: 200% 200%;
+      animation: insta-gradient 3s ease infinite;
+      color: #fff;
     }
 
     @keyframes insta-gradient {
@@ -3737,6 +3759,8 @@
     html[data-reduced-motion="true"] .flame-ember,
     html[data-reduced-motion="true"] .flame-shockwave,
     html[data-reduced-motion="true"] .fx-spark,
-    html[data-reduced-motion="true"] .fx-ring {
+    html[data-reduced-motion="true"] .fx-ring,
+    html[data-reduced-motion="true"] .ig-particle,
+    html[data-reduced-motion="true"] .gh-particle {
       display: none;
     }

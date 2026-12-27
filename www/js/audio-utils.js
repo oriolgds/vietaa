@@ -51,6 +51,20 @@ export function createSynthTonePlayer({ getContext }) {
         osc.connect(gain).connect(ctx.destination);
         osc.start(now);
         osc.stop(now + 0.15);
+      } else if (type === "chime") {
+        [659.25, 783.99, 1046.5].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          const start = now + i * 0.06;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.0001, start);
+          gain.gain.linearRampToValueAtTime(0.035, start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.3);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + 0.32);
+        });
       }
     } catch {
       // Audio playback is non-fatal.
