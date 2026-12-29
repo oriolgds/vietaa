@@ -4,3 +4,6 @@
 /release-pages/
 android/key.properties
 android/app/release/mapping.txt
+
+# Generated PixiJS bundle (synced from node_modules by scripts/sync-pixi.js)
+/www/vendor/

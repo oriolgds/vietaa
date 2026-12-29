@@ -3,6 +3,14 @@
   "version": "3.10",
   "type": "module",
   "scripts": {
+    "prepare": "node scripts/sync-pixi.js",
+    "pixi:sync": "node scripts/sync-pixi.js",
+    "precopy": "npm run pixi:sync",
+    "presync": "npm run pixi:sync",
+    "preandroid:sync": "npm run pixi:sync",
+    "preios:sync": "npm run pixi:sync",
+    "prerelease:generate": "npm run pixi:sync",
+    "prerelease:pages": "npm run pixi:sync",
     "test": "vitest run",
     "bench:equations": "node scripts/benchmark-equations.js",
     "sync": "cap sync",
@@ -31,7 +39,8 @@
     "@capacitor/filesystem": "^9.0.0",
     "@capacitor/ios": "^9.2.0",
     "@capacitor/local-notifications": "^9.0.1",
-    "@capacitor/share": "^9.0.3"
+    "@capacitor/share": "^9.0.3",
+    "pixi.js": "^8.24.0"
   },
   "devDependencies": {
     "@capacitor/cli": "^9.2.0",

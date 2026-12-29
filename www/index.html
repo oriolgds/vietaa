@@ -130,6 +130,15 @@
   </script>
 
   <link rel="stylesheet" href="css/style.css" />
+
+  <!-- PixiJS import map (vendored ESM build, no bundler required) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "pixi.js": "./vendor/pixi.min.mjs"
+      }
+    }
+  </script>
 </head>
 
 <body>
@@ -1005,5 +1014,6 @@
   </script>
   <script type="module" src="js/motion-quality.js"></script>
   <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/pixi/ui.js"></script>
 </body>
 </html>

@@ -3764,3 +3764,16 @@
     html[data-reduced-motion="true"] .gh-particle {
       display: none;
     }
+
+    /* ============================================================
+       PIXIJS SHELL
+       Once the canvas renderer boots it adds .pixi-ui to <html>.
+       The DOM remains the semantic/logic backbone (state, events,
+       accessibility tree) but is visually replaced by PixiJS.
+       opacity (not display/visibility) keeps layout, measurements
+       and programmatic focus working for the mirror layer.
+       ============================================================ */
+    html.pixi-ui .app-viewport {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
