@@ -3764,3 +3764,35 @@
     html[data-reduced-motion="true"] .gh-particle {
       display: none;
     }
+
+    /* ============================================================
+       PIXIJS EQUATIONS CARD
+       The canvas is a visual mirror only. The semantic DOM remains
+       focusable and interactive underneath it, including on devices
+       where WebGL is unavailable (the renderer then falls back here).
+       ============================================================ */
+    #pixi-equations-canvas {
+      pointer-events: none !important;
+    }
+
+    html.pixi-card .stage-inner,
+    html.pixi-card .rim-sweep,
+    html.pixi-card .auto-progress {
+      opacity: 0 !important;
+    }
+
+    /* Keep only layout-measuring collapse/chrono transitions in the DOM.
+       All visible card animation is driven by the Pixi renderer. */
+    html.pixi-card .stage-inner *,
+    html.pixi-card .rim-sweep,
+    html.pixi-card .auto-progress,
+    html.pixi-card .auto-progress-fill {
+      animation: none !important;
+    }
+
+    html.pixi-card .stage-inner *:not(.factor-collapse):not(.parabola-collapse):not(.feedback-collapse):not(.chrono),
+    html.pixi-card .rim-sweep,
+    html.pixi-card .auto-progress,
+    html.pixi-card .auto-progress-fill {
+      transition: none !important;
+    }

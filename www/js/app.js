@@ -2032,6 +2032,11 @@ import "./motion-quality.js";
         void el.fxRing.offsetWidth;
         el.fxRing.classList.add("pulse");
 
+        if (window.VietaaEquationsCardPixi?.isActive()) {
+          window.VietaaEquationsCardPixi.triggerSuccess();
+          return;
+        }
+
         const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         if (reduce) {
           if (window.VietaaMotion) window.VietaaMotion.endPerformanceSample("success");
